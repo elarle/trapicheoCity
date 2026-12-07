@@ -11,8 +11,8 @@ public class TrapicheoCity implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		// Common initialization (runs on both client and dedicated server).
-		LOGGER.info("Trapicheo City worldgen mod initializing.");
+		// Biome + worldgen registration is handled via TerraBlender (see ModTerrablender / fabric.mod.json entrypoint).
+		LOGGER.info("Trapicheo City worldgen mod initialized (biome: {}:city).", MOD_ID);
 	}
 
 	public static Identifier id(String path) {
