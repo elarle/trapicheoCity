@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "trapicheocity",
+	"version": "${version}",
+	"name": "Trapicheo City",
+	"description": "A world generation mod for Trapicheo City.",
+	"authors": [
+		"Trapicheo City Team"
+	],
+	"contact": {
+		"sources": ""
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/trapicheocity/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.trapicheocity.TrapicheoCity"
+		],
+		"client": [
+			"com.trapicheocity.client.TrapicheoCityClient"
+		]
+	},
+	"mixins": [
+		"trapicheocity.mixins.json",
+		{
+			"config": "trapicheocity.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
