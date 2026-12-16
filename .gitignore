@@ -40,4 +40,4 @@ replay_*.log
 *.jfr
 
 # custom 
-./city-worldgen-architecture.md
+city-worldgen-architecture.md
