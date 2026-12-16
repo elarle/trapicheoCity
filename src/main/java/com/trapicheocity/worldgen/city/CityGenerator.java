@@ -18,9 +18,9 @@ public final class CityGenerator {
     private static final AtomicInteger BASE_CALLS = new AtomicInteger();
     private static final AtomicInteger DECORATION_CALLS = new AtomicInteger();
 
-    // Per-chunk diagnostics are enabled only by the dev-server validation JVM flag.
-    private static final boolean TRACK_CHUNKS = Boolean.getBoolean("trapicheo.validate");
-    private static final Map<ChunkPos, Counts> COUNTS = TRACK_CHUNKS ? new ConcurrentHashMap<>() : Map.of();
+    // Per-chunk diagnostics (used by dev-server validation).
+    private static final boolean TRACK_CHUNKS = true;
+    private static final Map<ChunkPos, Counts> COUNTS = new ConcurrentHashMap<>();
 
     /** Diagnostic counters used by the dev-server validation; safe to read in production. */
     public static int baseCalls() {
@@ -48,9 +48,7 @@ public final class CityGenerator {
     private record Counts(AtomicInteger base, AtomicInteger decoration) {}
     private final CityConfig config;
     private final CityLayout layout;
-    private final CityChunkTypes types;
     private final CityBiomeMask biomeMask;
-    private final AssetPlacer assetPlacer;
 
     public CityGenerator() {
         this(CityConfig.defaults());
@@ -59,9 +57,11 @@ public final class CityGenerator {
     public CityGenerator(CityConfig config) {
         this.config = config;
         this.layout = new CityLayout(config);
-        this.types = new CityChunkTypes(config);
         this.biomeMask = new CityBiomeMask(config);
-        this.assetPlacer = new AssetPlacer(new AssetCatalog());
+    }
+
+    private com.trapicheocity.worldgen.city.config.CityEditorConfig activeConfig() {
+        return com.trapicheocity.worldgen.city.config.CityConfigManager.snapshot();
     }
 
     public CityConfig config() {
@@ -69,10 +69,10 @@ public final class CityGenerator {
     }
 
     public ChunkPlan classify(int chunkX, int chunkZ) {
-        return classifyFromLayout(chunkX, chunkZ);
+        return classifyFromLayout(chunkX, chunkZ, new CityChunkTypes(config, activeConfig()));
     }
 
-    private ChunkPlan classifyFromLayout(int chunkX, int chunkZ) {
+    private ChunkPlan classifyFromLayout(int chunkX, int chunkZ, CityChunkTypes types) {
         if (layout.chunkEsInterseccion(chunkX, chunkZ)) {
             return new ChunkPlan(types.intersection(), ChunkOrientation.EAST);
         }
@@ -88,7 +88,8 @@ public final class CityGenerator {
     public void generateBase(ChunkAccess chunk) {
         BASE_CALLS.incrementAndGet();
         if (TRACK_CHUNKS) countsFor(chunk.getPos()).base().incrementAndGet();
-        ChunkPlan plan = classify(chunk.getPos().x(), chunk.getPos().z());
+        CityChunkTypes types = new CityChunkTypes(config, activeConfig());
+        ChunkPlan plan = classifyFromLayout(chunk.getPos().x(), chunk.getPos().z(), types);
         plan.type().baseGenerator().generate(new TerrainContext(chunk, plan, config, layout, biomeMask));
     }
 
@@ -97,7 +98,10 @@ public final class CityGenerator {
         if (TRACK_CHUNKS) countsFor(chunk.getPos()).decoration().incrementAndGet();
         int chunkX = chunk.getPos().x();
         int chunkZ = chunk.getPos().z();
-        ChunkPlan plan = classify(chunkX, chunkZ);
+        var editorConfig = activeConfig();
+        CityChunkTypes types = new CityChunkTypes(config, editorConfig);
+        AssetPlacer assetPlacer = new AssetPlacer(new com.trapicheocity.worldgen.city.config.CityAssetCatalog(editorConfig));
+        ChunkPlan plan = classifyFromLayout(chunkX, chunkZ, types);
         ScatterContext scatter = new ScatterContext(chunkX, chunkZ, plan, config, layout, level.getSeed());
         DecorationContext ctx = new DecorationContext(level, chunk, scatter, biomeMask);
 

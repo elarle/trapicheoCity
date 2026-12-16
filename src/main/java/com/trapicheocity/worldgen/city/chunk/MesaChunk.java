@@ -18,6 +18,10 @@ public final class MesaChunk extends CityChunkType {
     }
 
     public static MesaChunk create(CityConfig config) {
+        return create(config, List.of());
+    }
+
+    public static MesaChunk create(CityConfig config, List<AssetScatter> scatters) {
         int h = config.cityHeight();
         int m = config.mesaHeight();
         // Whole-column stair override wins; otherwise mesa layers.
@@ -28,6 +32,6 @@ public final class MesaChunk extends CityChunkType {
                 new GenerationLayer(ctx -> h + m, ctx -> ctx.chunk().getMinY() + ctx.chunk().getHeight(),
                         new AirGenerator())
         ), List.of(new StairGenerator()));
-        return new MesaChunk(base, List.of());
+        return new MesaChunk(base, scatters);
     }
 }

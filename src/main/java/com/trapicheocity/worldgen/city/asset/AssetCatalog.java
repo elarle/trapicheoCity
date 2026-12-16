@@ -4,11 +4,11 @@ import com.trapicheocity.TrapicheoCity;
 
 import java.util.Map;
 
-public final class AssetCatalog {
+public class AssetCatalog {
     private final Map<String, AssetDefinition> definitions;
 
     public AssetCatalog() {
-        this.definitions = Map.of(
+        this(Map.of(
                 "lamp", new AssetDefinition(TrapicheoCity.id("city/lamp"),
                         net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.NORTH),
                 "bench", new AssetDefinition(TrapicheoCity.id("city/bench"),
@@ -17,7 +17,11 @@ public final class AssetCatalog {
                         net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.NORTH),
                 "statue", new AssetDefinition(TrapicheoCity.id("city/statue"),
                         net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.NORTH)
-        );
+        ));
+    }
+
+    protected AssetCatalog(Map<String, AssetDefinition> definitions) {
+        this.definitions = definitions;
     }
 
     public AssetDefinition get(String assetId) {

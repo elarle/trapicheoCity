@@ -1,5 +1,8 @@
 package com.trapicheocity;
 
+import com.trapicheocity.command.CityCommands;
+import com.trapicheocity.item.ModItems;
+import com.trapicheocity.network.CityPayloads;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -11,8 +14,12 @@ public class TrapicheoCity implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		// Biome + worldgen registration is handled via TerraBlender (see ModTerrablender / fabric.mod.json entrypoint).
-		LOGGER.info("Trapicheo City worldgen mod initialized (biome: {}:city).", MOD_ID);
+		ModItems.register();
+		CityPayloads.registerCommon();
+		CityPayloads.registerServerReceivers();
+		CityCommands.register();
+		com.trapicheocity.worldgen.city.config.CityServerEvents.register();
+		LOGGER.info("Trapicheo City initialized (biome: {}:city, editor enabled).", MOD_ID);
 	}
 
 	public static Identifier id(String path) {
