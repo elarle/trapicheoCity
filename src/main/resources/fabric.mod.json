@@ -15,14 +15,17 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.trapicheocity.TrapicheoCity"
+			"com.trapicheocity.TrapicheoCity",
+			"com.trapicheocity.debug.CityTestServer"
 		],
 		"client": [
-			"com.trapicheocity.client.TrapicheoCityClient"
+			"com.trapicheocity.client.TrapicheoCityClient",
+			"com.trapicheocity.debug.CityTestClient"
 		],
 		"terrablender": [
 			"com.trapicheocity.worldgen.ModTerrablender"
 		]
+
 	},
 	"mixins": [
 		"trapicheocity.mixins.json",

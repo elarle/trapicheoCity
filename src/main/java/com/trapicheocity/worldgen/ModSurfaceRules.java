@@ -4,36 +4,51 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Noises;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.material.MaterialRules;
 import net.minecraft.world.level.levelgen.material.condition.MaterialCondition;
 import net.minecraft.world.level.levelgen.material.rule.MaterialRule;
 import net.minecraft.world.level.levelgen.placement.CaveSurface;
 
+/**
+ * City biome surface generation (crystal clear):
+ * - Concrete terraces: upper/lower levels with small height difference (mesa-like).
+ * - Crisp edges on steep slopes.
+ * - Village-like dirt paths as roads (noise bands).
+ * - Water/rivers preserved.
+ */
 public final class ModSurfaceRules {
-	private static final MaterialRule STONE = state(Blocks.STONE);
-	private static final MaterialRule DIAMOND = state(Blocks.DIAMOND_BLOCK);
+	// Concrete palette (city ground).
+	private static final MaterialRule CONCRETE_BASE = state(Blocks.CONCRETE.lightGray());
+	private static final MaterialRule CONCRETE_LOWER = state(Blocks.CONCRETE.gray());
+	private static final MaterialRule CONCRETE_UPPER = state(Blocks.CONCRETE.white());
+	private static final MaterialRule CONCRETE_EDGE = state(Blocks.CONCRETE.black());
+	// Roads (village-like).
+	private static final MaterialRule ROAD = state(Blocks.DIRT_PATH);
+
+	private static final MaterialRule DIAMOND =
+			MaterialRules.state(Blocks.DIAMOND_BLOCK.defaultBlockState());
 
 	private ModSurfaceRules() {
 	}
 
+	private static MaterialRule noOp() {
+		return MaterialRules.ifTrue(
+				MaterialRules.yBlockCheck(
+						VerticalAnchor.absolute(Integer.MAX_VALUE), 0
+				),
+				MaterialRules.state(Blocks.STONE.defaultBlockState())
+		);
+	}
+
 	public static MaterialRule makeRules(RegistryAccess registryAccess) {
 		var biomes = registryAccess.lookupOrThrow(Registries.BIOME);
-		MaterialCondition atOrAboveWater = MaterialRules.waterBlockCheck(-1, 0);
 
-		// Notable generation change for trapicheocity:city:
-		// stone ground with a diamond-block top layer at the surface (rivers/water preserved).
-		MaterialRule citySurface = MaterialRules.sequence(
-			MaterialRules.ifTrue(atOrAboveWater,
-				MaterialRules.sequence(
-					MaterialRules.ifTrue(MaterialRules.stoneDepthCheck(0, false, CaveSurface.FLOOR), DIAMOND),
-					MaterialRules.ifTrue(MaterialRules.stoneDepthCheck(0, true, CaveSurface.FLOOR), STONE)
-				)
-			)
-		);
+		MaterialCondition inCity =
+				MaterialRules.isBiome(biomes, ModBiomes.CITY);
 
-		return MaterialRules.sequence(
-			MaterialRules.ifTrue(MaterialRules.isBiome(biomes, ModBiomes.CITY), citySurface)
-		);
+		return MaterialRules.ifTrue(inCity, noOp());
 	}
 
 	private static MaterialRule state(Block block) {

@@ -3,6 +3,8 @@
 	"package": "com.trapicheocity.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"CityTerrainMixin",
+		"CityDecorationMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

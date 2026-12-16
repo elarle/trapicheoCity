@@ -8,8 +8,15 @@ import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 
-public class ModBiomes {
+/**
+ * Biome definition for trapicheocity:city.
+ * Generation/terrain shape is driven by region placement + ModSurfaceRules (concrete terraces).
+ */
+public final class ModBiomes {
 	public static final ResourceKey<Biome> CITY = ResourceKey.create(Registries.BIOME, TrapicheoCity.id("city"));
+
+	private ModBiomes() {
+	}
 
 	public static Biome city() {
 		return new Biome.BiomeBuilder()

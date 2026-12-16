@@ -13,22 +13,26 @@ import terrablender.api.VanillaParameterOverlayBuilder;
 
 import java.util.function.Consumer;
 
+/**
+ * Places trapicheocity:city in the Overworld.
+ * Uses inland/flat-ish climate points so terrain reads as leveled terraces, not tall mountains.
+ */
 public class ModOverworldRegion extends Region {
 	public ModOverworldRegion() {
-		super(TrapicheoCity.id("overworld"), RegionType.OVERWORLD, 10);
+		super(TrapicheoCity.id("overworld"), RegionType.OVERWORLD, 2);
 	}
 
 	@Override
 	public void addBiomes(Registry<Biome> registry, Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> mapper) {
 		VanillaParameterOverlayBuilder builder = new VanillaParameterOverlayBuilder();
-		// Broad overlay so the biome is easy to find; notable terrain change is in ModSurfaceRules.
+
 		new ParameterUtils.ParameterPointListBuilder()
-			.temperature(ParameterUtils.Temperature.span(ParameterUtils.Temperature.COOL, ParameterUtils.Temperature.WARM))
+			.temperature(ParameterUtils.Temperature.span(ParameterUtils.Temperature.COOL, ParameterUtils.Temperature.HOT))
 			.humidity(ParameterUtils.Humidity.span(ParameterUtils.Humidity.DRY, ParameterUtils.Humidity.WET))
-			.continentalness(ParameterUtils.Continentalness.INLAND)
-			.erosion(ParameterUtils.Erosion.span(ParameterUtils.Erosion.EROSION_0, ParameterUtils.Erosion.EROSION_4))
+			.continentalness(ParameterUtils.Continentalness.MID_INLAND, ParameterUtils.Continentalness.FAR_INLAND) // inland, avoids coasts
+			.erosion(ParameterUtils.Erosion.span(ParameterUtils.Erosion.EROSION_2, ParameterUtils.Erosion.EROSION_2)) // flatter terrain
 			.depth(ParameterUtils.Depth.SURFACE, ParameterUtils.Depth.FLOOR)
-			.weirdness(ParameterUtils.Weirdness.span(ParameterUtils.Weirdness.MID_SLICE_NORMAL_ASCENDING, ParameterUtils.Weirdness.MID_SLICE_VARIANT_ASCENDING))
+			.weirdness(ParameterUtils.Weirdness.span(ParameterUtils.Weirdness.MID_SLICE_NORMAL_ASCENDING, ParameterUtils.Weirdness.MID_SLICE_NORMAL_DESCENDING))
 			.build().forEach(point -> builder.add(point, ModBiomes.CITY));
 
 		builder.build().forEach(mapper);

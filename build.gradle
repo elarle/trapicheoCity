@@ -28,6 +28,22 @@ loom {
 			sourceSet sourceSets.client
 		}
 	}
+
+	runs {
+		city {
+			client()
+			configName = "TrapicheoCity Test"
+			runDir = "run-city"
+			vmArg "-Dtrapicheo.autotest=true"
+		}
+
+		cityValidate {
+			server()
+			configName = "TrapicheoCity Validation"
+			runDir = "run-validate"
+			vmArg "-Dtrapicheo.validate=true"
+		}
+	}
 }
 
 dependencies {
