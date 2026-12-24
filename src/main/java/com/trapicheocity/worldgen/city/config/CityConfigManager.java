@@ -4,6 +4,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -23,21 +24,37 @@ public final class CityConfigManager {
         SNAPSHOT.set(config == null ? CityEditorConfig.defaults() : config);
     }
 
-    public static CityEditorConfig get(ServerLevel level) {
-        CityEditorConfig config = CityWorldConfigSavedData.get(level).config();
+    public static synchronized CityEditorConfig get(ServerLevel level) {
+        CityEditorConfig config = loadGlobalOrSeed(level);
+        CityEditorConfig merged = StructureDiscovery.merge(level, config);
+        if (merged != config) {
+            GlobalCityConfig.write(merged);
+            config = merged;
+        }
         setSnapshot(config);
         return config;
     }
 
-    public static CityEditorConfig get(MinecraftServer server) {
+    public static synchronized CityEditorConfig get(MinecraftServer server) {
         return get(Objects.requireNonNull(server.overworld(), "overworld"));
     }
 
-    public static CityEditorConfig update(ServerLevel level, java.util.function.UnaryOperator<CityEditorConfig> updater) {
-        CityWorldConfigSavedData data = CityWorldConfigSavedData.get(level);
-        data.update(updater);
-        CityEditorConfig next = data.config();
+    public static synchronized CityEditorConfig update(ServerLevel level, java.util.function.UnaryOperator<CityEditorConfig> updater) {
+        CityEditorConfig current = StructureDiscovery.merge(level, loadGlobalOrSeed(level));
+        CityEditorConfig next = updater.apply(current);
+        if (next == null) next = current;
+        next = StructureDiscovery.merge(level, next);
+        GlobalCityConfig.write(next);
         setSnapshot(next);
         return next;
+    }
+
+    private static CityEditorConfig loadGlobalOrSeed(ServerLevel level) {
+        Optional<CityEditorConfig> global = GlobalCityConfig.read();
+        if (global.isPresent()) return global.get();
+        // First run with an existing world: migrate its per-world config into the global file.
+        CityEditorConfig seed = CityWorldConfigSavedData.get(level).config();
+        GlobalCityConfig.write(seed);
+        return seed;
     }
 }

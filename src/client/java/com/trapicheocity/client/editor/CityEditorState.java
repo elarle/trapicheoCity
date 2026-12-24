@@ -6,8 +6,11 @@ import com.trapicheocity.worldgen.city.config.PlacementRule;
 
 public final class CityEditorState {
     public static CityEditorConfig config = CityEditorConfig.defaults();
+    public static CityEditorScreen screen;
+    public static boolean previewActive;
     public static PlacementRule previewRule;
     public static ChunkTypeId previewChunkType;
+    public static String previewInfo = "";
     public static int contextChunkX;
     public static int contextChunkZ;
     public static int contextLocalX;

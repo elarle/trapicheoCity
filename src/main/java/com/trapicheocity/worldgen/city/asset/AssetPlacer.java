@@ -61,10 +61,6 @@ public final class AssetPlacer {
 
         int localX = ctx.scatterContext().plan().orientation().toLocalX(placement.u(), placement.v());
         int localZ = ctx.scatterContext().plan().orientation().toLocalZ(placement.u(), placement.v());
-        int chunkStartX = ctx.chunk().getPos().getMinBlockX();
-        int chunkStartZ = ctx.chunk().getPos().getMinBlockZ();
-        int chunkEndX = chunkStartX + 15;
-        int chunkEndZ = chunkStartZ + 15;
 
         BlockPos pivot = def.templateAnchor();
         BlockPos origin = worldAnchor.subtract(pivot);
@@ -74,12 +70,8 @@ public final class AssetPlacer {
                 .setIgnoreEntities(true);
 
         BoundingBox bounds = template.getBoundingBox(settings, origin);
-        if (bounds.minX() < chunkStartX || bounds.maxX() > chunkEndX
-                || bounds.minZ() < chunkStartZ || bounds.maxZ() > chunkEndZ
-                || bounds.minY() < ctx.chunk().getMinY() || bounds.maxY() >= ctx.chunk().getMinY() + ctx.chunk().getHeight()) {
-            TrapLog.debug("Rejected template outside owner chunk / height: " + def.templateId() + " bounds=" + bounds);
-            return null;
-        }
+        // Never leak city assets into the surrounding non-city biomes. Templates may still overlap
+        // and may extend across chunk borders as long as their whole footprint stays inside CITY.
         if (!allColumnsCity(ctx, bounds)) {
             TrapLog.debug("Rejected template outside CITY biome mask: " + def.templateId() + " bounds=" + bounds);
             return null;

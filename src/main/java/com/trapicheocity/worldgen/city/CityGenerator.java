@@ -113,26 +113,10 @@ public final class CityGenerator {
                 pending.add(new Pending(scatterStrategy.id(), placement));
             }
         }
-        List<net.minecraft.world.level.levelgen.structure.BoundingBox> acceptedBounds = new ArrayList<>();
+        // Overlaps are intentional: every requested placement is rendered, even when templates
+        // intersect each other or extend past the owner chunk.
         for (Pending pendingPlacement : pending) {
-            AssetPlacement placement = pendingPlacement.placement();
-            var planned = assetPlacer.plan(ctx, placement, pendingPlacement.scatterId());
-            if (planned == null) {
-                continue;
-            }
-            // Collision policy: scatters run in registered order; later overlapping requests are rejected.
-            boolean overlaps = false;
-            for (var accepted : acceptedBounds) {
-                if (accepted.intersects(planned.bounds())) {
-                    overlaps = true;
-                    break;
-                }
-            }
-            if (overlaps) {
-                continue;
-            }
-            assetPlacer.place(ctx, placement, pendingPlacement.scatterId());
-            acceptedBounds.add(planned.bounds());
+            assetPlacer.place(ctx, pendingPlacement.placement(), pendingPlacement.scatterId());
         }
     }
 }

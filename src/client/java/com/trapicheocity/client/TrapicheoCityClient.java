@@ -23,13 +23,20 @@ public class TrapicheoCityClient implements ClientModInitializer {
 				CityEditorState.contextLocalZ = payload.localZ();
 				CityEditorState.contextY = payload.y();
 				CityEditorState.previewChunkType = payload.chunkTypeId();
-				Minecraft.getInstance().setScreenAndShow(new CityEditorScreen(
+				CityEditorScreen editor = new CityEditorScreen(
 						payload.chunkX(), payload.chunkZ(), payload.localX(), payload.localZ(), payload.y(),
-						payload.chunkTypeId(), CityEditorState.config));
+						payload.chunkTypeId(), CityEditorState.config);
+				CityEditorState.screen = editor;
+				Minecraft.getInstance().setScreenAndShow(editor);
 			});
 		});
 		ClientPlayNetworking.registerGlobalReceiver(SyncConfigPayload.TYPE, (payload, context) -> {
-			context.client().execute(() -> CityEditorState.config = CityPayloads.fromJson(payload.configJson()));
+			context.client().execute(() -> {
+				CityEditorState.config = CityPayloads.fromJson(payload.configJson());
+				if (CityEditorState.screen != null) {
+					CityEditorState.screen.applyConfig(CityEditorState.config);
+				}
+			});
 		});
 	}
 }
