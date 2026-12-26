@@ -6,6 +6,7 @@ import com.trapicheocity.worldgen.city.ChunkOrientation;
 import com.trapicheocity.worldgen.city.CityBiomeMask;
 import com.trapicheocity.worldgen.city.CityConfig;
 import com.trapicheocity.worldgen.city.CityGenerator;
+import com.trapicheocity.worldgen.city.base.RoadLightGenerator;
 import com.trapicheocity.worldgen.city.CityLayout;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -197,7 +198,9 @@ public final class CityRuntimeValidation {
                 boolean expectedSidewalk = LAYOUT.esAcera(wx, wz);
                 BlockState below = chunk.getBlockState(new BlockPos(wx, h, wz));
                 BlockState surface = chunk.getBlockState(new BlockPos(wx, h + 1, wz));
-                if (below.getBlock() != Blocks.STONE) mismatches++;
+                boolean roadLight = LAYOUT.chunkEsInterseccion(chunk.getPos().x(), chunk.getPos().z())
+                        && RoadLightGenerator.isLight(wx, wz);
+                if (below.getBlock() != (roadLight ? Blocks.SEA_LANTERN : Blocks.STONE)) mismatches++;
                 if (expectedSidewalk) {
                     if (surface.getBlock() != Blocks.SMOOTH_STONE) mismatches++;
                 } else if (!surface.isAir()) {

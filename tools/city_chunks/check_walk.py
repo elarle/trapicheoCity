@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Comprueba que un jugador (1,8 de alto, escalones de medio bloque, escaleras solo en el sentido de subida) puede ir
 desde la acera hasta la azotea y hasta la celda de cada aldeano de los edificios generados. Modela tambien la exigencia del
-pathfinding del motor al saltar un escalon (ver CityPathTest, que es la prueba de verdad).
+pathfinding del motor al saltar un escalon (ver CityBuildingGameTests, que es la prueba de verdad).
 
 Uso:  python3 -I tools/city_chunks/check_walk.py        (sale con codigo 1 si algo no se alcanza)
 """

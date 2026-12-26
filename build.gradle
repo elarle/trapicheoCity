@@ -38,16 +38,6 @@ loom {
 			vmArg "-Dtrapicheo.tour=${System.getProperty("tour") ?: "false"}"
 		}
 
-		cityPath {
-			server()
-			configName = "TrapicheoCity PathTest"
-			runDir = "run-path"
-			vmArg "-Dtrapicheo.pathtest=true"
-			vmArg "-Dtrapicheo.pathprobe=${System.getProperty("pathprobe") ?: "false"}"
-			vmArg "-Dtrapicheo.lightdump=${System.getProperty("lightdump") ?: "false"}"
-			vmArg "-Dtrapicheo.pathonly=${System.getProperty("pathonly") ?: ""}"
-		}
-
 		cityValidate {
 			server()
 			configName = "TrapicheoCity Validation"
@@ -76,6 +66,29 @@ dependencies {
 
 tasks.named("test") {
 	useJUnitPlatform()
+}
+
+// Pruebas reales de los edificios (caminos, luz, aparición de monstruos y botín): ./gradlew runGameTest
+// Servidor de GameTests, sin ventana y sin EULA. -Dlightdump=true vuelca la luz del motor en build/luz/.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "trapicheocity-gametest"
+		enableGameTests = true
+		enableClientGameTests = false
+	}
+}
+
+loom {
+	runs.matching { it.name == "gameTest" }.configureEach {
+		vmArg "-Dtrapicheo.lightdump=${System.getProperty("lightdump") == "true" ? file("build/luz").absolutePath : ""}"
+	}
+}
+
+// Mundo nuevo en cada ejecución: si no, se arrastran bloques, aldeanos y miles de chunks forzados de la anterior.
+tasks.matching { it.name == "runGameTest" }.configureEach {
+	def world = file("build/run/gameTest/world")
+	doFirst { world.deleteDir() }
 }
 
 processResources {

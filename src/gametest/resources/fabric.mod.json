@@ -1,0 +1,16 @@
+{
+	"schemaVersion": 1,
+	"id": "trapicheocity-gametest",
+	"version": "1.0.0",
+	"name": "Trapicheo City GameTests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"com.trapicheocity.gametest.CityBuildingGameTests"
+		]
+	},
+	"depends": {
+		"trapicheocity": "*",
+		"fabric-gametest-api-v1": "*"
+	}
+}

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Verifica con la luz REAL del motor (volcado por `./gradlew runCityPath -Dlightdump=true` en run-path/light_*.txt) que cada
+"""Verifica con la luz REAL del motor (volcado por `./gradlew runGameTest -Dlightdump=true` en build/luz/light_*.txt) que cada
 pila de edificio no tiene celdas de aparicion a oscuras ni celdas andables con luz < 8. Complemento de check_light.py (modelo).
 
-Uso:  python3 -I tools/city_chunks/check_light_engine.py [carpeta]   (por defecto run-path)
+Uso:  python3 -I tools/city_chunks/check_light_engine.py [carpeta]   (por defecto build/luz)
 """
 import glob
 import os
@@ -23,7 +23,7 @@ def stack_from_name(label):
 
 
 def main():
-    folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", "run-path")
+    folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", "build", "luz")
     bad_spawn = bad_dim = total = 0
     for f in sorted(glob.glob(os.path.join(folder, "light_*.txt"))):
         fam, bajo, medio, n = stack_from_name(os.path.basename(f))

@@ -5,6 +5,7 @@ import com.trapicheocity.worldgen.city.asset.AssetScatter;
 import com.trapicheocity.worldgen.city.base.AirGenerator;
 import com.trapicheocity.worldgen.city.base.ChunkBaseGenerator;
 import com.trapicheocity.worldgen.city.base.GenerationLayer;
+import com.trapicheocity.worldgen.city.base.RoadLightGenerator;
 import com.trapicheocity.worldgen.city.base.SolidGenerator;
 import com.trapicheocity.worldgen.city.base.StreetGenerator;
 import com.trapicheocity.worldgen.city.base.StairGenerator;
@@ -29,7 +30,7 @@ public final class IntersectionChunk extends CityChunkType {
                 GenerationLayer.fixed(h + 1, h + 2, new StreetGenerator()),
                 new GenerationLayer(ctx -> h + 2, ctx -> ctx.chunk().getMinY() + ctx.chunk().getHeight(),
                         new AirGenerator())
-        ), List.of(new StairGenerator()));
+        ), List.of(new StairGenerator(), new RoadLightGenerator()));
         return new IntersectionChunk(base, scatters);
     }
 }
