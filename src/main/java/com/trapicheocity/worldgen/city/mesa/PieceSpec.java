@@ -11,7 +11,7 @@ import java.util.List;
  * @param h          alto de la caja
  * @param frontX     columna x de la celda delante de la puerta, en la fila z = d-1; {@code -1} si no tiene entrada
  * @param beds       camas que contiene
- * @param villagers  celdas (x, z) interiores donde aparecen aldeanos
+ * @param villagers  celdas (x, z[, dy]) interiores donde aparecen aldeanos; {@code dy} es la altura sobre el suelo de la pieza (pisos)
  * @param singleChunk la pieza lleva puertas/camas y no puede cortarse entre dos chunks
  */
 public record PieceSpec(String id, String kind, int w, int d, int h, int frontX, int beds,

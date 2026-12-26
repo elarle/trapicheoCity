@@ -128,12 +128,15 @@ public final class CityTestServer implements ModInitializer {
         java.util.List<double[]> views = new java.util.ArrayList<>();
         // x, y, z, yaw, pitch ; yaw 0 = mira al sur, 180 = norte, -90 = este, 90 = oeste
         views.add(new double[]{cx + 0.5, top + 110, cz + 0.5, 0, 90});
+        // patio interior de la manzana noroeste (de pie en el centro, mirando a este y a oeste)
+        views.add(new double[]{site.originX() + 17.5, top + 1, site.originZ() + 17.5, -90, 8});
+        views.add(new double[]{site.originX() + 17.5, top + 1, site.originZ() + 17.5, 90, 8});
         views.add(new double[]{site.originX() + 31.5, top + 1, site.originZ() + 2.5, 0, 3});
         views.add(new double[]{site.originX() + 2.5, top + 1, site.originZ() + 31.5, -90, 3});
         views.add(new double[]{site.originX() + 31.5, top + 25, site.originZ() + 12.5, 0, 35});
         int shown = 0;
         for (var piece : plan.pieces()) {
-            if (!piece.spec().kind().equals("building") || shown++ % 4 != 1 || views.size() >= 12) {
+            if (!piece.spec().kind().equals("building") || shown++ % 3 != 1 || views.size() >= 14) {
                 continue;
             }
             var spec = piece.spec();

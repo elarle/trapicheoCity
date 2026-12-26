@@ -74,21 +74,60 @@ class CityBlocksStyleTest {
                 if (!building(p)) {
                     continue;
                 }
-                // a cada lado (este/oeste): otro edificio pegado, un callejón de 2 de cobblestone o la calle
+                // a cada lado (este/oeste): otro edificio pegado, un callejón de 2 o 4 de adoquín entre edificios o la calle
                 for (int dx : new int[]{-1, 1}) {
                     int nx = dx < 0 ? p.minX() - 1 : p.maxX() + 1;
                     int z = (p.minZ() + p.maxZ()) / 2;
                     Zone zone = plan.zone(nx, z);
                     assertTrue(zone == Zone.BUILDING || zone == Zone.ROAD, "vecino " + zone);
                     if (zone == Zone.ROAD && plan.ground(nx, z) == Ground.COBBLESTONE) {
-                        int beyond = nx + dx;
-                        int beyond2 = nx + 2 * dx;
-                        assertTrue(plan.zone(beyond, z) == Zone.ROAD && plan.zone(beyond2, z) == Zone.BUILDING,
-                                "callejón de 2 de ancho entre edificios en " + nx + "," + z);
+                        int width = 0;
+                        int at = nx;
+                        while (plan.zone(at, z) == Zone.ROAD && plan.ground(at, z) == Ground.COBBLESTONE) {
+                            width++;
+                            at += dx;
+                        }
+                        assertTrue((width == 2 || width == 4) && plan.zone(at, z) == Zone.BUILDING,
+                                "callejón de 2 o 4 entre edificios en " + nx + "," + z + " ancho " + width);
                     }
                 }
             }
         }
+    }
+
+    @Test
+    void everyBlockHasAPatioReachableThroughAlleysWithoutEnteringBuildings() {
+        for (MesaPlan plan : plans()) {
+            MesaMask mask = MesaMask.allCity(LAYOUT, plan.site());
+            boolean[][] reach = MesaPlanChecks.reachable(plan, mask);
+            int patios = 0;
+            for (int x = 0; x < plan.site().size(); x++) {
+                for (int z = 0; z < plan.site().size(); z++) {
+                    if (plan.zone(x, z) == Zone.PATIO) {
+                        patios++;
+                        assertTrue(reach[x][z], "patio inalcanzable en " + x + "," + z);
+                    }
+                }
+            }
+            assertTrue(patios >= 4 * 26 * 6 / 2, "cuatro patios: " + patios);
+            long spawned = plan.villagers().stream().filter(v -> v.pieceId().equals("patio")).count();
+            assertTrue(spawned >= 6, "aldeanos en los patios: " + spawned);
+        }
+    }
+
+    @Test
+    void groundFloorsHoldShopsAndEveryFloorCanHaveANeighbour() {
+        int shops = 0;
+        int upper = 0;
+        for (MesaPlan plan : plans()) {
+            shops += plan.pieces().stream().filter(p -> p.spec().id().startsWith("shop_")).count();
+            upper += plan.villagers().stream().filter(v -> v.dy() > 0).count();
+            for (MesaPlan.VillagerSpawn v : plan.villagers()) {
+                assertTrue(v.dy() % 4 == 0, "los pisos son de 4 de alto: " + v);
+            }
+        }
+        assertTrue(shops > plans().size() * 4, "comercios: " + shops);
+        assertTrue(upper > plans().size() * 10, "vecinos en pisos: " + upper);
     }
 
     @Test
@@ -97,7 +136,7 @@ class CityBlocksStyleTest {
             for (PlacedPiece p : plan.pieces()) {
                 if (building(p)) {
                     assertEquals((p.minZ()) / 16, (p.maxZ()) / 16, "hilera en un solo chunk en z: " + p);
-                    assertTrue(p.spec().beds() >= 1);
+                    assertTrue(p.spec().beds() >= 1 || p.spec().id().startsWith("shop_"), "sin camas: " + p.spec().id());
                 }
             }
         }
@@ -130,13 +169,13 @@ class CityBlocksStyleTest {
             for (int z = 0; z < n; z++) {
                 g[x][z] = switch (plan.zone(x, z)) {
                     case UNUSABLE -> '#'; case RIM -> '|'; case PLAZA -> '+'; case PATH -> ','; case YARD -> ' ';
-                    case BUILDING -> 'b';
+                    case BUILDING -> 'b'; case PATIO -> '_';
                     case ROAD -> plan.ground(x, z) == Ground.ASPHALT ? ':' : plan.ground(x, z) == Ground.COBBLESTONE ? '~' : '.';
                 };
             }
         }
         for (PlacedPiece p : plan.pieces()) {
-            char ch = p.spec().id().equals("street_lamp") ? '*' : (char) ('A' + p.spec().w() - 8);
+            char ch = p.spec().id().equals("street_lamp") ? '*' : !building(p) ? 'o' : p.spec().id().startsWith("shop_") ? 'S' : (char) ('A' + p.spec().w() - 8);
             for (int x = p.minX(); x <= p.maxX(); x++) {
                 for (int z = p.minZ(); z <= p.maxZ(); z++) {
                     g[x][z] = ch;

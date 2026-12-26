@@ -10,6 +10,8 @@ public enum Zone {
     ROAD,
     /** Plaza central. */
     PLAZA,
+    /** Patio interior de una manzana: adoquín, bancos, arriates y farolas; se cruza por los callejones. */
+    PATIO,
     /** Camino de entrada de un edificio hasta la calle. */
     PATH,
     /** Parcela libre: césped, flores, arbustos. */
@@ -18,6 +20,6 @@ public enum Zone {
     BUILDING;
 
     public boolean walkable() {
-        return this == ROAD || this == PLAZA || this == PATH;
+        return this == ROAD || this == PLAZA || this == PATH || this == PATIO;
     }
 }

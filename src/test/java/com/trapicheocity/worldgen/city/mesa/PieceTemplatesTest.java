@@ -75,9 +75,10 @@ class PieceTemplatesTest {
                 assertTrue(!grid.containsKey(spec.frontX() + ",0," + (spec.d() - 1)), "delante de la puerta no hay suelo propio");
             }
             for (int[] v : spec.villagers()) {
-                assertNotNull(grid.get(v[0] + ",0," + v[1]), spec.id() + " suelo bajo el aldeano");
-                assertTrue(!grid.containsKey(v[0] + ",1," + v[1]) && !grid.containsKey(v[0] + ",2," + v[1]),
-                        spec.id() + " aldeano atrapado en " + v[0] + "," + v[1]);
+                int dy = v.length > 2 ? v[2] : 0;
+                assertNotNull(grid.get(v[0] + "," + dy + "," + v[1]), spec.id() + " suelo bajo el aldeano");
+                assertTrue(!grid.containsKey(v[0] + "," + (dy + 1) + "," + v[1]) && !grid.containsKey(v[0] + "," + (dy + 2) + "," + v[1]),
+                        spec.id() + " aldeano atrapado en " + v[0] + "," + v[1] + " piso " + dy);
             }
         }
     }

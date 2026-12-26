@@ -9,24 +9,27 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * Ciudad de edificios sobre la meseta (64x64): cuatro manzanas separadas por avenidas, cada una con dos hileras de
- * edificios pegados entre sí (medianeras) y de espaldas, con un callejón entre las hileras.
+ * Ciudad de edificios sobre la meseta (64x64): cuatro manzanas separadas por avenidas. Cada manzana tiene dos hileras de
+ * edificios pegados entre sí (medianeras), de espaldas, con un patio interior entre ellas.
  *
  * <pre>
  *  x/z:  0 valla | 1-2 calzada | 3 acera | 4..29 manzana | 30 acera | 31-32 calzada | 33 acera | 34..59 manzana
  *        | 60 acera | 61-62 calzada | 63 valla
- *  manzana (26x26, en z): hilera norte (12) | callejón (2) | hilera sur (12)
+ *  manzana (26x26, en z): hilera norte (10) | patio interior (6) | hilera sur (10)
  * </pre>
  *
  * <ul>
  *   <li>Cada edificio mira con su puerta a la calle que tiene delante (la hilera norte al norte, la sur al sur), con la
  *       acera pegada a su portal.</li>
- *   <li>Las hileras ocupan los 26 bloques de la manzana sin huecos; si sobra, el sobrante es un callejón de 2 bloques
- *       (adoquín) entre dos edificios que une la calle con el callejón de atrás.</li>
- *   <li>Una hilera entera cae dentro de un solo chunk en z (4..15, 18..29, 34..45, 48..59), así que las camas (que
- *       van a lo largo de z) y las puertas nunca se parten entre chunks.</li>
- *   <li>Iluminación: farolas de calle cada 8 bloques en las aceras (nunca delante de una puerta) y en los callejones,
- *       más faroles en el portal, en cada piso y en el tejado de los edificios.</li>
+ *   <li>Cada hilera tiene un callejón (2 o 4 bloques de adoquín) entre dos edificios, que lleva de la calle al patio: no
+ *       hace falta cruzar ningún edificio para entrar. En el patio hay arriates con árbol, bancos, farolas y dos
+ *       aldeanos de pie, el sitio donde se hacen los trapicheos.</li>
+ *   <li>Planta baja: apartamento o comercio típico (panadería, frutería, bar, ropa, estanco), con toldo a rayas y tendero.
+ *       Cada piso es un apartamento con cama y un vecino.</li>
+ *   <li>Una hilera entera cae dentro de un solo chunk en z (4..13, 20..29, 34..43, 50..59), así que las camas (que van a
+ *       lo largo de z) y las puertas nunca se parten entre chunks.</li>
+ *   <li>Iluminación: farolas de calle cada 8 bloques en las aceras (nunca delante de una puerta) y en el patio, más faroles
+ *       en el portal, en cada piso y en el tejado de los edificios.</li>
  * </ul>
  */
 public final class CityBlocksStyle implements MesaDistrictStyle {
@@ -36,17 +39,21 @@ public final class CityBlocksStyle implements MesaDistrictStyle {
     private static final int SIZE = 64;
     private static final int[] BLOCK_START = {4, 34};
     private static final int BLOCK = 26;
-    private static final int DEPTH = 12;
-    private static final int ALLEY = 2;
+    private static final int DEPTH = 10;
+    private static final int PATIO = 6;
     private static final int LAMP_STEP = 8;
 
     private static final String[] PALETTES = {"brick", "white", "sand", "gray"};
     private static final int[] FLOORS = {3, 4, 5};
 
-    /** Reparto de los 26 bloques de ancho de una hilera: anchos de edificio y -ALLEY para un callejón. */
+    /** Reparto de los 26 bloques de ancho de una hilera: anchos de edificio y -N para un callejón de N de ancho. */
     private static final int[][] ROWS = {
-            {8, 8, 10}, {8, 10, 8}, {10, 8, 8}, {12, -ALLEY, 12}, {8, -ALLEY, 8, 8}, {8, 8, -ALLEY, 8}
+            {12, -2, 12}, {8, -2, 8, 8}, {8, 8, -2, 8}, {12, -4, 10}, {10, -4, 12}, {8, -2, 8, 8}
     };
+    private static final String[] SHOPS = {"bakery", "grocer", "bar", "clothes", "tobacco"};
+    private static final double SHOP_CHANCE = 0.4;
+    /** Probabilidad de que un piso (por encima de la planta baja) tenga vecino; el ahorro de aldeanos evita lag. */
+    private static final double UPPER_VILLAGER_CHANCE = 0.65;
 
     private final PieceCatalog catalog = PieceCatalog.load(CATALOG);
 
@@ -120,8 +127,10 @@ public final class CityBlocksStyle implements MesaDistrictStyle {
             terrain();
             for (int bx = 0; bx < BLOCK_START.length; bx++) {
                 for (int bz = 0; bz < BLOCK_START.length; bz++) {
-                    row(BLOCK_START[bx], BLOCK_START[bz], false); // hilera norte: puerta al norte
-                    row(BLOCK_START[bx], BLOCK_START[bz] + DEPTH + ALLEY, true); // hilera sur: puerta al sur
+                    boolean[] open = new boolean[BLOCK];
+                    row(BLOCK_START[bx], BLOCK_START[bz], false, open); // hilera norte: puerta al norte
+                    row(BLOCK_START[bx], BLOCK_START[bz] + DEPTH + PATIO, true, open); // hilera sur: puerta al sur
+                    patio(BLOCK_START[bx], BLOCK_START[bz] + DEPTH, open);
                 }
             }
             streetLamps();
@@ -153,7 +162,7 @@ public final class CityBlocksStyle implements MesaDistrictStyle {
                         zones[lx][lz] = Zone.ROAD;
                         ground[lx][lz] = roadGround(lx, lz);
                     } else {
-                        // dentro de una manzana: por defecto callejón de adoquín (los edificios lo pisan)
+                        // dentro de una manzana: callejón o patio de adoquín (los edificios lo pisan)
                         zones[lx][lz] = Zone.ROAD;
                         ground[lx][lz] = Ground.COBBLESTONE;
                     }
@@ -165,13 +174,16 @@ public final class CityBlocksStyle implements MesaDistrictStyle {
          * Una hilera de edificios pegados: {@code z0} es la primera fila de la hilera; {@code facesSouth} dice hacia qué
          * calle mira (sur o norte).
          */
-        private void row(int x0, int z0, boolean facesSouth) {
+        private void row(int x0, int z0, boolean facesSouth, boolean[] open) {
             int[] split = ROWS[rng.nextInt(ROWS.length)];
             int x = x0;
             String lastPalette = "";
             for (int part : split) {
                 if (part < 0) {
-                    x += -part; // callejón: queda de adoquín
+                    for (int a = 0; a < -part; a++) {
+                        open[x - x0 + a] = true; // callejón: queda de adoquín y deja paso al patio
+                    }
+                    x += -part;
                     continue;
                 }
                 String palette;
@@ -179,8 +191,17 @@ public final class CityBlocksStyle implements MesaDistrictStyle {
                     palette = PALETTES[rng.nextInt(PALETTES.length)];
                 } while (palette.equals(lastPalette));
                 lastPalette = palette;
-                int floors = FLOORS[rng.nextInt(FLOORS.length)];
-                PieceSpec spec = catalog.get("building_w" + part + "_f" + floors + "_" + palette);
+                String id;
+                if (rng.nextDouble() < SHOP_CHANCE) {
+                    String shop = SHOPS[rng.nextInt(SHOPS.length)];
+                    int shopFloors = 3 + rng.nextInt(2);
+                    String shopPalette = rng.nextBoolean() ? "brick" : "sand";
+                    id = "shop_" + shop + "_w" + part + "_f" + shopFloors + "_" + shopPalette;
+                    palette = shopPalette;
+                } else {
+                    id = "building_w" + part + "_f" + FLOORS[rng.nextInt(FLOORS.length)] + "_" + palette;
+                }
+                PieceSpec spec = catalog.get(id);
                 PlacedPiece piece = new PlacedPiece(spec, facesSouth ? Side.SOUTH.doorRotation() : Side.NORTH.doorRotation(), x, z0);
                 x += part;
                 if (!usableBox(piece)) {
@@ -217,8 +238,68 @@ public final class CityBlocksStyle implements MesaDistrictStyle {
             int fz = p.localZ(s.frontX(), s.d() - 1);
             doorFronts.add(key(fx, fz));
             for (int[] v : s.villagers()) {
-                villagers.add(new MesaPlan.VillagerSpawn(p.localX(v[0], v[1]), p.localZ(v[0], v[1]), s.id()));
+                int dy = v.length > 2 ? v[2] : 0;
+                if (dy > 0 && rng.nextDouble() >= UPPER_VILLAGER_CHANCE) {
+                    continue; // no todos los pisos tienen vecino
+                }
+                villagers.add(new MesaPlan.VillagerSpawn(p.localX(v[0], v[1]), p.localZ(v[0], v[1]), dy, s.id()));
             }
+        }
+
+        /**
+         * Patio interior de una manzana (26x6): arriates con árbol a los lados, bancos pegados a las fachadas traseras, dos
+         * farolas y dos aldeanos de pie. Nada tapa la boca de un callejón ({@code open}: columnas libres).
+         */
+        private void patio(int x0, int z0, boolean[] open) {
+            for (int x = x0; x < x0 + BLOCK; x++) {
+                for (int z = z0; z < z0 + PATIO; z++) {
+                    if (zones[x][z] == Zone.ROAD) {
+                        zones[x][z] = Zone.PATIO;
+                    }
+                }
+            }
+            PieceSpec planter = catalog.get("planter");
+            PieceSpec bench = catalog.get("bench");
+            PieceSpec lamp = catalog.get("street_lamp");
+            int[][] planters = {{2, 0}, {21, 0}, {2, 3}, {21, 3}};
+            for (int[] at : planters) {
+                if (rng.nextInt(4) != 0) {
+                    decor(planter, 0, x0 + at[0], z0 + at[1], open, x0);
+                }
+            }
+            decor(bench, 2, x0 + 8, z0, open, x0);   // contra la fachada trasera norte, mira al sur
+            decor(bench, 0, x0 + 15, z0 + PATIO - 1, open, x0); // contra la sur, mira al norte
+            for (int[] at : new int[][]{{6, 2}, {19, 3}, {13, 1}}) {
+                decor(lamp, 0, x0 + at[0], z0 + at[1], open, x0);
+            }
+            for (int[] at : new int[][]{{12, 2}, {14, 3}}) {
+                if (zones[x0 + at[0]][z0 + at[1]] == Zone.PATIO) {
+                    villagers.add(new MesaPlan.VillagerSpawn(x0 + at[0], z0 + at[1], 0, "patio"));
+                }
+            }
+        }
+
+        private void decor(PieceSpec spec, int rotation, int x, int z, boolean[] open, int x0) {
+            PlacedPiece p = new PlacedPiece(spec, rotation, x, z);
+            for (int cx = p.minX(); cx <= p.maxX(); cx++) {
+                for (int cz = p.minZ(); cz <= p.maxZ(); cz++) {
+                    if (cx >= SIZE || cz >= SIZE || zones[cx][cz] != Zone.PATIO || open[cx - x0]) {
+                        return;
+                    }
+                }
+            }
+            for (PlacedPiece o : pieces) {
+                if (!o.spec().kind().equals("building") && o.minX() <= p.maxX() + 1 && p.minX() <= o.maxX() + 1
+                        && o.minZ() <= p.maxZ() + 1 && p.minZ() <= o.maxZ() + 1) {
+                    return; // separado al menos un bloque de otro adorno
+                }
+            }
+            for (int cx = p.minX(); cx <= p.maxX(); cx++) {
+                for (int cz = p.minZ(); cz <= p.maxZ(); cz++) {
+                    zones[cx][cz] = Zone.BUILDING;
+                }
+            }
+            pieces.add(p);
         }
 
         /** Farolas cada {@value #LAMP_STEP} bloques en las aceras y en los callejones, nunca delante de una puerta. */
@@ -231,9 +312,6 @@ public final class CityBlocksStyle implements MesaDistrictStyle {
                 for (int line : new int[]{3, 30, 33, 60}) {
                     lamp(lamp, c, line);   // aceras que corren a lo largo de x
                     lamp(lamp, line, c);   // aceras que corren a lo largo de z
-                }
-                for (int bz : BLOCK_START) {
-                    lamp(lamp, c, bz + DEPTH); // callejón de atrás (primera fila)
                 }
             }
         }

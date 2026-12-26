@@ -39,7 +39,9 @@ public final class PieceCatalog {
                 List<int[]> villagers = new ArrayList<>();
                 for (JsonElement v : o.getAsJsonArray("villagers")) {
                     JsonArray a = v.getAsJsonArray();
-                    villagers.add(new int[]{a.get(0).getAsInt(), a.get(1).getAsInt()});
+                    villagers.add(a.size() > 2
+                            ? new int[]{a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt()}
+                            : new int[]{a.get(0).getAsInt(), a.get(1).getAsInt()});
                 }
                 PieceSpec spec = new PieceSpec(o.get("id").getAsString(), o.get("kind").getAsString(),
                         o.get("w").getAsInt(), o.get("d").getAsInt(), o.get("h").getAsInt(),

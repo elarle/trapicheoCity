@@ -8,8 +8,13 @@ import java.util.List;
  * así que cada chunk de la meseta puede recalcularla y colocar solo su parte.
  */
 public final class MesaPlan {
-    /** Aparición de un aldeano: celda local de la meseta. */
-    public record VillagerSpawn(int lx, int lz, String pieceId) {}
+    /** Aparición de un aldeano: celda local de la meseta y altura sobre el suelo de la meseta ({@code dy}, para los pisos). */
+    public record VillagerSpawn(int lx, int lz, int dy, String pieceId) {
+        /** Aparición a ras de suelo. */
+        public VillagerSpawn(int lx, int lz, String pieceId) {
+            this(lx, lz, 0, pieceId);
+        }
+    }
 
     private final MesaSite site;
     private final Zone[][] zones;

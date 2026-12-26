@@ -106,7 +106,7 @@ public final class MesaPlanChecks {
             }
         }
         for (MesaPlan.VillagerSpawn v : plan.villagers()) {
-            if (plan.zone(v.lx(), v.lz()) != Zone.BUILDING) {
+            if (plan.zone(v.lx(), v.lz()) != Zone.BUILDING && plan.zone(v.lx(), v.lz()) != Zone.PATIO) {
                 errors.add("aldeano fuera de un edificio: " + v);
             }
         }

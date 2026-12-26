@@ -153,8 +153,8 @@ public final class MesaDistrictDecorator implements ChunkDecorator {
             if (villager == null) {
                 continue;
             }
-            BlockPos pos = new BlockPos(wx, surfaceY + 1, wz);
-            villager.setPos(wx + 0.5, surfaceY + 1, wz + 0.5);
+            BlockPos pos = new BlockPos(wx, surfaceY + 1 + spawn.dy(), wz);
+            villager.setPos(wx + 0.5, surfaceY + 1 + spawn.dy(), wz + 0.5);
             villager.setYRot((ScatterRandom.mix64(pos.asLong()) & 3) * 90.0F);
             villager.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
             // Aldeanos de taiga (finalizeSpawn los saca del bioma, que aquí es city) con la profesión del catálogo:

@@ -60,7 +60,8 @@ class Vox:
 
     def connect(self):
         """Fija las conexiones de vallas y paneles (la plantilla se coloca sin actualizar formas)."""
-        solid = ("planks", "log", "cobblestone", "stone", "bricks", "hay_block", "barrel", "composter")
+        solid = ("planks", "log", "cobblestone", "stone", "bricks", "hay_block", "barrel", "composter",
+                 "concrete", "terracotta", "wool", "sandstone", "smoker", "bookshelf")
         for (x, y, z), (name, props) in list(self.b.items()):
             fam = None
             if name.endswith("_fence"):
