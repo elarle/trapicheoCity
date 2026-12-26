@@ -12,8 +12,9 @@ Convenciones (las del BuildingResolver / editor de la rama city-config-buildings
   * El borde de la meseta lleva una acera de 3 con barandilla; el edificio queda 3 hacia dentro (en la esquina, 3 por dos
     lados, que es donde llega la escalera de la meseta).
 
-Cada piso: dos viviendas (izquierda/derecha) y un vestibulo central con una escalera de caracol de 3x3 (8 de subida por
-vuelta, asi que el medio, de 2 pisos, se repite sin costuras).
+Cada piso: dos viviendas (izquierda/derecha) y un vestibulo central con una escalera recta de dos tramos con meseta
+(en U, como en un bloque de pisos de Espana): sube 2 hacia el patio, gira en la meseta y sube 2 de vuelta hacia la
+calle. Cada piso son 4 de subida, asi que el medio, de 2 pisos, se repite sin costuras.
 """
 import json
 import os
@@ -38,7 +39,6 @@ FAMILIES = {  # muro, adorno, base, color de cama
     "blanco": ("white_concrete", "gray_concrete", "stone_bricks", "white"),
     "gris": ("light_gray_concrete", "stone_bricks", "stone_bricks", "blue"),
 }
-PERFORM = ((0, 0), (1, 0), (2, 0), (2, 1), (2, 2), (1, 2), (0, 2), (0, 1))  # anillo de la escalera, en sentido horario
 SHOPS = {"panaderia": ("red", "white"), "fruteria": ("green", "white"), "chuches": ("pink", "white"),
          "bazar": ("orange", "yellow"), "bar": ("brown", "orange"), "armas": ("gray", "black")}
 VILL = {}  # plantilla -> {"chance":..., "cells":[...]}
@@ -54,25 +54,41 @@ class Geo:
         self.xl = self.x0 + 4  # tabique de la vivienda izquierda
         self.xr = self.x1 - 4  # tabique de la derecha
         self.hx0, self.hx1 = self.xl + 1, self.xr - 1  # vestibulo
-        self.kx = (self.hx0 + self.hx1) // 2 - 1  # esquina noroeste del nucleo de la escalera
-        self.kz = (self.zf + 1 + self.zb - 1) // 2 - 1
+        self.kx = (self.hx0 + self.hx1) // 2 - 1  # columna del tramo de subida (el de vuelta va en kx + 1)
+        self.kz = self.zf + 2  # primera fila del hueco de la escalera (delante queda una fila de descansillo)
         self.door_x = self.hx0 + (self.hx1 - self.hx0) // 2  # puerta del portal (en la esquina cae fuera de las escaleras)
         self.apt_l = (self.x0 + 1, self.xl - 1)
         self.apt_r = (self.xr + 1, self.x1 - 1)
 
 
-def pos_i(i):
-    return PERFORM[(i - 2) % 8]
+def stair_holes(geo):
+    """Celdas a vaciar en cada losa: todo el hueco de la escalera salvo la fila de salida (donde arranca el siguiente
+    tramo de subida) y el primer escalon del tramo de vuelta."""
+    a, k = geo.kx, geo.kz
+    return {(a, k + 1), (a, k + 2), (a + 1, k + 2), (a + 1, k + 1)}
 
 
-def dir_to(a, b):
-    dx, dz = b[0] - a[0], b[1] - a[1]
-    return {(1, 0): "east", (-1, 0): "west", (0, 1): "south", (0, -1): "north"}[(dx, dz)]
-
-
-def stair_holes(m):
-    """Celdas (del anillo) a vaciar en la losa de la capa global 4m."""
-    return {pos_i(4 * m - 3), pos_i(4 * m - 2)} if m >= 1 else set()
+def stairwell(v, geo, l, gl):
+    """Escalera en U de la capa relativa l (capa global gl). Tramo de subida en x=kx hacia el sur (+z), meseta al fondo
+    y tramo de vuelta en x=kx+1 hacia el norte; la capa de la losa lleva el ultimo escalon (sale a la planta de arriba)."""
+    a, k = geo.kx, geo.kz
+    r = gl % 4
+    stone = "stone_bricks"
+    if r == 1:
+        v.set(a, l, k, "stone_brick_stairs[facing=south,half=bottom]")
+        for x, z in ((a + 1, k), (a + 1, k + 1), (a, k + 1), (a, k + 2), (a + 1, k + 2)):
+            v.set(x, l, z, stone)
+    elif r == 2:
+        v.set(a, l, k + 1, "stone_brick_stairs[facing=south,half=bottom]")
+        v.set(a, l, k + 2, stone)
+        v.set(a + 1, l, k + 2, stone)
+        v.set(a + 1, l, k + 1, stone)
+        v.set(a + 1, l, k, stone)
+    elif r == 3:
+        v.set(a + 1, l, k + 1, "stone_brick_stairs[facing=north,half=bottom]")
+        v.set(a + 1, l, k, stone)
+    elif gl >= 4:
+        v.set(a + 1, l, k, "stone_brick_stairs[facing=north,half=bottom]")
 
 
 def bed(v, x, y, z, color):
@@ -86,7 +102,7 @@ def build_shell(v, geo, fam, gl0, layers, roof=False):
     for l in range(layers):
         gl = gl0 + l
         slab = gl % 4 == 0
-        holes = {(geo.kx + p[0], geo.kz + p[1]) for p in stair_holes(gl // 4)} if slab else set()
+        holes = stair_holes(geo) if slab and gl >= 4 else set()
         for x in range(geo.x0, geo.x1 + 1):
             for z in range(geo.zf, geo.zb + 1):
                 edge = x in (geo.x0, geo.x1) or z in (geo.zf, geo.zb)
@@ -107,10 +123,7 @@ def build_shell(v, geo, fam, gl0, layers, roof=False):
                 elif x in (geo.xl, geo.xr):
                     v.set(x, l, z, "spruce_planks")  # tabique de las viviendas
         if gl >= 1 and not (roof and l > 0):
-            v.set(geo.kx + 1, l, geo.kz + 1, "stone_brick_wall[up=true]")  # pilar de la escalera
-            i = gl - 1
-            p, nxt = pos_i(i), pos_i(i + 1)
-            v.set(geo.kx + p[0], l, geo.kz + p[1], f"stone_brick_stairs[facing={dir_to(p, nxt)},half=bottom]")
+            stairwell(v, geo, l, gl)
 
 
 def window_cols(geo):
@@ -196,12 +209,12 @@ def shopfill(v, geo, kind, l0, left):
 
 def hall(v, geo, l0, ground):
     """Vestibulo: puerta de calle (planta baja), alfombra y faroles."""
-    v.set(geo.hx0, l0 + 3, geo.zf + 2, "lantern[hanging=true]")
+    v.set(geo.hx1, l0 + 3, geo.zf + 2, "lantern[hanging=true]")
     v.set(geo.hx1, l0 + 3, geo.zb - 2, "lantern[hanging=true]")
     if ground:
         for x in range(geo.hx0, geo.hx1 + 1):
             for z in range(geo.zf + 1, geo.zb):
-                if geo.kx <= x <= geo.kx + 2 and geo.kz <= z <= geo.kz + 2:
+                if geo.kx <= x <= geo.kx + 1 and geo.kz <= z <= geo.kz + 2:
                     continue
                 v.set(x, l0 + 1, z, "red_carpet")
 
@@ -248,10 +261,10 @@ def frontage(v, geo, fam, shops):
 
 
 def passage(v, geo):
-    """Pasaje al patio: en el fondo del vestibulo, dos postigos (trampillas abiertas) que parecen tablones clavados."""
-    for x in (geo.door_x, geo.door_x + 1):
-        for y in (1, 2):
-            v.set(x, y, geo.zb, "spruce_trapdoor[facing=north,half=bottom,open=true]")
+    """Pasaje al patio: en el fondo del vestibulo, una puerta doble de abeto, sencilla, que no llama la atencion."""
+    for x, hinge in ((geo.door_x, "left"), (geo.door_x + 1, "right")):
+        v.set(x, 1, geo.zb, f"spruce_door[facing=south,half=lower,hinge={hinge},open=false]")
+        v.set(x, 2, geo.zb, f"spruce_door[facing=south,half=upper,hinge={hinge},open=false]")
 
 
 def parapet(v, geo, fam):
