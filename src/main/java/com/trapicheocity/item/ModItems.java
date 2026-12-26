@@ -13,6 +13,7 @@ import java.util.function.Function;
 
 public final class ModItems {
     public static final Item SET_STRUCTURE = register("set_structure", SetStructureItem::new, new Item.Properties().stacksTo(1));
+    public static final Item MESA_BUILDER = register("mesa_builder", MesaBuilderItem::new, new Item.Properties().stacksTo(1));
 
     private ModItems() {}
 

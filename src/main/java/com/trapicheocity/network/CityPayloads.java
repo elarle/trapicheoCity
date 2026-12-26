@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import com.trapicheocity.worldgen.city.config.CityConfigManager;
 import com.trapicheocity.worldgen.city.config.CityEditorConfig;
+import com.trapicheocity.worldgen.city.config.MesaPlan;
 import com.trapicheocity.worldgen.city.config.PlacementRule;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -23,9 +24,11 @@ public final class CityPayloads {
         PayloadTypeRegistry<RegistryFriendlyByteBuf> s2c = PayloadTypeRegistry.clientboundPlay();
         PayloadTypeRegistry<RegistryFriendlyByteBuf> c2s = PayloadTypeRegistry.serverboundPlay();
         s2c.register(OpenEditorPayload.TYPE, OpenEditorPayload.CODEC);
+        s2c.register(OpenMesaBuilderPayload.TYPE, OpenMesaBuilderPayload.CODEC);
         s2c.register(SyncConfigPayload.TYPE, SyncConfigPayload.CODEC);
         c2s.register(SaveRulePayload.TYPE, SaveRulePayload.CODEC);
         c2s.register(DeleteRulePayload.TYPE, DeleteRulePayload.CODEC);
+        c2s.register(SaveMesaPlanPayload.TYPE, SaveMesaPlanPayload.CODEC);
         commonRegistered = true;
     }
 
@@ -49,12 +52,29 @@ public final class CityPayloads {
                 syncTo(player, next);
             });
         });
+        ServerPlayNetworking.registerGlobalReceiver(SaveMesaPlanPayload.TYPE, (payload, context) -> {
+            context.server().execute(() -> {
+                ServerPlayer player = context.player();
+                if (!player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) return;
+                MesaPlan plan = MesaPlan.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(payload.mesaPlanJson()))
+                        .result().orElse(null);
+                if (plan == null) return;
+                CityEditorConfig next = CityConfigManager.update(player.level(), cfg -> cfg.withMesaPlan(plan));
+                syncTo(player, next);
+            });
+        });
         serverRegistered = true;
     }
 
     public static void openEditor(ServerPlayer player, int chunkX, int chunkZ, int localX, int localZ, int y, String chunkType) {
         CityEditorConfig config = CityConfigManager.get(player.level());
-        ServerPlayNetworking.send(player, new OpenEditorPayload(chunkX, chunkZ, localX, localZ, y, chunkType, toJson(config)));
+        ServerPlayNetworking.send(player, new OpenEditorPayload(chunkX, chunkZ, localX, localZ, y, player.level().getSeed(), chunkType, toJson(config)));
+    }
+
+    public static void openMesaBuilder(ServerPlayer player, int mesaStartChunkX, int mesaStartChunkZ, int clickedChunkX, int clickedChunkZ) {
+        CityEditorConfig config = CityConfigManager.get(player.level());
+        ServerPlayNetworking.send(player, new OpenMesaBuilderPayload(mesaStartChunkX, mesaStartChunkZ, clickedChunkX, clickedChunkZ,
+                player.level().getSeed(), toJson(config)));
     }
 
     public static void syncTo(ServerPlayer player, CityEditorConfig config) {
@@ -71,5 +91,9 @@ public final class CityPayloads {
 
     public static String ruleToJson(PlacementRule rule) {
         return GSON.toJson(PlacementRule.CODEC.encodeStart(JsonOps.INSTANCE, rule).result().orElseThrow());
+    }
+
+    public static String mesaPlanToJson(MesaPlan plan) {
+        return GSON.toJson(MesaPlan.CODEC.encodeStart(JsonOps.INSTANCE, plan).result().orElseThrow());
     }
 }

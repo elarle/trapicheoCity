@@ -8,9 +8,14 @@ import com.trapicheocity.worldgen.city.CityConfig;
 import com.trapicheocity.worldgen.city.CityLayout;
 import com.trapicheocity.worldgen.city.asset.Facing;
 import com.trapicheocity.worldgen.city.asset.HeightReference;
+import com.trapicheocity.worldgen.city.config.BuildingKitDef;
 import com.trapicheocity.worldgen.city.config.ChunkTypeId;
 import com.trapicheocity.worldgen.city.config.CityEditorConfig;
+import com.trapicheocity.worldgen.city.config.LotType;
+import com.trapicheocity.worldgen.city.config.PieceRole;
 import com.trapicheocity.worldgen.city.config.PlacementRule;
+import com.trapicheocity.worldgen.city.config.RuleMode;
+import com.trapicheocity.worldgen.city.config.StreetZone;
 import com.trapicheocity.worldgen.city.config.StructureDef;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -52,6 +57,7 @@ public class CityEditorScreen extends Screen {
     private final ChunkTypeId chunkType;
 
     private final List<StructureDef> structures;
+    private final List<BuildingKitDef> kits;
     private final List<PlacementRule> rules;
     private int structureIndex = 0;
 
@@ -70,6 +76,15 @@ public class CityEditorScreen extends Screen {
     private String formU = "0";
     private String formV = "0";
     private String formY = "0";
+    private String formMinPerChunk = "1";
+    private String formMaxPerChunk = "2";
+    private String formMinBuildings = "1";
+    private String formMaxBuildings = "2";
+    private String formMinFloors = "0";
+    private String formMaxFloors = "2";
+    private RuleMode mode = RuleMode.FIXED;
+    private StreetZone zone = StreetZone.ANY;
+    private LotType lotType = LotType.ANY;
     private HeightReference heightRef = HeightReference.GROUND;
     private Facing facing = Facing.INWARDS;
     private boolean ruleEnabled = true;
@@ -79,11 +94,20 @@ public class CityEditorScreen extends Screen {
     private EditBox uBox;
     private EditBox vBox;
     private EditBox yBox;
+    private EditBox minFloorBox;
+    private EditBox maxFloorBox;
+    private EditBox minBldBox;
+    private EditBox maxBldBox;
+    private EditBox minPerChunkBox;
+    private EditBox maxPerChunkBox;
     private Button prevRuleButton;
     private Button nextRuleButton;
     private Button prevStructButton;
     private Button nextStructButton;
+    private Button modeButton;
     private Button heightRefButton;
+    private Button zoneButton;
+    private Button lotButton;
     private Button facingButton;
     private Button enabledButton;
     private Button previewButton;
@@ -101,6 +125,7 @@ public class CityEditorScreen extends Screen {
         this.clickedY = clickedY;
         this.chunkType = chunkType;
         this.structures = new ArrayList<>(config.structures());
+        this.kits = new ArrayList<>(config.buildingKits());
         this.rules = new ArrayList<>();
         for (PlacementRule r : config.rules()) {
             if (r.chunkType() == chunkType) this.rules.add(r);
@@ -143,31 +168,56 @@ public class CityEditorScreen extends Screen {
     protected void init() {
         Layout l = layout();
 
+        int row1Y = l.rowY + l.rowStep;
+        int row2Y = l.rowY + l.rowStep * 2;
+        int row3Y = l.rowY + l.rowStep * 3;
+        int row4Y = l.rowY + l.rowStep * 4;
+        int row5Y = l.rowY + l.rowStep * 5;
+        int halfW = Math.max(8, (l.fieldW - 2) / 2);
+        int rightHalfX = l.fieldX + l.fieldW - halfW;
+
         ruleIdBox = new EditBox(this.font, l.fieldX, l.rowY, l.fieldW, l.rowH, Component.literal("Rule ID"));
         ruleIdBox.setMaxLength(80);
         ruleIdBox.setValue(formRuleId);
         ruleIdBox.setResponder(v -> onFieldEdited(() -> formRuleId = v));
         addRenderableWidget(ruleIdBox);
 
-        int posRowY = l.rowY + l.rowStep;
-        uBox = new EditBox(this.font, l.uBoxX, posRowY, l.posBoxW, l.rowH, Component.literal("u"));
+        uBox = new EditBox(this.font, l.fieldX, row2Y, l.posBoxW, l.rowH, Component.literal("u"));
         uBox.setMaxLength(4);
         uBox.setValue(formU);
         uBox.setResponder(v -> onFieldEdited(() -> formU = v));
         addRenderableWidget(uBox);
 
-        vBox = new EditBox(this.font, l.vBoxX, posRowY, l.posBoxW, l.rowH, Component.literal("v"));
+        vBox = new EditBox(this.font, l.vBoxX, row2Y, l.posBoxW, l.rowH, Component.literal("v"));
         vBox.setMaxLength(4);
         vBox.setValue(formV);
         vBox.setResponder(v -> onFieldEdited(() -> formV = v));
         addRenderableWidget(vBox);
 
-        int yRowY = l.rowY + l.rowStep * 3;
-        yBox = new EditBox(this.font, l.fieldX, yRowY, l.fieldW, l.rowH, Component.literal("Y offset"));
+        zoneButton = addRenderableWidget(Button.builder(Component.literal("Zone"), b -> {
+            StreetZone[] values = StreetZone.values();
+            zone = values[(zone.ordinal() + 1) % values.length];
+            onFormToggle("Zone: " + zone.name() + ".");
+        }).bounds(l.fieldX, row2Y, l.fieldW, l.rowH).build());
+
+        lotButton = addRenderableWidget(Button.builder(Component.literal("Lot"), b -> {
+            LotType[] values = LotType.values();
+            lotType = values[(lotType.ordinal() + 1) % values.length];
+            onFormToggle("Lot type: " + lotType.name() + ".");
+        }).bounds(l.fieldX, row2Y, l.fieldW, l.rowH).build());
+
+        yBox = new EditBox(this.font, l.fieldX, row4Y, l.fieldW, l.rowH, Component.literal("Y offset"));
         yBox.setMaxLength(6);
         yBox.setValue(formY);
         yBox.setResponder(v -> onFieldEdited(() -> formY = v));
         addRenderableWidget(yBox);
+
+        minFloorBox = numberBox(l.fieldX, row3Y, halfW, l.rowH, formMinFloors, v -> formMinFloors = v);
+        maxFloorBox = numberBox(rightHalfX, row3Y, halfW, l.rowH, formMaxFloors, v -> formMaxFloors = v);
+        minBldBox = numberBox(l.fieldX, row4Y, halfW, l.rowH, formMinBuildings, v -> formMinBuildings = v);
+        maxBldBox = numberBox(rightHalfX, row4Y, halfW, l.rowH, formMaxBuildings, v -> formMaxBuildings = v);
+        minPerChunkBox = numberBox(l.fieldX, row4Y, halfW, l.rowH, formMinPerChunk, v -> formMinPerChunk = v);
+        maxPerChunkBox = numberBox(rightHalfX, row4Y, halfW, l.rowH, formMaxPerChunk, v -> formMaxPerChunk = v);
 
         // Rule navigation lives in the mode bar.
         int modeBtnX = l.left + 2;
@@ -179,32 +229,35 @@ public class CityEditorScreen extends Screen {
         nextRuleButton = addRenderableWidget(Button.builder(Component.literal(">"), b -> cycleRule(1))
                 .bounds(l.left + l.panelW - 2 - modeBtnW, modeBtnY, modeBtnW, modeBtnH).build());
 
-        // Structure navigation inside the left panel.
+        // Structure/kit navigation inside the left panel.
         int structBtnW = l.compact ? 15 : 17;
         prevStructButton = addRenderableWidget(Button.builder(Component.literal("<"), b -> cycleStructure(-1))
                 .bounds(l.leftX + 4, l.rowY, structBtnW, l.rowH).build());
         nextStructButton = addRenderableWidget(Button.builder(Component.literal(">"), b -> cycleStructure(1))
                 .bounds(l.leftX + l.colW - 4 - structBtnW, l.rowY, structBtnW, l.rowH).build());
 
-        int heightRowY = l.rowY + l.rowStep * 2;
-        heightRefButton = addRenderableWidget(Button.builder(heightRefLabel(), b -> {
-            HeightReference[] values = HeightReference.values();
-            heightRef = values[(heightRef.ordinal() + 1) % values.length];
-            onFormToggle("Height mode: " + heightRef.name());
-        }).bounds(l.fieldX, heightRowY, l.fieldW, l.rowH).build());
+        modeButton = addRenderableWidget(Button.builder(modeLabel(), b -> {
+            RuleMode[] values = RuleMode.values();
+            mode = values[(mode.ordinal() + 1) % values.length];
+            onModeChanged();
+        }).bounds(l.fieldX, row1Y, halfW, l.rowH).build());
 
-        int facingRowY = l.rowY + l.rowStep * 4;
-        facingButton = addRenderableWidget(Button.builder(facingLabel(), b -> {
-            Facing[] values = Facing.values();
-            facing = values[(facing.ordinal() + 1) % values.length];
-            onFormToggle("Facing: " + facing.name());
-        }).bounds(l.fieldX, facingRowY, l.fieldW, l.rowH).build());
-
-        int enabledRowY = l.rowY + l.rowStep * 5;
         enabledButton = addRenderableWidget(Button.builder(enabledLabel(), b -> {
             ruleEnabled = !ruleEnabled;
             onFormToggle("Rule " + (ruleEnabled ? "enabled" : "disabled") + ".");
-        }).bounds(l.fieldX, enabledRowY, l.fieldW, l.rowH).build());
+        }).bounds(rightHalfX, row1Y, halfW, l.rowH).build());
+
+        heightRefButton = addRenderableWidget(Button.builder(heightRefLabel(), b -> {
+            HeightReference[] values = HeightReference.values();
+            heightRef = values[(heightRef.ordinal() + 1) % values.length];
+            onFormToggle("Height mode: " + heightRef.name() + ".");
+        }).bounds(l.fieldX, row3Y, l.fieldW, l.rowH).build());
+
+        facingButton = addRenderableWidget(Button.builder(facingLabel(), b -> {
+            Facing[] values = Facing.values();
+            facing = values[(facing.ordinal() + 1) % values.length];
+            onFormToggle("Facing: " + facing.name() + ".");
+        }).bounds(l.fieldX, row5Y, l.fieldW, l.rowH).build());
 
         // Bottom action bar.
         int x = l.left;
@@ -225,6 +278,15 @@ public class CityEditorScreen extends Screen {
 
         pushFormToWidgets();
         updateControls();
+    }
+
+    private EditBox numberBox(int x, int y, int w, int h, String value, java.util.function.Consumer<String> setter) {
+        EditBox box = new EditBox(this.font, x, y, w, h, Component.literal("value"));
+        box.setMaxLength(4);
+        box.setValue(value);
+        box.setResponder(v -> onFieldEdited(() -> setter.accept(v)));
+        addRenderableWidget(box);
+        return box;
     }
 
     private Layout layout() {
@@ -302,7 +364,43 @@ public class CityEditorScreen extends Screen {
         if (uBox != null) uBox.setValue(formU);
         if (vBox != null) vBox.setValue(formV);
         if (yBox != null) yBox.setValue(formY);
+        if (minFloorBox != null) minFloorBox.setValue(formMinFloors);
+        if (maxFloorBox != null) maxFloorBox.setValue(formMaxFloors);
+        if (minBldBox != null) minBldBox.setValue(formMinBuildings);
+        if (maxBldBox != null) maxBldBox.setValue(formMaxBuildings);
+        if (minPerChunkBox != null) minPerChunkBox.setValue(formMinPerChunk);
+        if (maxPerChunkBox != null) maxPerChunkBox.setValue(formMaxPerChunk);
         loadingFields = previous;
+    }
+
+    private boolean isBuildingMode() {
+        return mode == RuleMode.BUILDING_MESA;
+    }
+
+    private boolean isRandomMode() {
+        return mode == RuleMode.RANDOM;
+    }
+
+    private int choiceCount() {
+        return isBuildingMode() ? kits.size() : structures.size();
+    }
+
+    private void clampSelector() {
+        int count = choiceCount();
+        if (count <= 0) {
+            structureIndex = 0;
+        } else if (structureIndex < 0 || structureIndex >= count) {
+            structureIndex = Math.floorMod(structureIndex, count);
+        }
+    }
+
+    private void onModeChanged() {
+        clampSelector();
+        dirty = true;
+        deleteArmed = false;
+        status = "Rule mode: " + mode.name() + ". Unsaved changes.";
+        refreshPreviewIfActive();
+        updateControls();
     }
 
     private void onFieldEdited(Runnable apply) {
@@ -365,42 +463,72 @@ public class CityEditorScreen extends Screen {
         formU = String.valueOf(r.u());
         formV = String.valueOf(r.v());
         formY = String.valueOf(r.yOffset());
+        formMinPerChunk = String.valueOf(r.minPerChunk());
+        formMaxPerChunk = String.valueOf(r.maxPerChunk());
+        formMinBuildings = String.valueOf(r.minBuildings());
+        formMaxBuildings = String.valueOf(r.maxBuildings());
+        formMinFloors = String.valueOf(r.minFloors());
+        formMaxFloors = String.valueOf(r.maxFloors());
+        mode = r.mode();
+        zone = r.zone();
+        lotType = r.lotType();
         heightRef = r.heightReference();
         facing = r.facing();
         ruleEnabled = r.enabled();
-        int index = structureIndexOf(r.structureId());
+        int index = isBuildingMode() ? kitIndexOf(r.structureId()) : structureIndexOf(r.structureId());
         if (index >= 0) structureIndex = index;
+        clampSelector();
         dirty = false;
         deleteArmed = false;
         pushFormToWidgets();
+    }
+
+    private int kitIndexOf(String id) {
+        for (int i = 0; i < kits.size(); i++) {
+            if (kits.get(i).id().equals(id)) return i;
+        }
+        return -1;
     }
 
     private void loadNewRuleDraft() {
         selectedRuleId = null;
         formRuleId = uniqueDefaultRuleId();
+        mode = chunkType == ChunkTypeId.MESA && !kits.isEmpty() ? RuleMode.BUILDING_MESA : RuleMode.FIXED;
         formU = String.valueOf(toU());
         formV = String.valueOf(toV());
         formY = "0";
+        formMinPerChunk = "1";
+        formMaxPerChunk = "2";
+        formMinBuildings = "1";
+        formMaxBuildings = "2";
+        formMinFloors = "0";
+        formMaxFloors = "2";
+        zone = StreetZone.ANY;
+        lotType = LotType.ANY;
         heightRef = HeightReference.GROUND;
-        facing = Facing.INWARDS;
+        facing = mode == RuleMode.BUILDING_MESA ? Facing.OUTWARDS : Facing.INWARDS;
         ruleEnabled = true;
         dirty = false;
         deleteArmed = false;
-        if (structures.isEmpty()) structureIndex = 0;
-        else if (structureIndex < 0 || structureIndex >= structures.size()) structureIndex = 0;
+        if (choiceCount() <= 0) structureIndex = 0;
+        else if (structureIndex < 0 || structureIndex >= choiceCount()) structureIndex = 0;
         pushFormToWidgets();
     }
 
     private void cycleStructure(int delta) {
-        if (structures.isEmpty()) {
-            status = "No structures registered.";
+        if (choiceCount() == 0) {
+            status = isBuildingMode() ? "No building kits discovered under city/pisos." : "No structures registered.";
             return;
         }
-        structureIndex = Math.floorMod(structureIndex + delta, structures.size());
-        StructureDef def = structures.get(structureIndex);
+        structureIndex = Math.floorMod(structureIndex + delta, choiceCount());
         dirty = true;
         deleteArmed = false;
-        status = "Structure: " + def.id() + " (" + def.templateId() + ") — unsaved changes.";
+        if (isBuildingMode()) {
+            status = "Building kit: " + kits.get(structureIndex).id() + " — unsaved changes.";
+        } else {
+            StructureDef def = structures.get(structureIndex);
+            status = "Structure: " + def.id() + " (" + def.templateId() + ") — unsaved changes.";
+        }
         refreshPreviewIfActive();
         updateControls();
     }
@@ -441,6 +569,18 @@ public class CityEditorScreen extends Screen {
         status = "New rule draft — fill the form and click Create Rule.";
         refreshPreviewIfActive();
         updateControls();
+    }
+
+    private Component modeLabel() {
+        return Component.literal("Mode: " + mode.name());
+    }
+
+    private Component zoneLabel() {
+        return Component.literal("Zone: " + zone.name());
+    }
+
+    private Component lotLabel() {
+        return Component.literal("Lot: " + lotType.name());
     }
 
     private Component heightRefLabel() {
@@ -503,19 +643,34 @@ public class CityEditorScreen extends Screen {
     }
 
     private PlacementRule buildLooseRule() {
-        if (structures.isEmpty()) return null;
+        if (choiceCount() == 0) return null;
         String id = selectedRuleId != null ? selectedRuleId
                 : (formRuleId == null || formRuleId.trim().isEmpty() ? uniqueDefaultRuleId() : formRuleId.trim());
         int u = parseInt(formU, toU(), 0, 15);
         int v = parseInt(formV, toV(), 0, 15);
-        int y = parseInt(formY, 0, -512, 512);
-        StructureDef def = structures.get(Math.max(0, Math.min(structureIndex, structures.size() - 1)));
-        return new PlacementRule(id, chunkType, def.id(), u, v, heightRef, y, facing, ruleEnabled);
+        int y = mode == RuleMode.BUILDING_MESA ? 0 : parseInt(formY, 0, -512, 512);
+        int minChunk = parseInt(formMinPerChunk, 1, 0, 256);
+        int maxChunk = parseInt(formMaxPerChunk, 2, 0, 256);
+        int minB = parseInt(formMinBuildings, 1, 0, 64);
+        int maxB = parseInt(formMaxBuildings, 2, 0, 64);
+        int minF = parseInt(formMinFloors, 0, 0, 64);
+        int maxF = parseInt(formMaxFloors, 2, 0, 64);
+        if (maxChunk < minChunk) maxChunk = minChunk;
+        if (maxB < minB) maxB = minB;
+        if (maxF < minF) maxF = minF;
+        String choiceId = isBuildingMode()
+                ? kits.get(Math.max(0, Math.min(structureIndex, kits.size() - 1))).id()
+                : structures.get(Math.max(0, Math.min(structureIndex, structures.size() - 1))).id();
+        return new PlacementRule(id, chunkType, choiceId, u, v,
+                mode == RuleMode.BUILDING_MESA ? HeightReference.GROUND : heightRef, y, facing,
+                ruleEnabled, mode, zone, minChunk, maxChunk, minB, maxB, minF, maxF, lotType);
     }
 
     private PlacementRule buildStrictRule() {
-        if (structures.isEmpty()) {
-            status = "Cannot save: no structures are registered.";
+        if (choiceCount() == 0) {
+            status = isBuildingMode()
+                    ? "Cannot save: no building kits discovered under city/pisos."
+                    : "Cannot save: no structures are registered.";
             return null;
         }
         String id = selectedRuleId != null ? selectedRuleId : (formRuleId == null ? "" : formRuleId.trim());
@@ -527,23 +682,69 @@ public class CityEditorScreen extends Screen {
             status = "Rule ID is too long (max 80 characters).";
             return null;
         }
-        Integer u = parseStrict(formU);
-        Integer v = parseStrict(formV);
-        Integer y = parseStrict(formY);
-        if (u == null || u < 0 || u > 15) {
-            status = "u must be a whole number between 0 and 15.";
-            return null;
+        int u = 0;
+        int v = 0;
+        int y = 0;
+        if (mode == RuleMode.FIXED) {
+            Integer pu = parseStrict(formU);
+            Integer pv = parseStrict(formV);
+            Integer py = parseStrict(formY);
+            if (pu == null || pu < 0 || pu > 15) {
+                status = "u must be a whole number between 0 and 15.";
+                return null;
+            }
+            if (pv == null || pv < 0 || pv > 15) {
+                status = "v must be a whole number between 0 and 15.";
+                return null;
+            }
+            if (py == null || py < -512 || py > 512) {
+                status = "Y offset must be a whole number between -512 and 512.";
+                return null;
+            }
+            u = pu;
+            v = pv;
+            y = py;
         }
-        if (v == null || v < 0 || v > 15) {
-            status = "v must be a whole number between 0 and 15.";
-            return null;
+        int minChunk = parseInt(formMinPerChunk, 1, 0, 256);
+        int maxChunk = parseInt(formMaxPerChunk, 2, 0, 256);
+        int minB = parseInt(formMinBuildings, 1, 0, 64);
+        int maxB = parseInt(formMaxBuildings, 2, 0, 64);
+        int minF = parseInt(formMinFloors, 0, 0, 64);
+        int maxF = parseInt(formMaxFloors, 2, 0, 64);
+        if (mode == RuleMode.RANDOM) {
+            Integer a = parseStrict(formMinPerChunk);
+            Integer b = parseStrict(formMaxPerChunk);
+            if (a == null || b == null || a < 0 || b > 256 || a > b) {
+                status = "Per-chunk min/max must be whole numbers with 0 <= min <= max <= 256.";
+                return null;
+            }
+            minChunk = a;
+            maxChunk = b;
         }
-        if (y == null || y < -512 || y > 512) {
-            status = "Y offset must be a whole number between -512 and 512.";
-            return null;
+        if (mode == RuleMode.BUILDING_MESA) {
+            Integer bf0 = parseStrict(formMinFloors);
+            Integer bf1 = parseStrict(formMaxFloors);
+            Integer bb0 = parseStrict(formMinBuildings);
+            Integer bb1 = parseStrict(formMaxBuildings);
+            if (bf0 == null || bf1 == null || bf0 < 0 || bf1 > 64 || bf0 > bf1) {
+                status = "Floors min/max must be whole numbers with 0 <= min <= max <= 64.";
+                return null;
+            }
+            if (bb0 == null || bb1 == null || bb0 < 0 || bb1 > 64 || bb0 > bb1) {
+                status = "Buildings per mesa min/max must be whole numbers with 0 <= min <= max <= 64.";
+                return null;
+            }
+            minF = bf0;
+            maxF = bf1;
+            minB = bb0;
+            maxB = bb1;
         }
-        StructureDef def = structures.get(Math.max(0, Math.min(structureIndex, structures.size() - 1)));
-        return new PlacementRule(id, chunkType, def.id(), u, v, heightRef, y, facing, enabledForSave());
+        String choiceId = isBuildingMode()
+                ? kits.get(Math.max(0, Math.min(structureIndex, kits.size() - 1))).id()
+                : structures.get(Math.max(0, Math.min(structureIndex, structures.size() - 1))).id();
+        return new PlacementRule(id, chunkType, choiceId, u, v,
+                mode == RuleMode.BUILDING_MESA ? HeightReference.GROUND : heightRef, y, facing,
+                enabledForSave(), mode, zone, minChunk, maxChunk, minB, maxB, minF, maxF, lotType);
     }
 
     private boolean enabledForSave() {
@@ -595,7 +796,12 @@ public class CityEditorScreen extends Screen {
 
     /** Keeps the open editor in sync with server-side config changes. */
     public void applyConfig(CityEditorConfig config) {
-        String previousStructureId = structures.isEmpty() ? null : structures.get(Math.max(0, Math.min(structureIndex, structures.size() - 1))).id();
+        String previousStructureId = null;
+        if (isBuildingMode()) {
+            if (!kits.isEmpty()) previousStructureId = kits.get(Math.max(0, Math.min(structureIndex, kits.size() - 1))).id();
+        } else if (!structures.isEmpty()) {
+            previousStructureId = structures.get(Math.max(0, Math.min(structureIndex, structures.size() - 1))).id();
+        }
         int previousSelectedIndex = -1;
         if (selectedRuleId != null) {
             for (int i = 0; i < rules.size(); i++) {
@@ -608,14 +814,17 @@ public class CityEditorScreen extends Screen {
 
         structures.clear();
         structures.addAll(config.structures());
+        kits.clear();
+        kits.addAll(config.buildingKits());
         rules.clear();
         for (PlacementRule r : config.rules()) {
             if (r.chunkType() == chunkType) rules.add(r);
         }
 
-        int mappedStructure = previousStructureId == null ? -1 : structureIndexOf(previousStructureId);
+        int mappedStructure = previousStructureId == null ? -1
+                : (isBuildingMode() ? kitIndexOf(previousStructureId) : structureIndexOf(previousStructureId));
         if (mappedStructure >= 0) structureIndex = mappedStructure;
-        if (structureIndex >= structures.size() || structureIndex < 0) structureIndex = 0;
+        if (structureIndex >= choiceCount() || structureIndex < 0) structureIndex = 0;
 
         if (pendingDeleteId != null) {
             String deletedId = pendingDeleteId;
@@ -681,22 +890,40 @@ public class CityEditorScreen extends Screen {
         if (ruleIdBox == null) return;
         Layout l = layout();
         ruleIdBox.setEditable(selectedRuleId == null);
+        boolean fixed = mode == RuleMode.FIXED;
+        boolean random = mode == RuleMode.RANDOM;
+        boolean building = mode == RuleMode.BUILDING_MESA;
+
+        uBox.visible = fixed;
+        vBox.visible = fixed;
+        yBox.visible = fixed;
+        zoneButton.visible = random;
+        lotButton.visible = building;
+        heightRefButton.visible = !building;
+        minFloorBox.visible = building;
+        maxFloorBox.visible = building;
+        minBldBox.visible = building;
+        maxBldBox.visible = building;
+        minPerChunkBox.visible = random;
+        maxPerChunkBox.visible = random;
 
         boolean ruleNav = !rules.isEmpty() && (rules.size() > 1 || selectedRuleId == null);
         prevRuleButton.active = ruleNav;
         nextRuleButton.active = ruleNav;
-        boolean structNav = structures.size() > 1;
+        boolean structNav = choiceCount() > 1;
         prevStructButton.active = structNav;
         nextStructButton.active = structNav;
 
+        int halfW = Math.max(8, (l.fieldW - 2) / 2);
+        modeButton.setMessage(fitLabel(halfW, "Mode: " + mode.name(), mode.name(), shortMode(mode)));
+        enabledButton.setMessage(fitLabel(halfW,
+                "On: " + (ruleEnabled ? "ON" : "OFF"), ruleEnabled ? "ON" : "OFF", ruleEnabled ? "+" : "-"));
+        zoneButton.setMessage(fitFieldLabel(l.fieldW, "Zone: " + zone.name(), "Z: " + zone.name(), shortZone(zone)));
+        lotButton.setMessage(fitFieldLabel(l.fieldW, "Lot: " + lotType.name(), "L: " + lotType.name(), shortLot(lotType)));
         heightRefButton.setMessage(fitFieldLabel(l.fieldW,
                 "Height: " + heightRef.name(), "H: " + heightRef.name(), "H:" + shortHeight(heightRef)));
         facingButton.setMessage(fitFieldLabel(l.fieldW,
                 "Facing: " + facing.name(), "F: " + facing.name(), "F:" + shortFacing(facing)));
-        enabledButton.setMessage(fitFieldLabel(l.fieldW,
-                "Enabled: " + (ruleEnabled ? "ON" : "OFF"),
-                "On: " + (ruleEnabled ? "ON" : "OFF"),
-                ruleEnabled ? "ON" : "OFF"));
 
         previewButton.setMessage(fitLabel(l.actionW, previewActive ? "Preview ON" : "Preview OFF", previewActive ? "Prev ON" : "Prev OFF", "Preview"));
         saveButton.setMessage(fitLabel(l.actionW, saveLabel(), selectedRuleId == null ? "Create" : "Save", "OK"));
@@ -708,6 +935,31 @@ public class CityEditorScreen extends Screen {
         deleteButton.setMessage(fitLabel(l.actionW, deleteArmed ? "Confirm Delete" : "Delete", deleteArmed ? "Confirm?" : "Delete", "Del"));
         newButton.setMessage(fitLabel(l.actionW, "New Rule", "New"));
         closeButton.setMessage(fitLabel(l.actionW, "Close", "X"));
+    }
+
+    private static String shortMode(RuleMode mode) {
+        return switch (mode) {
+            case FIXED -> "FIX";
+            case RANDOM -> "RND";
+            case BUILDING_MESA -> "BLD";
+        };
+    }
+
+    private static String shortZone(StreetZone zone) {
+        return switch (zone) {
+            case ANY -> "ANY";
+            case SIDEWALK -> "WALK";
+            case CURB -> "CURB";
+            case ROAD -> "ROAD";
+        };
+    }
+
+    private static String shortLot(LotType lot) {
+        return switch (lot) {
+            case ANY -> "ANY";
+            case CORNER -> "COR";
+            case MIDDLE -> "MID";
+        };
     }
 
     private static String shortHeight(HeightReference ref) {
@@ -860,13 +1112,24 @@ public class CityEditorScreen extends Screen {
         graphics.outline(l.rightX, l.mainY, l.colW, l.mainH, PANEL_BORDER);
 
         int mainTitleTextY = l.mainTitleY;
-        drawClipped(graphics, "STRUCTURE", l.leftX + 4, mainTitleTextY, HEADER_COLOR, l.colW - 8);
+        drawClipped(graphics, isBuildingMode() ? "BUILDING KIT" : "STRUCTURE", l.leftX + 4, mainTitleTextY, HEADER_COLOR, l.colW - 8);
         drawClipped(graphics, "RULE SETTINGS", l.rightX + 4, mainTitleTextY, HEADER_COLOR, l.colW - 8);
 
-        // Left panel: structure selector + details.
+        // Left panel: structure/kit selector + details.
         int structBtnW = l.compact ? 15 : 17;
         int selectorTextY = l.rowY + Math.max(0, (l.rowH - 8) / 2);
-        if (structures.isEmpty()) {
+        if (isBuildingMode()) {
+            if (kits.isEmpty()) {
+                graphics.centeredText(this.font, Component.literal("No kits under city/pisos"), l.leftX + l.colW / 2, selectorTextY, ERROR_COLOR);
+            } else {
+                int ki = Math.max(0, Math.min(structureIndex, kits.size() - 1));
+                BuildingKitDef kit = kits.get(ki);
+                String selector = kit.id() + " (" + (ki + 1) + "/" + kits.size() + ")";
+                int selectorW = Math.max(10, l.colW - 8 - structBtnW * 2 - 4);
+                graphics.centeredText(this.font, Component.literal(clipText(selector, selectorW)),
+                        l.leftX + l.colW / 2, selectorTextY, VALUE_COLOR);
+            }
+        } else if (structures.isEmpty()) {
             graphics.centeredText(this.font, Component.literal("No structures"), l.leftX + l.colW / 2, selectorTextY, ERROR_COLOR);
         } else {
             StructureDef def = structures.get(Math.max(0, Math.min(structureIndex, structures.size() - 1)));
@@ -876,13 +1139,42 @@ public class CityEditorScreen extends Screen {
             graphics.centeredText(this.font, Component.literal(shown), l.leftX + l.colW / 2, selectorTextY, VALUE_COLOR);
         }
 
-        StructureDef selectedStructure = structures.isEmpty() ? null
-                : structures.get(Math.max(0, Math.min(structureIndex, structures.size() - 1)));
         int detailStartY = l.rowY + l.rowStep + 1;
         int detailStep = l.compact ? 8 : 9;
         int panelBottom = l.mainY + l.mainH - 2;
         int detailY = detailStartY;
-        if (selectedStructure != null) {
+        if (isBuildingMode()) {
+            if (!kits.isEmpty()) {
+                BuildingKitDef kit = kits.get(Math.max(0, Math.min(structureIndex, kits.size() - 1)));
+                int bajo = 0, medio = 0, azotea = 0;
+                for (var piece : kit.pieces()) {
+                    switch (piece.role()) {
+                        case BAJO -> bajo++;
+                        case MEDIO -> medio++;
+                        case AZOTEA -> azotea++;
+                    }
+                }
+                int refs = 0;
+                for (PlacementRule r : rules) {
+                    if (r.mode() == RuleMode.BUILDING_MESA && r.structureId().equals(kit.id())) refs++;
+                }
+                String[] details = {
+                        "Pieces: " + kit.pieces().size() + " • used by " + refs + " rule(s)",
+                        "Bajo: " + bajo + " • Medio: " + medio + " • Azotea: " + azotea,
+                        "Stack: bajo + N medio" + (azotea > 0 ? " + azotea" : " (no azotea yet)"),
+                        "Folder: data/.../structure/city/pisos/"
+                };
+                for (String line : details) {
+                    if (detailY + 8 > panelBottom) break;
+                    drawClipped(graphics, line, l.leftX + 4, detailY, LABEL_COLOR, l.colW - 8);
+                    detailY += detailStep;
+                }
+            } else {
+                drawClipped(graphics, "Add NBT pieces under city/pisos/<family>_<role>.nbt",
+                        l.leftX + 4, detailY, MUTED_COLOR, l.colW - 8);
+            }
+        } else if (!structures.isEmpty()) {
+            StructureDef selectedStructure = structures.get(Math.max(0, Math.min(structureIndex, structures.size() - 1)));
             int refs = 0;
             for (PlacementRule r : rules) {
                 if (r.structureId().equals(selectedStructure.id())) refs++;
@@ -913,25 +1205,43 @@ public class CityEditorScreen extends Screen {
         // Right panel labels (widgets draw themselves afterwards).
         int labelX = l.rightX + 4;
         int row0TextY = l.rowY + Math.max(0, (l.rowH - 8) / 2);
-        int posRowY = l.rowY + l.rowStep;
-        int posTextY = posRowY + Math.max(0, (l.rowH - 8) / 2);
-        int heightRowY = l.rowY + l.rowStep * 2;
-        int yRowY = l.rowY + l.rowStep * 3;
-        int facingRowY = l.rowY + l.rowStep * 4;
-        int enabledRowY = l.rowY + l.rowStep * 5;
+        int row1Y = l.rowY + l.rowStep;
+        int posRowY = l.rowY + l.rowStep * 2;
+        int row3Y = l.rowY + l.rowStep * 3;
+        int row4Y = l.rowY + l.rowStep * 4;
+        int facingRowY = l.rowY + l.rowStep * 5;
         int resolvedRowY = l.rowY + l.rowStep * 6;
+        int textOffset = Math.max(0, (l.rowH - 8) / 2);
 
         drawClipped(graphics, selectedRuleId == null ? "ID" : "ID (locked)", labelX, row0TextY, LABEL_COLOR, l.labelW - 2);
-        drawClipped(graphics, "Pos", labelX, posTextY, LABEL_COLOR, l.labelW - 2);
-        graphics.text(this.font, "u", l.fieldX, posTextY, LABEL_COLOR);
-        graphics.text(this.font, "v", l.vLabelX, posTextY, LABEL_COLOR);
-        drawClipped(graphics, "Height", labelX, heightRowY + Math.max(0, (l.rowH - 8) / 2), LABEL_COLOR, l.labelW - 2);
-        drawClipped(graphics, "Y off", labelX, yRowY + Math.max(0, (l.rowH - 8) / 2), LABEL_COLOR, l.labelW - 2);
-        drawClipped(graphics, "Facing", labelX, facingRowY + Math.max(0, (l.rowH - 8) / 2), LABEL_COLOR, l.labelW - 2);
-        drawClipped(graphics, "Active", labelX, enabledRowY + Math.max(0, (l.rowH - 8) / 2), LABEL_COLOR, l.labelW - 2);
+        drawClipped(graphics, "Mode", labelX, row1Y + textOffset, LABEL_COLOR, l.labelW - 2);
+        String row2Label = mode == RuleMode.FIXED ? "Pos" : mode == RuleMode.RANDOM ? "Zone" : "Lot";
+        drawClipped(graphics, row2Label, labelX, posRowY + textOffset, LABEL_COLOR, l.labelW - 2);
+        if (mode == RuleMode.FIXED) {
+            graphics.text(this.font, "u", l.fieldX, posRowY + textOffset, LABEL_COLOR);
+            graphics.text(this.font, "v", l.vLabelX, posRowY + textOffset, LABEL_COLOR);
+        }
+        String row3Label = mode == RuleMode.BUILDING_MESA ? "Floors" : "Height";
+        drawClipped(graphics, row3Label, labelX, row3Y + textOffset, LABEL_COLOR, l.labelW - 2);
+        String row4Label = mode == RuleMode.FIXED ? "Y off" : mode == RuleMode.RANDOM ? "Per chunk" : "Bldg/mesa";
+        drawClipped(graphics, row4Label, labelX, row4Y + textOffset, LABEL_COLOR, l.labelW - 2);
+        drawClipped(graphics, "Facing", labelX, facingRowY + textOffset, LABEL_COLOR, l.labelW - 2);
 
-        String resolved = "Result: Y=" + resolvedY + " @ world (" + ruleWorldX + ", " + ruleWorldZ + ") groundY=" + groundY;
-        drawClipped(graphics, resolved, l.rightX + 4, resolvedRowY + Math.max(0, (l.rowH - 8) / 2), VALUE_COLOR, l.colW - 8);
+        String resolved;
+        if (mode == RuleMode.BUILDING_MESA) {
+            String kitId = kits.isEmpty() ? "?" : kits.get(Math.max(0, Math.min(structureIndex, kits.size() - 1))).id();
+            resolved = "Kit " + kitId + " • " + parseInt(formMinBuildings, 1, 0, 64) + "-"
+                    + parseInt(formMaxBuildings, 2, 0, 64) + "/mesa • floors "
+                    + parseInt(formMinFloors, 0, 0, 64) + "-" + parseInt(formMaxFloors, 2, 0, 64)
+                    + " • base Y=" + groundY;
+        } else if (mode == RuleMode.RANDOM) {
+            resolved = "Random " + zone.name() + " • " + parseInt(formMinPerChunk, 1, 0, 256) + "-"
+                    + parseInt(formMaxPerChunk, 2, 0, 256) + "/chunk • " + heightRef.name()
+                    + (parseInt(formY, 0, -512, 512) != 0 ? " +" + parseInt(formY, 0, -512, 512) : "");
+        } else {
+            resolved = "Result: Y=" + resolvedY + " @ world (" + ruleWorldX + ", " + ruleWorldZ + ") groundY=" + groundY;
+        }
+        drawClipped(graphics, resolved, l.rightX + 4, resolvedRowY + textOffset, VALUE_COLOR, l.colW - 8);
 
         // Status bar.
         String statusText = status == null ? "" : status;

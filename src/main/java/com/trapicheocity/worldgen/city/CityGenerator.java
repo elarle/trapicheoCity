@@ -3,6 +3,12 @@ package com.trapicheocity.worldgen.city;
 import com.trapicheocity.worldgen.city.asset.AssetCatalog;
 import com.trapicheocity.worldgen.city.asset.AssetPlacer;
 import com.trapicheocity.worldgen.city.asset.AssetPlacement;
+import com.trapicheocity.worldgen.city.building.BuildingPlacer;
+import com.trapicheocity.worldgen.city.building.BuildingPlacement;
+import com.trapicheocity.worldgen.city.building.BuildingResolver;
+import com.trapicheocity.worldgen.city.building.TemplateSizeLookup;
+import net.minecraft.core.Vec3i;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.WorldGenLevel;
@@ -117,6 +123,19 @@ public final class CityGenerator {
         // intersect each other or extend past the owner chunk.
         for (Pending pendingPlacement : pending) {
             assetPlacer.place(ctx, pendingPlacement.placement(), pendingPlacement.scatterId());
+        }
+
+        // Stacked buildings are resolved once per complete mesa, but each chunk writes only its slice.
+        if (BuildingResolver.isMesaChunk(chunkX, chunkZ, config)) {
+            var manager = level.getLevel().getStructureTemplateManager();
+            TemplateSizeLookup sizes = id -> manager.get(id).map(t -> (Vec3i) t.getSize()).orElse(null);
+            int mesaStartX = BuildingResolver.mesaStartChunk(chunkX, config.mesaRange());
+            int mesaStartZ = BuildingResolver.mesaStartChunk(chunkZ, config.mesaRange());
+            List<BuildingPlacement> buildings = BuildingResolver.resolveMesa(
+                    editorConfig, config, level.getSeed(), mesaStartX, mesaStartZ, sizes);
+            for (BuildingPlacement building : buildings) {
+                BuildingPlacer.placeClipped(ctx, building, "building:" + building.ruleId());
+            }
         }
     }
 }

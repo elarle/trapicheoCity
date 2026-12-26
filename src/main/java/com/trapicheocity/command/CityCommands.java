@@ -54,6 +54,12 @@ public final class CityCommands {
                             player.addItem(ModItems.SET_STRUCTURE.getDefaultInstance());
                             ctx.getSource().sendSuccess(() -> Component.literal("Gave Set Structure stick"), false);
                             return 1;
+                        }))
+                        .then(Commands.literal("mesa_builder").executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            player.addItem(ModItems.MESA_BUILDER.getDefaultInstance());
+                            ctx.getSource().sendSuccess(() -> Component.literal("Gave Mesa Builder"), false);
+                            return 1;
                         })))
                 .then(Commands.literal("config")
                         .then(Commands.literal("dump").executes(ctx -> {

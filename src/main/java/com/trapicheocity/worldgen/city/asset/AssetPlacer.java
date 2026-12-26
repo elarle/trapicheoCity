@@ -49,12 +49,6 @@ public final class AssetPlacer {
         int anchorY = resolveY(ctx, placement, worldAnchor);
         worldAnchor = new BlockPos(worldAnchor.getX(), anchorY, worldAnchor.getZ());
 
-        if ((placement.facing() == Facing.INWARDS || placement.facing() == Facing.OUTWARDS)
-                && !isEdgeBand(placement.v(), ctx.scatterContext().config().aceraWidth())) {
-            TrapLog.debug("Rejected " + placement.facing() + " placement away from sidewalk edge: v=" + placement.v());
-            return null;
-        }
-
         Direction canonicalFacing = Facing.resolveCanonical(placement.facing(), placement.v());
         Direction worldFacing = ctx.scatterContext().plan().orientation().rotate(canonicalFacing);
         Rotation rotation = rotationFromTo(def.authoredFacing(), worldFacing);
@@ -111,10 +105,6 @@ public final class AssetPlacer {
             case CHUNK_BASE -> ctx.scatterContext().config().cityHeight() + placement.y();
             case GROUND -> ctx.scatterContext().layout().groundFreeY(anchor.getX(), anchor.getZ()) + placement.y();
         };
-    }
-
-    private static boolean isEdgeBand(int v, int sidewalkWidth) {
-        return v < sidewalkWidth || v >= 16 - sidewalkWidth;
     }
 
     private boolean allColumnsCity(DecorationContext ctx, BoundingBox bounds) {

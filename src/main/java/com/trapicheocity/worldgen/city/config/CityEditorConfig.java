@@ -14,17 +14,31 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public record CityEditorConfig(int schemaVersion, List<StructureDef> structures, List<PlacementRule> rules) {
-    public static final int CURRENT_SCHEMA = 1;
+public record CityEditorConfig(int schemaVersion, List<StructureDef> structures, List<PlacementRule> rules,
+                               List<BuildingKitDef> buildingKits, MesaPlan mesaPlan) {
+    public static final int CURRENT_SCHEMA = 3;
     public static final Codec<CityEditorConfig> CODEC = RecordCodecBuilder.create(inst -> inst.group(
             Codec.INT.optionalFieldOf("schema", CURRENT_SCHEMA).forGetter(CityEditorConfig::schemaVersion),
             StructureDef.CODEC.listOf().optionalFieldOf("structures", List.of()).forGetter(CityEditorConfig::structures),
-            PlacementRule.CODEC.listOf().optionalFieldOf("rules", List.of()).forGetter(CityEditorConfig::rules)
+            PlacementRule.CODEC.listOf().optionalFieldOf("rules", List.of()).forGetter(CityEditorConfig::rules),
+            BuildingKitDef.CODEC.listOf().optionalFieldOf("building_kits", List.of()).forGetter(CityEditorConfig::buildingKits),
+            MesaPlan.CODEC.optionalFieldOf("mesa_plan", MesaPlan.defaults()).forGetter(CityEditorConfig::mesaPlan)
     ).apply(inst, CityEditorConfig::new));
+
+    public CityEditorConfig(int schemaVersion, List<StructureDef> structures, List<PlacementRule> rules) {
+        this(schemaVersion, structures, rules, List.of(), MesaPlan.defaults());
+    }
+
+    public CityEditorConfig(int schemaVersion, List<StructureDef> structures, List<PlacementRule> rules,
+                            List<BuildingKitDef> buildingKits) {
+        this(schemaVersion, structures, rules, buildingKits, MesaPlan.defaults());
+    }
 
     public CityEditorConfig {
         structures = List.copyOf(structures);
         rules = List.copyOf(rules);
+        buildingKits = List.copyOf(buildingKits);
+        if (mesaPlan == null) mesaPlan = MesaPlan.defaults();
     }
 
     public static CityEditorConfig defaults() {
@@ -48,7 +62,7 @@ public record CityEditorConfig(int schemaVersion, List<StructureDef> structures,
         rules.add(new PlacementRule("street_bench_12_14", ChunkTypeId.STREET, "bench", 12, 14, HeightReference.GROUND, 0, Facing.INWARDS, true));
         rules.add(new PlacementRule("street_bin_2_2", ChunkTypeId.STREET, "bin", 2, 2, HeightReference.GROUND, 0, Facing.INWARDS, true));
         rules.add(new PlacementRule("street_statue_3_13", ChunkTypeId.STREET, "statue", 3, 13, HeightReference.GROUND, 0, Facing.INWARDS, true));
-        return new CityEditorConfig(CURRENT_SCHEMA, structures, rules);
+        return new CityEditorConfig(CURRENT_SCHEMA, structures, rules, List.of(), MesaPlan.defaults());
     }
 
     private static StructureDef def(String id, String path) {
@@ -59,6 +73,26 @@ public record CityEditorConfig(int schemaVersion, List<StructureDef> structures,
         Map<String, StructureDef> map = new LinkedHashMap<>();
         for (StructureDef def : structures) map.put(def.id(), def);
         return map;
+    }
+
+    public Map<String, BuildingKitDef> buildingKitsById() {
+        Map<String, BuildingKitDef> map = new LinkedHashMap<>();
+        for (BuildingKitDef kit : buildingKits) map.put(kit.id(), kit);
+        return map;
+    }
+
+    public CityEditorConfig withBuildingKits(List<BuildingKitDef> kits) {
+        return new CityEditorConfig(schemaVersion, structures, rules, kits, mesaPlan);
+    }
+
+    public CityEditorConfig withKit(BuildingKitDef kit) {
+        Map<String, BuildingKitDef> map = buildingKitsById();
+        map.put(kit.id(), kit);
+        return new CityEditorConfig(schemaVersion, structures, rules, new ArrayList<>(map.values()), mesaPlan);
+    }
+
+    public CityEditorConfig withMesaPlan(MesaPlan plan) {
+        return new CityEditorConfig(schemaVersion, structures, rules, buildingKits, plan == null ? MesaPlan.defaults() : plan);
     }
 
     public List<PlacementRule> rulesFor(ChunkTypeId type) {
@@ -72,7 +106,7 @@ public record CityEditorConfig(int schemaVersion, List<StructureDef> structures,
     public CityEditorConfig withStructure(StructureDef def) {
         Map<String, StructureDef> map = structuresById();
         map.put(def.id(), def);
-        return new CityEditorConfig(schemaVersion, new ArrayList<>(map.values()), rules);
+        return new CityEditorConfig(schemaVersion, new ArrayList<>(map.values()), rules, buildingKits, mesaPlan);
     }
 
     public CityEditorConfig withRule(PlacementRule rule) {
@@ -87,7 +121,7 @@ public record CityEditorConfig(int schemaVersion, List<StructureDef> structures,
             }
         }
         if (!replaced) next.add(rule);
-        return new CityEditorConfig(schemaVersion, structures, next);
+        return new CityEditorConfig(schemaVersion, structures, next, buildingKits, mesaPlan);
     }
 
     public CityEditorConfig withoutRule(String ruleId) {
@@ -95,6 +129,6 @@ public record CityEditorConfig(int schemaVersion, List<StructureDef> structures,
         for (PlacementRule existing : rules) {
             if (!existing.id().equals(ruleId)) next.add(existing);
         }
-        return new CityEditorConfig(schemaVersion, structures, next);
+        return new CityEditorConfig(schemaVersion, structures, next, buildingKits, mesaPlan);
     }
 }

@@ -7,6 +7,7 @@ import com.trapicheocity.worldgen.city.config.PlacementRule;
 public final class CityEditorState {
     public static CityEditorConfig config = CityEditorConfig.defaults();
     public static CityEditorScreen screen;
+    public static MesaBuilderScreen mesaBuilderScreen;
     public static boolean previewActive;
     public static PlacementRule previewRule;
     public static ChunkTypeId previewChunkType;
@@ -16,6 +17,7 @@ public final class CityEditorState {
     public static int contextLocalX;
     public static int contextLocalZ;
     public static int contextY;
+    public static long worldSeed;
 
     private CityEditorState() {}
 }
