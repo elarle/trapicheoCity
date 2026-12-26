@@ -42,6 +42,32 @@ public final class CityPathTest {
         TrapicheoCity.LOGGER.info("[city-path] " + s);
     }
 
+    /** Las tablas de botín de los cofres cargan y sus funciones (modifier) se aplican: salen pilas de mas de uno. */
+    private static void lootCheck(ServerLevel level) {
+        for (String name : new String[]{"piso", "tienda", "armeria"}) {
+            var table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(
+                    net.minecraft.core.registries.Registries.LOOT_TABLE, Identifier.parse("trapicheocity:chests/" + name)));
+            var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,
+                            net.minecraft.world.phys.Vec3.ZERO)
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+            int items = 0;
+            int multi = 0;
+            for (int i = 0; i < 200; i++) {
+                for (var st : table.getRandomItems(params)) {
+                    items++;
+                    if (st.getCount() > 1) multi++;
+                }
+            }
+            checks++;
+            if (items == 0 || multi == 0) {
+                fail("botin " + name + ": items=" + items + " pilas>1=" + multi + " (modifier no se aplica)");
+            } else {
+                log("PASS botin " + name + " items=" + items + " pilas>1=" + multi);
+            }
+        }
+    }
+
     private record Piece(String name, int y) {}
 
     private static void run(MinecraftServer server) {
@@ -51,9 +77,22 @@ public final class CityPathTest {
             TrapicheoCity.LOGGER.error("[city-path] excepcion", t);
             fails++;
         }
+        if (!PENDING.isEmpty()) {
+            int[] ticks = {0};
+            net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
+                if (++ticks[0] == 200) {  // el motor de luz va en otro hilo: se le deja tiempo
+                    PENDING.forEach(Runnable::run);
+                    log("RESULTADO checks=" + checks + " fallos=" + fails);
+                    s.halt(false);
+                }
+            });
+            return;
+        }
         log("RESULTADO checks=" + checks + " fallos=" + fails);
         server.halt(false);
     }
+
+    private static final List<Runnable> PENDING = new ArrayList<>();
 
     private static void runAll(MinecraftServer server) throws Exception {
         ServerLevel level = server.overworld();
@@ -62,6 +101,7 @@ public final class CityPathTest {
                 "/data/trapicheocity/city/chunks/villagers.json"))) {
             vill = JsonParser.parseReader(in).getAsJsonObject();
         }
+        lootCheck(level);
         String only = System.getProperty("trapicheo.pathonly", "");
         int slot = 0;
         for (String fam : new String[]{"ladrillo", "arena", "blanco", "gris"}) {
@@ -113,7 +153,9 @@ public final class CityPathTest {
             level.setBlock(new BlockPos(sx + x, oy - 1, sz + z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
         }
         StructurePlaceSettings settings = new StructurePlaceSettings().setIgnoreEntities(true);
-        for (Piece p : pieces) {
+        List<Piece> topDown = new ArrayList<>(pieces);
+        java.util.Collections.reverse(topDown); // como BuildingPlacer: de arriba abajo
+        for (Piece p : topDown) {
             var t = level.getStructureTemplateManager().get(Identifier.parse("trapicheocity:city/pisos/" + p.name()));
             if (t.isEmpty()) {
                 fail(label + ": falta plantilla " + p.name());
@@ -121,6 +163,10 @@ public final class CityPathTest {
             }
             BlockPos o = new BlockPos(sx, oy + p.y(), sz);
             t.get().placeInWorld(level, o, o, settings, RandomSource.create(1L), 2);
+        }
+        if (Boolean.getBoolean("trapicheo.lightdump")) {
+            final int top = roofY + 3;
+            PENDING.add(() -> dumpLight(level, label, sx, oy, sz, top));
         }
         Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
         v.setOnGround(true);
@@ -176,6 +222,23 @@ public final class CityPathTest {
             log("PASS " + label);
         } else {
             fail(label + bad);
+        }
+    }
+
+    /** Escribe la luz de bloque real del motor de cada celda de la pila (para compararla con check_light.py). */
+    private static void dumpLight(ServerLevel level, String label, int sx, int oy, int sz, int top) {
+        StringBuilder sb = new StringBuilder();
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = 0; y < top; y++) {
+            int lv = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, new BlockPos(sx + x, oy + y, sz + z));
+            sb.append(x).append(' ').append(y).append(' ').append(z).append(' ').append(lv).append(' ')
+                    .append(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(new BlockPos(sx + x, oy + y, sz + z)).getBlock()).getPath())
+                    .append('\n');
+        }
+        try {
+            java.nio.file.Files.writeString(java.nio.file.Path.of("light_" + label.replace(' ', '_').replace('+', 'p') + ".txt"),
+                    sb.toString());
+        } catch (java.io.IOException e) {
+            log("no se pudo escribir la luz: " + e);
         }
     }
 

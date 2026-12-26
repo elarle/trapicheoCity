@@ -27,6 +27,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "taiga_village"))
 import gen_pieces as g  # noqa: E402
 
+sys.path.insert(0, HERE)
+import check_light as cl  # noqa: E402
+
 n = g.n
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(ROOT, "src/main/resources/data/trapicheocity/structure/city/pisos")
@@ -717,6 +720,104 @@ def shop(v, geo, fam, fl, kind):
     return c.X(1), 1, c.Z(7)
 
 
+# --------------------------------------------------------------------------------------------------------------- luz
+LIGHT_TARGET = 10  # luz de bloque minima que busca el generador en toda celda andable (el verificador exige 8)
+
+
+def light_candidates(v, geo, H, roof):
+    """Sitios donde se puede colgar o poner una farola sin estorbar: (celda de la farola, [bloques a colocar])."""
+    a, k = geo.kx, geo.kz
+    out = []
+    # el pasillo de la escalera (columnas del tramo + fila de llegada) debe quedar libre de farolas colgadas
+    keep_x = range(a - 1, a + 3)
+    keep_z = range(geo.zf + 1, k + 4)
+    if roof:
+        for x in range(geo.x0 + 1, geo.x1):
+            for z in range(geo.zf + 1, geo.zb):
+                if x in keep_x and z in keep_z:
+                    continue
+                if v.b.get((x, 1, z)) is None and v.b.get((x, 2, z)) is None:
+                    out.append(((x, 2, z), [((x, 1, z), "spruce_fence"), ((x, 2, z), "lantern[hanging=false]")]))
+        return out
+    for l0 in range(0, H, 4):
+        y = l0 + 3
+        for x in range(geo.x0 + 1, geo.x1):
+            for z in range(geo.zf + 1, geo.zb):
+                if x in keep_x and z in keep_z:
+                    continue
+                if v.b.get((x, y, z)) is not None:
+                    continue
+                ceil = v.b.get((x, y + 1, z))
+                if y + 1 < H and (ceil is None or not cl.opaque(ceil)):
+                    continue
+                out.append(((x, y, z), [((x, y, z), "lantern[hanging=true]")]))
+    # farolillos sobre la barandilla de la acera (a la altura del suelo, delante del edificio)
+    for x in range(0, 16):
+        for z in range(0, 16):
+            if v.b.get((x, 1, z), ("", {}))[0].endswith("_fence") and v.b.get((x, 2, z)) is None and z < geo.zf or \
+                    (v.b.get((x, 1, z), ("", {}))[0] == "oak_fence" and v.b.get((x, 2, z)) is None):
+                out.append(((x, 2, z), [((x, 2, z), "lantern[hanging=false]")]))
+    return out
+
+
+def greedy_light(v, cands, bounds, penalty=None, target=LIGHT_TARGET):
+    """Pone las farolas (cands: lista de (celda, [(pos, spec)])) que mas celdas andables oscuras arreglen, hasta que toda
+    celda andable tenga luz >= LIGHT_TARGET (solo con las fuentes de v: la luz de piezas vecinas solo suma). Devuelve lo puesto."""
+    (xa, xb), (ya, yb), (za, zb) = bounds
+    maps = {key: cl.spread(v.b, key, 15, bounds) for key, _ in cands}
+    placed = []
+    for _ in range(200):
+        light = cl.propagate(v.b, bounds)
+        dim = [pos for pos, _ in cl.walk_cells(v.b, range(xa, xb + 1), range(max(ya, 1), yb + 1), range(za, zb + 1))
+               if light.get(pos, 0) < target]
+        if not dim:
+            return placed
+        best, best_score = None, 0
+        for key, parts in cands:
+            if any(pos in v.b for pos, _ in parts):
+                continue
+            m = maps[key]
+            score = sum(1 for pos in dim if m.get(pos, 0) >= target)
+            if score == 0:
+                score = sum(0.01 for pos in dim if m.get(pos, 0) > light.get(pos, 0))
+            if penalty:
+                score -= penalty(key)
+            if score > best_score:
+                best, best_score = parts, score
+        if best is None:
+            print("AVISO: celdas sin luz suficiente que no se pueden arreglar:", dim[:5])
+            return placed
+        for pos, spec in best:
+            v.set(pos[0], pos[1], pos[2], spec)
+            placed.append((pos, spec))
+    return placed
+
+
+def autolight(v, geo, H, roof=False):
+    """Pone las farolas que falten en una pieza de edificio para que toda celda andable llegue a LIGHT_TARGET."""
+    greedy_light(v, light_candidates(v, geo, H, roof), ((0, 15), (0, H - 1), (0, 15)))
+
+
+def patio_lights(can, size, height):
+    """Faroles bajos (poste de valla + farol) sobre el suelo libre del patio hasta que no quede celda oscura."""
+    v = Vox(size, height, size)
+    for (x, y, z), b in can.items():
+        if b and y < height:
+            v.set(x, y, z, b)
+    cands = []
+    for x in range(size):
+        for z in range(size):
+            floor = v.b.get((x, 0, z))
+            if floor and floor[0] != "water" and (x, 1, z) not in v.b and (x, 2, z) not in v.b:
+                cands.append(((x, 2, z), [((x, 1, z), "spruce_fence"), ((x, 2, z), "lantern[hanging=false]")]))
+    placed = greedy_light(v, cands, ((0, size - 1), (0, height - 1), (0, size - 1)),
+                          penalty=lambda key: 0.5 if v.b.get((key[0], 0, key[2]), ("",))[0] == "stone_bricks" else 0.0,
+                          target=cl.MIN_LOOK)
+    for (x, y, z), spec in placed:
+        can[(x, y, z)] = spec
+    return len(placed) // 2
+
+
 # ----------------------------------------------------------------------------------------------------------- piezas
 def pick_kind(fam, variant_index, floor, side):
     return (sum(map(ord, fam)) + variant_index * 3 + floor * 2 + side) % len(FLAT_TYPES)
@@ -750,6 +851,7 @@ def make_bajo(fam, variant, vi, corner=False, left_shop=None, right_shop=None, p
     facade(v, geo, fam, 4, 4)
     if passage_on:
         passage(v, geo)
+    autolight(v, geo, H_BAJO)
     v.write(name)
     for c in vill:
         add_vill(name, c[:3], 1.0, c[3] if len(c) > 3 else None)
@@ -766,6 +868,7 @@ def make_medio(fam, variant, vi, corner=False):
         for idx, fl in enumerate(geo.flats):
             add_vill(name, furnish_flat(v, geo, fam, l0, fl, pick_kind(fam, vi, 2 + fi, idx)), 0.6)
         facade(v, geo, fam, l0, G_MEDIO + l0)
+    autolight(v, geo, H_MEDIO)
     v.write(name)
     return name
 
@@ -776,6 +879,7 @@ def make_azotea(fam, variant, corner=False):
     v = Vox(N, H_AZOTEA, N)
     build_shell(v, geo, fam, G_AZOTEA, 1, roof=True)
     parapet(v, geo, fam)
+    autolight(v, geo, H_AZOTEA, roof=True)
     v.write(name)
     return name
 
@@ -842,6 +946,7 @@ def make_patio():
             put(xx, 1, zz, f"oak_stairs[facing={face},half=bottom]" if k != 1 else "oak_slab[type=bottom]")
     for lx, lz in ((9, 9), (22, 9), (9, 22), (22, 22), (6, 6), (25, 25), (6, 25), (25, 6)):
         street_lamp(lambda x, y, z, s: put(x, y, z, s), lx, lz, 1, lambda x, z: 0 <= x < S and 0 <= z < S)
+    print("patio: farolas extra", patio_lights(can, S, H))
     ids = {"nw": (0, 0), "ne": (16, 0), "sw": (0, 16), "se": (16, 16)}
     spots = [(8, 12), (12, 8), (23, 12), (19, 8), (8, 20), (12, 24), (24, 20), (19, 24)]
     for qn, (qx, qz) in ids.items():

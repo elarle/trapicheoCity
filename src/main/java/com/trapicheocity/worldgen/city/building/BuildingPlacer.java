@@ -30,7 +30,11 @@ public final class BuildingPlacer {
                 minX + 15, ctx.chunk().getMinY() + ctx.chunk().getHeight() - 1, minZ + 15);
 
         long worldSeed = ctx.scatterContext().worldSeed();
-        for (BuildingPiecePlacement piece : building.pieces()) {
+        // De arriba abajo: los faroles colgados del último piso de cada pieza cuelgan de la losa de la pieza de encima, que
+        // debe existir ya al colocarlos (si no, el bloque no sobrevive y el piso queda a oscuras).
+        java.util.List<BuildingPiecePlacement> topDown = new java.util.ArrayList<>(building.pieces());
+        java.util.Collections.reverse(topDown);
+        for (BuildingPiecePlacement piece : topDown) {
             var optional = server.getStructureTemplateManager().get(piece.templateId());
             if (optional.isEmpty()) continue;
             StructureTemplate template = optional.get();

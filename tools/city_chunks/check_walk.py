@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Comprueba que un jugador (1,8 de alto, escalones de medio bloque, escaleras solo en el sentido de subida) puede ir
-desde la acera hasta la azotea y hasta la celda de cada aldeano de los edificios generados.
+desde la acera hasta la azotea y hasta la celda de cada aldeano de los edificios generados. Modela tambien la exigencia del
+pathfinding del motor al saltar un escalon (ver CityPathTest, que es la prueba de verdad).
 
 Uso:  python3 -I tools/city_chunks/check_walk.py        (sale con codigo 1 si algo no se alcanza)
 """
@@ -124,6 +125,14 @@ class Walk:
                 return False
         return True
 
+    def column_free(self, x, z, lo, hi):
+        """Sin colision en la columna (x, z) entre las alturas lo y hi (sin contar el suelo que pisa en lo)."""
+        for y in range(int(lo) - 1, int(hi) + 1):
+            h = self.h(x, y, z)
+            if h > 0 and y < hi - 1e-6 and y + h > lo + 1e-6:
+                return False
+        return True
+
     def moves(self, st):
         x, z, s = st
         for d, (dx, dz) in DIRS.items():
@@ -139,6 +148,8 @@ class Walk:
                     continue
                 if not self.clear(nx, nz, s1, ysup):
                     continue
+                if rise > 0.5 + 1e-6 and not self.column_free(x, z, s, s1 + 1.95):
+                    continue  # el pathfinding del motor exige aire sobre la celda de salida de un salto hasta 1,95 sobre el destino
                 yield (nx, nz, s1)
 
 

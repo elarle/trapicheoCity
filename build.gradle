@@ -44,6 +44,7 @@ loom {
 			runDir = "run-path"
 			vmArg "-Dtrapicheo.pathtest=true"
 			vmArg "-Dtrapicheo.pathprobe=${System.getProperty("pathprobe") ?: "false"}"
+			vmArg "-Dtrapicheo.lightdump=${System.getProperty("lightdump") ?: "false"}"
 			vmArg "-Dtrapicheo.pathonly=${System.getProperty("pathonly") ?: ""}"
 		}
 

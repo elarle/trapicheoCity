@@ -147,6 +147,9 @@ public final class CityTestServer implements ModInitializer {
         views.add(new double[]{ox + 23.5, top, oz + 20.5, 180, 5});                    // el mismo pasaje desde el patio
         views.add(new double[]{cx + 0.5, top + 16, cz + 0.5, 0, 62});                  // patio desde arriba
         views.add(new double[]{ox + 36.5, top, oz + 8.5, 90, 8});                      // dentro de la tienda del slot (2,0)
+        views.add(new double[]{ox + 25.5, top, oz + 10.5, 90, 20});                    // vestibulo: desde la columna libre mirando el hueco
+        views.add(new double[]{ox + 24.5, top + 4, oz + 10.5, 180, 30});               // primer piso: hacia la salida de la escalera
+        views.add(new double[]{ox + 25.5, top + 4, oz + 5.5, 0, 35});                  // primer piso: llegada, hacia el hueco
         views.add(new double[]{ox + 8.5, top + 40, oz + 70, 180, 35});                 // fachada sur de lejos
         var server = player.level().getServer();
         int[] step = {0};
