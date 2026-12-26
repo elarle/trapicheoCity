@@ -46,3 +46,4 @@ replay_*.log
 
 # custom 
 city-worldgen-architecture.md
+__pycache__/

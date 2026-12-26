@@ -18,6 +18,13 @@ plano con farolas. Asi las farolas de la calle (7 de alto) caben enteras en la p
 
 Las viviendas son de 5 tipos distintos (distribucion y decoracion) y salen de 3 anchos; las tiendas tienen escaparate
 con toldo y su propia puerta, y el portal va aparte. Nada de alfombras en el suelo (los aldeanos no las cruzan).
+
+Comprobaciones (todas deben salir limpias): check_walk.py (simulador de paseo), check_light.py (luz de bloque con un modelo de
+propagacion, validado contra el motor), `./gradlew runCityPath` (pathfinding real de aldeanos subiendo y bajando por cada pila,
+y botin de los cofres) y, con `-Dlightdump=true`, check_light_engine.py (luz real del motor). Escalera: el pathfinding del
+motor exige aire hasta 1,95 sobre el destino de cada salto en la celda de salida; por eso hay hueco tambien sobre el primer
+escalon y los rellenos de los pisos altos no cuelgan sobre el descansillo. Colocar las piezas de arriba abajo (BuildingPlacer):
+los faroles del ultimo piso cuelgan de la losa de la pieza de encima, que debe existir ya.
 """
 import json
 import os
