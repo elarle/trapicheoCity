@@ -129,16 +129,21 @@ public final class CityTestServer implements ModInitializer {
         // x, y, z, yaw, pitch ; yaw 0 = mira al sur, 180 = norte, -90 = este, 90 = oeste
         views.add(new double[]{cx + 0.5, top + 110, cz + 0.5, 0, 90});                 // desde arriba
         views.add(new double[]{ox + 32, top + 40, oz - 30, 0, 38});                    // de lejos, por el norte
-        views.add(new double[]{ox + 23.5, top - 1, oz + 1.5, 0, 4});                   // acera norte, frente al portal del slot (1,0)
-        views.add(new double[]{ox + 36, top - 1, oz + 1.5, 0, 4});                     // acera norte, frente a la armería / tiendas del slot (2,0)
-        views.add(new double[]{ox + 9.5, top - 1, oz + 1.5, 0, 6});                    // esquina noroeste con la llegada de la escalera
-        views.add(new double[]{cx + 0.5, top + 16, cz + 0.5, 0, 62});                  // el patio desde arriba
-        views.add(new double[]{ox + 24.5, top, oz + 22.5, 0, 10});                     // en el patio, mirando al norte
-        views.add(new double[]{ox + 23.5, top, oz + 11.5, 180, 12});                  // vestibulo del slot (1,0) mirando a la escalera
-        views.add(new double[]{ox + 23.5, top + 4, oz + 11.5, 180, 12});              // primer piso, descansillo y tramos
-        views.add(new double[]{ox + 23.5, top, oz + 8.5, 0, 6});                     // junto a la puerta del pasaje (al fondo del vestibulo)
-        views.add(new double[]{ox + 34.5, top, oz + 6.5, 0, 12});                      // dentro de la armería
-        views.add(new double[]{ox + 20, top + 34, oz + 56, 180, 30});                  // fachada sur desde lejos
+        views.add(new double[]{ox + 24, top, oz + 2.5, 0, 4});                         // acera norte, fachada del slot (1,0)
+        views.add(new double[]{ox + 40, top, oz + 2.5, 0, 4});                         // acera, slot (2,0)
+        views.add(new double[]{ox + 56, top, oz + 2.5, 0, 4});                         // acera, slot (3,0) esquina
+        views.add(new double[]{ox + 17.5, top, oz + 2.5, -90, 3});                     // a lo largo de la acera
+        views.add(new double[]{ox + 24.5, top, oz + 5.5, 0, 22});                      // portal del slot (1,0): llegada, escalera
+        views.add(new double[]{ox + 24.5, top + 4, oz + 5.5, 0, 22});                  // primer piso
+        views.add(new double[]{ox + 21.5, top, oz + 9.5, 90, 8});                      // vivienda izquierda, planta baja
+        views.add(new double[]{ox + 27.5, top, oz + 9.5, -90, 8});                     // vivienda derecha, planta baja
+        views.add(new double[]{ox + 21.5, top + 4, oz + 9.5, 90, 8});                  // vivienda izquierda, primer piso
+        views.add(new double[]{ox + 27.5, top + 4, oz + 9.5, -90, 8});                 // vivienda derecha, primer piso
+        views.add(new double[]{ox + 23.5, top, oz + 12.5, 0, 5});                      // pasaje al patio (puertas dobles), desde el vestibulo
+        views.add(new double[]{ox + 23.5, top, oz + 20.5, 180, 5});                    // el mismo pasaje desde el patio
+        views.add(new double[]{cx + 0.5, top + 16, cz + 0.5, 0, 62});                  // patio desde arriba
+        views.add(new double[]{ox + 36.5, top, oz + 8.5, 90, 8});                      // dentro de la tienda del slot (2,0)
+        views.add(new double[]{ox + 8.5, top + 40, oz + 70, 180, 35});                 // fachada sur de lejos
         var server = player.level().getServer();
         int[] step = {0};
         java.util.concurrent.atomic.AtomicInteger ticks = new java.util.concurrent.atomic.AtomicInteger();

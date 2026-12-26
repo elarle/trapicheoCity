@@ -10,6 +10,7 @@ public final class CityServerEvents {
     public static void register() {
         if (registered) return;
         registered = true;
+        com.trapicheocity.worldgen.city.CityGolemGuard.register();
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             CityConfigManager.get(server); // load saved config into snapshot
         });

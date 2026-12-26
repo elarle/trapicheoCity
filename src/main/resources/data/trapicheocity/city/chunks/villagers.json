@@ -2,98 +2,479 @@
  "city/pisos/arena_bajo_esquina": {
   "cells": [
    [
+    8,
     5,
-    1,
-    11
+    7
    ],
    [
-    13,
+    9,
     1,
-    11
+    8
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
+ },
+ "city/pisos/arena_bajo_esquina_b": {
+  "cells": [
+   [
+    9,
+    5,
+    8
+   ],
+   [
+    9,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_bajo_esquina_c": {
+  "cells": [
+   [
+    9,
+    5,
+    8
+   ],
+   [
+    9,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
  },
  "city/pisos/arena_bajo_middle_armeria": {
   "cells": [
    [
     3,
+    5,
+    7
+   ],
+   [
+    12,
+    5,
+    7
+   ],
+   [
+    4,
     1,
-    7,
+    12,
     "minecraft:weaponsmith"
    ],
    [
-    13,
+    12,
     1,
-    11
+    8
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
  },
  "city/pisos/arena_bajo_middle_pasaje": {
   "cells": [
    [
-    2,
+    3,
+    5,
+    7
+   ],
+   [
+    12,
+    5,
+    12
+   ],
+   [
+    4,
     1,
-    11
+    8
    ],
    [
     13,
     1,
-    11
+    7
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
  },
  "city/pisos/arena_bajo_middle_plain": {
   "cells": [
    [
-    2,
-    1,
-    11
+    3,
+    5,
+    7
    ],
    [
-    13,
+    12,
+    5,
+    7
+   ],
+   [
+    4,
     1,
-    11
+    8
+   ],
+   [
+    12,
+    1,
+    8
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
+ },
+ "city/pisos/arena_bajo_middle_plain_b": {
+  "cells": [
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    3,
+    1,
+    7
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
  },
  "city/pisos/arena_bajo_middle_tienda_bar": {
   "cells": [
    [
     3,
-    1,
-    7
-   ],
-   [
-    13,
-    1,
-    11
-   ]
-  ],
-  "chance": 1.0
- },
- "city/pisos/arena_bajo_middle_tienda_chuches": {
-  "cells": [
-   [
-    3,
-    1,
+    5,
     7
    ],
    [
     12,
+    5,
+    12
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    13,
     1,
     7
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
+ },
+ "city/pisos/arena_bajo_middle_tienda_chuches": {
+  "cells": [
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
  },
  "city/pisos/arena_bajo_middle_tienda_panaderia": {
   "cells": [
    [
     3,
+    5,
+    7
+   ],
+   [
+    12,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_medio_esquina": {
+  "cells": [
+   [
+    9,
+    1,
+    12
+   ],
+   [
+    9,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_medio_esquina_b": {
+  "cells": [
+   [
+    8,
+    1,
+    7
+   ],
+   [
+    9,
+    5,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_medio_esquina_c": {
+  "cells": [
+   [
+    9,
+    1,
+    8
+   ],
+   [
+    8,
+    5,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_medio_middle": {
+  "cells": [
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    8
+   ],
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    13,
+    5,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_medio_middle_b": {
+  "cells": [
+   [
+    3,
+    1,
+    7
+   ],
+   [
+    12,
+    1,
+    7
+   ],
+   [
+    4,
+    5,
+    12
+   ],
+   [
+    12,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_medio_middle_c": {
+  "cells": [
+   [
+    4,
+    1,
+    8
+   ],
+   [
+    12,
+    1,
+    8
+   ],
+   [
+    3,
+    5,
+    7
+   ],
+   [
+    12,
+    5,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_esquina": {
+  "cells": [
+   [
+    9,
+    5,
+    8
+   ],
+   [
+    9,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_esquina_b": {
+  "cells": [
+   [
+    9,
+    5,
+    12
+   ],
+   [
+    8,
+    1,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_esquina_c": {
+  "cells": [
+   [
+    8,
+    5,
+    7
+   ],
+   [
+    9,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_middle_armeria": {
+  "cells": [
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    13,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12,
+    "minecraft:weaponsmith"
+   ],
+   [
+    12,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_middle_pasaje": {
+  "cells": [
+   [
+    3,
+    5,
+    7
+   ],
+   [
+    12,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    8
+   ],
+   [
+    12,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_middle_plain": {
+  "cells": [
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    13,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_middle_plain_b": {
+  "cells": [
+   [
+    4,
+    5,
+    12
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    3,
     1,
     7
    ],
@@ -103,152 +484,131 @@
     7
    ]
   ],
-  "chance": 1.0
- },
- "city/pisos/arena_medio_esquina": {
-  "cells": [
-   [
-    5,
-    1,
-    11
-   ],
-   [
-    13,
-    1,
-    11
-   ],
-   [
-    5,
-    5,
-    11
-   ],
-   [
-    13,
-    5,
-    11
-   ]
-  ],
-  "chance": 0.65
- },
- "city/pisos/arena_medio_middle": {
-  "cells": [
-   [
-    2,
-    1,
-    11
-   ],
-   [
-    13,
-    1,
-    11
-   ],
-   [
-    2,
-    5,
-    11
-   ],
-   [
-    13,
-    5,
-    11
-   ]
-  ],
-  "chance": 0.65
- },
- "city/pisos/blanco_bajo_esquina": {
-  "cells": [
-   [
-    5,
-    1,
-    11
-   ],
-   [
-    13,
-    1,
-    11
-   ]
-  ],
-  "chance": 1.0
- },
- "city/pisos/blanco_bajo_middle_armeria": {
-  "cells": [
-   [
-    3,
-    1,
-    7,
-    "minecraft:weaponsmith"
-   ],
-   [
-    13,
-    1,
-    11
-   ]
-  ],
-  "chance": 1.0
- },
- "city/pisos/blanco_bajo_middle_pasaje": {
-  "cells": [
-   [
-    2,
-    1,
-    11
-   ],
-   [
-    13,
-    1,
-    11
-   ]
-  ],
-  "chance": 1.0
- },
- "city/pisos/blanco_bajo_middle_plain": {
-  "cells": [
-   [
-    2,
-    1,
-    11
-   ],
-   [
-    13,
-    1,
-    11
-   ]
-  ],
-  "chance": 1.0
+  "chance": 0.6
  },
  "city/pisos/blanco_bajo_middle_tienda_bar": {
   "cells": [
    [
     3,
-    1,
+    5,
     7
    ],
    [
-    13,
+    12,
+    5,
+    7
+   ],
+   [
+    4,
     1,
-    11
+    12
+   ],
+   [
+    12,
+    1,
+    8
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
  },
  "city/pisos/blanco_bajo_middle_tienda_chuches": {
   "cells": [
    [
-    3,
+    4,
+    5,
+    12
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
     1,
-    7
+    12
    ],
    [
     12,
     1,
-    7
+    12
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
  },
  "city/pisos/blanco_bajo_middle_tienda_panaderia": {
   "cells": [
    [
+    4,
+    5,
+    8
+   ],
+   [
+    13,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_medio_esquina": {
+  "cells": [
+   [
+    9,
+    1,
+    8
+   ],
+   [
+    9,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_medio_esquina_b": {
+  "cells": [
+   [
+    9,
+    1,
+    8
+   ],
+   [
+    9,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_medio_esquina_c": {
+  "cells": [
+   [
+    9,
+    1,
+    12
+   ],
+   [
+    9,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_medio_middle": {
+  "cells": [
+   [
     3,
     1,
     7
@@ -256,155 +616,521 @@
    [
     12,
     1,
+    12
+   ],
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    12,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_medio_middle_b": {
+  "cells": [
+   [
+    4,
+    1,
+    8
+   ],
+   [
+    13,
+    1,
+    7
+   ],
+   [
+    3,
+    5,
+    7
+   ],
+   [
+    12,
+    5,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_medio_middle_c": {
+  "cells": [
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    8
+   ],
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    13,
+    5,
     7
    ]
   ],
-  "chance": 1.0
- },
- "city/pisos/blanco_medio_esquina": {
-  "cells": [
-   [
-    5,
-    1,
-    11
-   ],
-   [
-    13,
-    1,
-    11
-   ],
-   [
-    5,
-    5,
-    11
-   ],
-   [
-    13,
-    5,
-    11
-   ]
-  ],
-  "chance": 0.65
- },
- "city/pisos/blanco_medio_middle": {
-  "cells": [
-   [
-    2,
-    1,
-    11
-   ],
-   [
-    13,
-    1,
-    11
-   ],
-   [
-    2,
-    5,
-    11
-   ],
-   [
-    13,
-    5,
-    11
-   ]
-  ],
-  "chance": 0.65
+  "chance": 0.6
  },
  "city/pisos/gris_bajo_esquina": {
   "cells": [
    [
+    9,
     5,
-    1,
-    11
+    8
    ],
    [
-    13,
+    9,
     1,
-    11
+    8
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_esquina_b": {
+  "cells": [
+   [
+    9,
+    5,
+    8
+   ],
+   [
+    9,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_esquina_c": {
+  "cells": [
+   [
+    9,
+    5,
+    8
+   ],
+   [
+    9,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
  },
  "city/pisos/gris_bajo_middle_armeria": {
   "cells": [
    [
-    3,
+    4,
+    5,
+    8
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
     1,
-    7,
+    12,
     "minecraft:weaponsmith"
    ],
    [
-    13,
+    12,
     1,
-    11
+    12
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
  },
  "city/pisos/gris_bajo_middle_pasaje": {
   "cells": [
    [
-    2,
-    1,
-    11
+    4,
+    5,
+    8
    ],
    [
     13,
+    5,
+    7
+   ],
+   [
+    4,
     1,
-    11
+    12
+   ],
+   [
+    12,
+    1,
+    8
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
  },
  "city/pisos/gris_bajo_middle_plain": {
   "cells": [
    [
-    2,
-    1,
-    11
+    4,
+    5,
+    8
    ],
    [
-    13,
-    1,
-    11
-   ]
-  ],
-  "chance": 1.0
- },
- "city/pisos/gris_bajo_middle_tienda_bar": {
-  "cells": [
+    12,
+    5,
+    8
+   ],
    [
     3,
     1,
     7
    ],
    [
-    13,
+    12,
     1,
-    11
+    12
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_middle_plain_b": {
+  "cells": [
+   [
+    3,
+    5,
+    7
+   ],
+   [
+    12,
+    5,
+    12
+   ],
+   [
+    4,
+    1,
+    8
+   ],
+   [
+    13,
+    1,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_middle_tienda_bar": {
+  "cells": [
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    13,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
  },
  "city/pisos/gris_bajo_middle_tienda_chuches": {
   "cells": [
    [
     3,
-    1,
+    5,
     7
    ],
    [
     12,
+    5,
+    12
+   ],
+   [
+    4,
     1,
-    7
+    12
+   ],
+   [
+    12,
+    1,
+    12
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
  },
  "city/pisos/gris_bajo_middle_tienda_panaderia": {
   "cells": [
    [
+    4,
+    5,
+    8
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_medio_esquina": {
+  "cells": [
+   [
+    8,
+    1,
+    7
+   ],
+   [
+    9,
+    5,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_medio_esquina_b": {
+  "cells": [
+   [
+    9,
+    1,
+    8
+   ],
+   [
+    8,
+    5,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_medio_esquina_c": {
+  "cells": [
+   [
+    9,
+    1,
+    8
+   ],
+   [
+    9,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_medio_middle": {
+  "cells": [
+   [
+    3,
+    1,
+    7
+   ],
+   [
+    12,
+    1,
+    7
+   ],
+   [
+    4,
+    5,
+    12
+   ],
+   [
+    12,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_medio_middle_b": {
+  "cells": [
+   [
+    4,
+    1,
+    8
+   ],
+   [
+    12,
+    1,
+    8
+   ],
+   [
+    3,
+    5,
+    7
+   ],
+   [
+    12,
+    5,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_medio_middle_c": {
+  "cells": [
+   [
+    3,
+    1,
+    7
+   ],
+   [
+    12,
+    1,
+    12
+   ],
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    12,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_esquina": {
+  "cells": [
+   [
+    9,
+    5,
+    12
+   ],
+   [
+    8,
+    1,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_esquina_b": {
+  "cells": [
+   [
+    8,
+    5,
+    7
+   ],
+   [
+    9,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_esquina_c": {
+  "cells": [
+   [
+    9,
+    5,
+    8
+   ],
+   [
+    9,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_middle_armeria": {
+  "cells": [
+   [
+    4,
+    5,
+    12
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
+    1,
+    12,
+    "minecraft:weaponsmith"
+   ],
+   [
+    12,
+    1,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_middle_pasaje": {
+  "cells": [
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    3,
+    1,
+    7
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_middle_plain": {
+  "cells": [
+   [
+    4,
+    5,
+    12
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
     3,
     1,
     7
@@ -415,150 +1141,204 @@
     7
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
  },
- "city/pisos/gris_medio_esquina": {
-  "cells": [
-   [
-    5,
-    1,
-    11
-   ],
-   [
-    13,
-    1,
-    11
-   ],
-   [
-    5,
-    5,
-    11
-   ],
-   [
-    13,
-    5,
-    11
-   ]
-  ],
-  "chance": 0.65
- },
- "city/pisos/gris_medio_middle": {
-  "cells": [
-   [
-    2,
-    1,
-    11
-   ],
-   [
-    13,
-    1,
-    11
-   ],
-   [
-    2,
-    5,
-    11
-   ],
-   [
-    13,
-    5,
-    11
-   ]
-  ],
-  "chance": 0.65
- },
- "city/pisos/ladrillo_bajo_esquina": {
-  "cells": [
-   [
-    5,
-    1,
-    11
-   ],
-   [
-    13,
-    1,
-    11
-   ]
-  ],
-  "chance": 1.0
- },
- "city/pisos/ladrillo_bajo_middle_armeria": {
+ "city/pisos/ladrillo_bajo_middle_plain_b": {
   "cells": [
    [
     3,
-    1,
-    7,
-    "minecraft:weaponsmith"
+    5,
+    7
    ],
    [
-    13,
-    1,
-    11
-   ]
-  ],
-  "chance": 1.0
- },
- "city/pisos/ladrillo_bajo_middle_pasaje": {
-  "cells": [
-   [
-    2,
-    1,
-    11
+    12,
+    5,
+    7
    ],
    [
-    13,
+    4,
     1,
-    11
-   ]
-  ],
-  "chance": 1.0
- },
- "city/pisos/ladrillo_bajo_middle_plain": {
-  "cells": [
-   [
-    2,
-    1,
-    11
+    8
    ],
    [
-    13,
+    12,
     1,
-    11
+    8
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
  },
  "city/pisos/ladrillo_bajo_middle_tienda_bar": {
   "cells": [
    [
-    3,
-    1,
-    7
+    4,
+    5,
+    8
    ],
    [
-    13,
+    12,
+    5,
+    8
+   ],
+   [
+    4,
     1,
-    11
+    12
+   ],
+   [
+    12,
+    1,
+    12
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
  },
  "city/pisos/ladrillo_bajo_middle_tienda_chuches": {
   "cells": [
    [
     3,
-    1,
+    5,
     7
    ],
    [
     12,
+    5,
+    7
+   ],
+   [
+    4,
     1,
+    12
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_middle_tienda_panaderia": {
+  "cells": [
+   [
+    4,
+    5,
+    12
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_medio_esquina": {
+  "cells": [
+   [
+    9,
+    1,
+    8
+   ],
+   [
+    9,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_medio_esquina_b": {
+  "cells": [
+   [
+    9,
+    1,
+    12
+   ],
+   [
+    9,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_medio_esquina_c": {
+  "cells": [
+   [
+    8,
+    1,
+    7
+   ],
+   [
+    9,
+    5,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_medio_middle": {
+  "cells": [
+   [
+    4,
+    1,
+    8
+   ],
+   [
+    13,
+    1,
+    7
+   ],
+   [
+    3,
+    5,
+    7
+   ],
+   [
+    12,
+    5,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_medio_middle_b": {
+  "cells": [
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    8
+   ],
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    13,
+    5,
     7
    ]
   ],
-  "chance": 1.0
+  "chance": 0.6
  },
- "city/pisos/ladrillo_bajo_middle_tienda_panaderia": {
+ "city/pisos/ladrillo_medio_middle_c": {
   "cells": [
    [
     3,
@@ -569,59 +1349,19 @@
     12,
     1,
     7
+   ],
+   [
+    4,
+    5,
+    12
+   ],
+   [
+    12,
+    5,
+    8
    ]
   ],
-  "chance": 1.0
- },
- "city/pisos/ladrillo_medio_esquina": {
-  "cells": [
-   [
-    5,
-    1,
-    11
-   ],
-   [
-    13,
-    1,
-    11
-   ],
-   [
-    5,
-    5,
-    11
-   ],
-   [
-    13,
-    5,
-    11
-   ]
-  ],
-  "chance": 0.65
- },
- "city/pisos/ladrillo_medio_middle": {
-  "cells": [
-   [
-    2,
-    1,
-    11
-   ],
-   [
-    13,
-    1,
-    11
-   ],
-   [
-    2,
-    5,
-    11
-   ],
-   [
-    13,
-    5,
-    11
-   ]
-  ],
-  "chance": 0.65
+  "chance": 0.6
  },
  "city/pisos/patio_ne_bajo": {
   "cells": [

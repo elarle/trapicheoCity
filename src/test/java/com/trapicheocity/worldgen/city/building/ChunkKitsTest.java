@@ -98,13 +98,13 @@ class ChunkKitsTest {
 
     @Test
     void everyTemplateIsAFullChunkWide() throws Exception {
-        assertTrue(ours().size() >= 44, "plantillas: " + ours().size());
+        assertTrue(ours().size() >= 70, "plantillas: " + ours().size());
         for (String f : ours()) {
             ListTag size = read(f).getListOrEmpty("size");
             assertEquals(16, size.getIntOr(0, -1), f + " x");
             assertEquals(16, size.getIntOr(2, -1), f + " z");
             int h = size.getIntOr(1, -1);
-            if (f.contains("_bajo_") && !f.startsWith("patio_")) assertEquals(4, h, f);
+            if (f.contains("_bajo_") && !f.startsWith("patio_")) assertEquals(8, h, f);
             if (f.contains("_medio_")) assertEquals(8, h, f);
             if (f.contains("_azotea_")) assertEquals(3, h, f);
         }
@@ -194,7 +194,7 @@ class ChunkKitsTest {
                 assertEquals(PieceRole.AZOTEA, p.get(p.size() - 1).role());
                 int medios = p.size() - 2;
                 assertTrue(medios >= 1 && medios <= 3, "medios: " + medios);
-                assertEquals(4 + 8 * medios, p.get(p.size() - 1).yOffset(), "la azotea queda justo encima");
+                assertEquals(8 + 8 * medios, p.get(p.size() - 1).yOffset(), "la azotea queda justo encima");
                 // la fachada mira hacia fuera de la mesa
                 Direction expected = corner
                         ? (sx == 0 && sz == 0 ? Direction.NORTH : sx == 3 && sz == 0 ? Direction.EAST : sx == 3 ? Direction.SOUTH : Direction.WEST)
