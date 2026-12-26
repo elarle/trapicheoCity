@@ -28,6 +28,10 @@ public final class CityTestServer implements ModInitializer {
             CityRuntimeValidation.register();
         }
 
+        if (Boolean.getBoolean("trapicheo.pathtest")) {
+            CityPathTest.register();
+        }
+
         if (!Boolean.getBoolean("trapicheo.autotest")) {
             return;
         }

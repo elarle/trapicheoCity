@@ -124,25 +124,30 @@ class Geo:
 def stair_holes(geo):
     """Celdas a vaciar en cada losa para dejar pasar la escalera en U."""
     a, k = geo.kx, geo.kz
-    return {(a, k + 1), (a, k + 2), (a + 1, k + 2), (a + 1, k + 1)}
+    return {(a, k), (a, k + 1), (a, k + 2), (a + 1, k + 2), (a + 1, k + 1)}
 
 
 def stairwell(v, geo, l, gl):
     """Escalera en U de la capa relativa l (capa global gl). Tramo de subida en x=kx hacia el sur (+z), meseta al fondo
     y tramo de vuelta en x=kx+1 hacia el norte; la capa de la losa lleva el ultimo escalon. Solo se rellena lo que no
-    estorba el hueco libre (2 de aire sobre cada escalon) de los tramos del piso de abajo."""
+    estorba el hueco libre de los tramos del piso de abajo. El motor (pathfinding de aldeanos, que mide lo mismo que el
+    jugador y algo mas) exige, sobre cada celda desde la que se salta un escalon, aire hasta 3 por encima de los pies:
+    por eso en los pisos altos (gl >= 4) se omiten el relleno bajo el descansillo (a+1, k+2) y bajo el primer escalon de
+    vuelta (a+1, k+1), que quedarian justo sobre el descansillo y el tramo de vuelta del piso de abajo."""
     a, k = geo.kx, geo.kz
     r = gl % 4
     stone = "stone_bricks"
+    upper = gl >= 4
     if r == 1:
         v.set(a, l, k, "stone_brick_stairs[facing=south,half=bottom]")
-        for x, z in ((a, k + 1), (a, k + 2), (a + 1, k + 2)):
+        for x, z in ((a, k + 1), (a, k + 2)) + (() if upper else ((a + 1, k + 2),)):
             v.set(x, l, z, stone)
     elif r == 2:
         v.set(a, l, k + 1, "stone_brick_stairs[facing=south,half=bottom]")
         v.set(a, l, k + 2, stone)
         v.set(a + 1, l, k + 2, stone)
-        v.set(a + 1, l, k + 1, stone)
+        if not upper:
+            v.set(a + 1, l, k + 1, stone)
     elif r == 3:
         v.set(a + 1, l, k + 1, "stone_brick_stairs[facing=north,half=bottom]")
         v.set(a + 1, l, k, stone)
@@ -183,9 +188,6 @@ def build_shell(v, geo, fam, gl0, layers, roof=False):
                     v.set(x, l, z, "spruce_planks")  # tabique de las viviendas
         if gl >= 1 and not (roof and l > 0):
             stairwell(v, geo, l, gl)
-        if gl % 4 == 1 and gl >= 5:  # barandilla en el borde sur del hueco de la escalera
-            v.set(geo.kx, l, geo.kz + 3, "spruce_fence")
-            v.set(geo.kx + 1, l, geo.kz + 3, "spruce_fence")
 
 
 # ----------------------------------------------------------------------------------------------------------- viviendas

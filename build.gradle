@@ -38,6 +38,15 @@ loom {
 			vmArg "-Dtrapicheo.tour=${System.getProperty("tour") ?: "false"}"
 		}
 
+		cityPath {
+			server()
+			configName = "TrapicheoCity PathTest"
+			runDir = "run-path"
+			vmArg "-Dtrapicheo.pathtest=true"
+			vmArg "-Dtrapicheo.pathprobe=${System.getProperty("pathprobe") ?: "false"}"
+			vmArg "-Dtrapicheo.pathonly=${System.getProperty("pathonly") ?: ""}"
+		}
+
 		cityValidate {
 			server()
 			configName = "TrapicheoCity Validation"
