@@ -55,40 +55,31 @@ class CityBlocksStyleTest {
                 int fx = p.localX(s.frontX(), s.d() - 1);
                 int fz = p.localZ(s.frontX(), s.d() - 1);
                 Side out = p.frontSide();
-                assertTrue(out == Side.NORTH || out == Side.SOUTH, "la puerta mira a una calle con edificios enfrente: " + out);
                 int ox = fx + out.dx();
                 int oz = fz + out.dz();
-                assertEquals(Zone.ROAD, plan.zone(ox, oz), "delante de la puerta hay calle");
+                assertEquals(Zone.ROAD, plan.zone(ox, oz), "delante de la puerta hay calle " + s.id());
                 assertEquals(Ground.SIDEWALK, plan.ground(ox, oz), "delante de la puerta hay acera");
                 assertEquals(Zone.BUILDING, plan.zone(fx, fz));
-                // la fila del portal toca la acera: la fachada no se aleja de la calle
-                assertTrue(plan.zone(fx - out.dx() * 0, fz) == Zone.BUILDING);
             }
         }
     }
 
     @Test
-    void buildingsAreFlushInRowsAndOnlyAlleysSeparateThem() {
+    void everyBlockIsAClosedRingOfFlushBuildingsAroundAnInnerCourtyard() {
         for (MesaPlan plan : plans()) {
-            for (PlacedPiece p : plan.pieces()) {
-                if (!building(p)) {
-                    continue;
-                }
-                // a cada lado (este/oeste): otro edificio pegado, un callejón de 2 o 4 de adoquín entre edificios o la calle
-                for (int dx : new int[]{-1, 1}) {
-                    int nx = dx < 0 ? p.minX() - 1 : p.maxX() + 1;
-                    int z = (p.minZ() + p.maxZ()) / 2;
-                    Zone zone = plan.zone(nx, z);
-                    assertTrue(zone == Zone.BUILDING || zone == Zone.ROAD, "vecino " + zone);
-                    if (zone == Zone.ROAD && plan.ground(nx, z) == Ground.COBBLESTONE) {
-                        int width = 0;
-                        int at = nx;
-                        while (plan.zone(at, z) == Zone.ROAD && plan.ground(at, z) == Ground.COBBLESTONE) {
-                            width++;
-                            at += dx;
+            for (int bx : new int[]{4, 34}) {
+                for (int bz : new int[]{4, 34}) {
+                    // el anillo (26x26 menos el patio 8x8) está entero cubierto por edificios, sin huecos
+                    for (int x = bx; x < bx + 26; x++) {
+                        for (int z = bz; z < bz + 26; z++) {
+                            boolean court = x >= bx + 9 && x < bx + 17 && z >= bz + 9 && z < bz + 17;
+                            Zone zone = plan.zone(x, z);
+                            if (court) {
+                                assertTrue(zone == Zone.PATIO || zone == Zone.BUILDING, "patio " + zone + " en " + x + "," + z);
+                            } else {
+                                assertEquals(Zone.BUILDING, zone, "anillo en " + x + "," + z);
+                            }
                         }
-                        assertTrue((width == 2 || width == 4) && plan.zone(at, z) == Zone.BUILDING,
-                                "callejón de 2 o 4 entre edificios en " + nx + "," + z + " ancho " + width);
                     }
                 }
             }
@@ -96,47 +87,57 @@ class CityBlocksStyleTest {
     }
 
     @Test
-    void everyBlockHasAPatioReachableThroughAlleysWithoutEnteringBuildings() {
+    void courtyardsAreOnlyReachableThroughABuildingPortalWithAGardenDoorAndHoldVillagers() {
         for (MesaPlan plan : plans()) {
             MesaMask mask = MesaMask.allCity(LAYOUT, plan.site());
             boolean[][] reach = MesaPlanChecks.reachable(plan, mask);
-            int patios = 0;
             for (int x = 0; x < plan.site().size(); x++) {
                 for (int z = 0; z < plan.site().size(); z++) {
                     if (plan.zone(x, z) == Zone.PATIO) {
-                        patios++;
-                        assertTrue(reach[x][z], "patio inalcanzable en " + x + "," + z);
+                        assertTrue(!reach[x][z], "el patio no se alcanza desde la calle sin pasar por un portal " + x + "," + z);
                     }
                 }
             }
-            assertTrue(patios >= 4 * 26 * 6 / 2, "cuatro patios: " + patios);
-            long spawned = plan.villagers().stream().filter(v -> v.pieceId().equals("patio")).count();
-            assertTrue(spawned >= 6, "aldeanos en los patios: " + spawned);
+            long portals = plan.pieces().stream().filter(p -> p.spec().id().endsWith("_patio")).count();
+            assertTrue(portals >= 8, "portales al patio: " + portals);
+            long inCourts = plan.villagers().stream().filter(v -> v.pieceId().equals("patio")).count();
+            assertEquals(12, inCourts, "tres aldeanos en cada uno de los cuatro patios");
         }
     }
 
     @Test
-    void groundFloorsHoldShopsAndEveryFloorCanHaveANeighbour() {
-        int shops = 0;
+    void everyMesaHasOneWeaponsShopWithItsWeaponsmithAndNeighbourhoodShops() {
+        for (MesaPlan plan : plans()) {
+            long weapons = plan.pieces().stream().filter(p -> p.spec().id().startsWith("shop_weapons")).count();
+            assertEquals(1, weapons, "una armería por meseta");
+            assertEquals("minecraft:weaponsmith", STYLE.professionOf("shop_weapons_w8_f3_brick"));
+            assertTrue(plan.pieces().stream().filter(p -> p.spec().id().startsWith("shop_")).count() >= 5, "comercios de barrio");
+        }
+    }
+
+    @Test
+    void everyFloorCanHaveANeighbourAndGroundFloorsHaveKeepersOrResidents() {
         int upper = 0;
         for (MesaPlan plan : plans()) {
-            shops += plan.pieces().stream().filter(p -> p.spec().id().startsWith("shop_")).count();
             upper += plan.villagers().stream().filter(v -> v.dy() > 0).count();
             for (MesaPlan.VillagerSpawn v : plan.villagers()) {
                 assertTrue(v.dy() % 4 == 0, "los pisos son de 4 de alto: " + v);
             }
         }
-        assertTrue(shops > plans().size() * 4, "comercios: " + shops);
         assertTrue(upper > plans().size() * 10, "vecinos en pisos: " + upper);
     }
 
     @Test
-    void rowsNeverCrossAChunkInZSoBedsAndDoorsAreNotCut() {
+    void rowsNeverCrossAChunkInTheirDepthSoBedsStairsAndDoorsAreNotCut() {
         for (MesaPlan plan : plans()) {
             for (PlacedPiece p : plan.pieces()) {
                 if (building(p)) {
-                    assertEquals((p.minZ()) / 16, (p.maxZ()) / 16, "hilera en un solo chunk en z: " + p);
-                    assertTrue(p.spec().beds() >= 1 || p.spec().id().startsWith("shop_"), "sin camas: " + p.spec().id());
+                    // la profundidad del edificio (donde van camas, escaleras y puertas) cae dentro de un solo chunk
+                    boolean alongZ = p.frontSide() == Side.NORTH || p.frontSide() == Side.SOUTH;
+                    int lo = alongZ ? p.minZ() : p.minX();
+                    int hi = alongZ ? p.maxZ() : p.maxX();
+                    assertEquals(lo / 16, hi / 16, "fondo en un solo chunk: " + p);
+                    assertTrue(p.spec().beds() >= 1, "sin camas: " + p.spec().id());
                 }
             }
         }

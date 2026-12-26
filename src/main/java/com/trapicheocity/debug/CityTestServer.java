@@ -129,6 +129,7 @@ public final class CityTestServer implements ModInitializer {
         // x, y, z, yaw, pitch ; yaw 0 = mira al sur, 180 = norte, -90 = este, 90 = oeste
         views.add(new double[]{cx + 0.5, top + 110, cz + 0.5, 0, 90});
         // patio interior de la manzana noroeste (de pie en el centro, mirando a este y a oeste)
+        views.add(new double[]{site.originX() + 17.0, top + 12, site.originZ() + 11.5, 0, 55});
         views.add(new double[]{site.originX() + 17.5, top + 1, site.originZ() + 17.5, -90, 8});
         views.add(new double[]{site.originX() + 17.5, top + 1, site.originZ() + 17.5, 90, 8});
         views.add(new double[]{site.originX() + 31.5, top + 1, site.originZ() + 2.5, 0, 3});

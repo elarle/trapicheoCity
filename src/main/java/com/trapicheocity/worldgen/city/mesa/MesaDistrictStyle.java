@@ -22,6 +22,13 @@ public interface MesaDistrictStyle {
         return "city/taiga/";
     }
 
+    /**
+     * Profesión propia de los aldeanos de una pieza (p. ej. el armero de la armería), o {@code null} para la del catálogo.
+     */
+    default String professionOf(String pieceId) {
+        return null;
+    }
+
     /** Si los aldeanos que genera el estilo llevan la túnica de llanura (ciudad) en vez de la de taiga. */
     default boolean plainsVillagers() {
         return false;

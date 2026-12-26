@@ -20,3 +20,12 @@ Ver `CityBlocksStyle` para el plano de la meseta (4 manzanas, 2 hileras por manz
 ```bash
 ./gradlew runCity -Dtour=true   # recorre una meseta y guarda capturas en run-city/screenshots/ (de día y de noche)
 ```
+
+
+## Manzanas cerradas (rediseño)
+
+Cada manzana de 26x26 es un bloque de pisos: anillo de edificios de 9 de fondo (norte, sur, oeste y este) alrededor de un
+patio interior de 8x8 sin acceso desde la calle. Cada edificio tiene portal con escalera en U hasta la azotea y una vivienda
+por planta; los `*_patio` tienen el pasillo del portal de punta a punta con puerta al patio. Comercios de barrio
+(`shop_<tipo>_w{8,10}_f{3..5}_{brick,sand}`: panadería, frutería, chuches, bazar, bar) y una armería (`shop_weapons_*`) por meseta,
+cuyo tendero es `minecraft:weaponsmith`. Piezas decorativas: `fountain`, `bush`, `bench`, `planter`, `street_lamp`.

@@ -159,9 +159,12 @@ public final class MesaDistrictDecorator implements ChunkDecorator {
             villager.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
             // Aldeanos de taiga (finalizeSpawn los saca del bioma, que aquí es city) con la profesión del catálogo:
             // pazguatos (aldeano verde) por defecto, que no reclaman puestos de trabajo ni cambian de oficio.
+            String own = style.professionOf(spawn.pieceId());
+            ResourceKey<VillagerProfession> chosen = own == null ? profession
+                    : ResourceKey.create(Registries.VILLAGER_PROFESSION, Identifier.parse(own));
             villager.setVillagerData(villager.getVillagerData()
                     .withType(level.registryAccess(), style.plainsVillagers() ? VillagerType.PLAINS : VillagerType.TAIGA)
-                    .withProfession(level.registryAccess(), profession));
+                    .withProfession(level.registryAccess(), chosen));
             villager.setPersistenceRequired();
             level.addFreshEntityWithPassengers(villager);
         }
