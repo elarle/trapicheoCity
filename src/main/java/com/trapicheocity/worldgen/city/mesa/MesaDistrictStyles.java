@@ -6,9 +6,11 @@ import java.util.function.Supplier;
 /** Registro de estilos de meseta por id. Para añadir uno: una clase nueva y una línea aquí. */
 public final class MesaDistrictStyles {
     public static final String TAIGA_VILLAGE = "taiga_village";
+    public static final String CITY_BLOCKS = "city_blocks";
 
     private static final Map<String, Supplier<MesaDistrictStyle>> STYLES = Map.of(
-            TAIGA_VILLAGE, TaigaVillageStyle::new
+            TAIGA_VILLAGE, TaigaVillageStyle::new,
+            CITY_BLOCKS, CityBlocksStyle::new
     );
 
     private MesaDistrictStyles() {}

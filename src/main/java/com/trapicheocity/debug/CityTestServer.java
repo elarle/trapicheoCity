@@ -79,5 +79,87 @@ public final class CityTestServer implements ModInitializer {
         player.sendSystemMessage(
                 Component.literal("Welcome to TrapicheoCity!")
         );
+
+        if (Boolean.getBoolean("trapicheo.tour")) {
+            startTour(player, pos);
+        }
+    }
+
+    /**
+     * Solo desarrollo ({@code -Dtrapicheo.tour=true}): recorre la meseta más cercana con puntos de vista fijos
+     * (cámara cenital y a pie de calle), uno cada pocos segundos, para sacar capturas de pantalla.
+     */
+    /** La meseta más cercana cuyas 64x64 columnas son todas de bioma city (sin recortes), o la que contiene el punto. */
+    private static com.trapicheocity.worldgen.city.mesa.MesaSite fullCityMesa(ServerLevel level,
+            com.trapicheocity.worldgen.city.CityConfig config, BlockPos around) {
+        var best = com.trapicheocity.worldgen.city.mesa.MesaSite.containing(config, around.getX(), around.getZ());
+        double bestDistance = Double.MAX_VALUE;
+        int period = config.periodBlocks();
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                var site = com.trapicheocity.worldgen.city.mesa.MesaSite.containing(config,
+                        around.getX() + dx * period, around.getZ() + dz * period);
+                boolean full = true;
+                for (int x = 0; x < site.size() && full; x += 4) {
+                    for (int z = 0; z < site.size() && full; z += 4) {
+                        full = level.getUncachedNoiseBiome((site.originX() + x) >> 2, config.cityHeight() >> 2,
+                                (site.originZ() + z) >> 2).is(ModBiomes.CITY);
+                    }
+                }
+                double distance = Math.hypot(dx, dz);
+                if (full && distance < bestDistance) {
+                    best = site;
+                    bestDistance = distance;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static void startTour(ServerPlayer player, BlockPos around) {
+        var config = com.trapicheocity.worldgen.city.CityConfig.defaults();
+        var layout = new com.trapicheocity.worldgen.city.CityLayout(config);
+        var site = fullCityMesa(player.level(), config, around);
+        var plan = com.trapicheocity.worldgen.city.mesa.MesaDistrictStyles.byId(config.mesaStyle()).plan(site,
+                com.trapicheocity.worldgen.city.mesa.MesaMask.allCity(layout, site), player.level().getSeed());
+        int cx = site.originX() + site.size() / 2;
+        int cz = site.originZ() + site.size() / 2;
+        int top = config.cityHeight() + config.mesaHeight() + 1; // y de los pies sobre la superficie de la meseta
+        java.util.List<double[]> views = new java.util.ArrayList<>();
+        // x, y, z, yaw, pitch ; yaw 0 = mira al sur, 180 = norte, -90 = este, 90 = oeste
+        views.add(new double[]{cx + 0.5, top + 110, cz + 0.5, 0, 90});
+        views.add(new double[]{site.originX() + 31.5, top + 1, site.originZ() + 2.5, 0, 3});
+        views.add(new double[]{site.originX() + 2.5, top + 1, site.originZ() + 31.5, -90, 3});
+        views.add(new double[]{site.originX() + 31.5, top + 25, site.originZ() + 12.5, 0, 35});
+        int shown = 0;
+        for (var piece : plan.pieces()) {
+            if (!piece.spec().kind().equals("building") || shown++ % 4 != 1 || views.size() >= 12) {
+                continue;
+            }
+            var spec = piece.spec();
+            int fx = site.originX() + piece.localX(spec.frontX(), spec.d() - 1);
+            int fz = site.originZ() + piece.localZ(spec.frontX(), spec.d() - 1);
+            var out = piece.frontSide();
+            // delante de la puerta, a 3 bloques (la avenida es estrecha: más lejos caería dentro del edificio de enfrente), mirando a la fachada (yaw 0 mira al sur, +z)
+            float yaw = switch (out) { case NORTH -> 0; case SOUTH -> 180; case EAST -> 90; default -> -90; };
+            views.add(new double[]{fx + 0.5 + out.dx() * 3, top + 2.5, fz + 0.5 + out.dz() * 3, yaw, 12});
+        }
+        var server = player.level().getServer();
+        int[] step = {0};
+        java.util.concurrent.atomic.AtomicInteger ticks = new java.util.concurrent.atomic.AtomicInteger();
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
+            if (ticks.incrementAndGet() % 160 != 0) {
+                return;
+            }
+            // la segunda vuelta es de noche, para ver la iluminación
+            if (step[0] == views.size()) {
+                s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), "time set midnight");
+            }
+            double[] v = views.get(step[0] % views.size());
+            step[0]++;
+            player.teleportTo(player.level(), v[0], v[1], v[2], Set.of(), (float) v[3], (float) v[4], true);
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+        });
     }
 }

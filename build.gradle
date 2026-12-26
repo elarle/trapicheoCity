@@ -35,6 +35,7 @@ loom {
 			configName = "TrapicheoCity Test"
 			runDir = "run-city"
 			vmArg "-Dtrapicheo.autotest=true"
+			vmArg "-Dtrapicheo.tour=${System.getProperty("tour") ?: "false"}"
 		}
 
 		cityValidate {

@@ -35,8 +35,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * Así la villa cubre la meseta entera sin escribir nunca en chunks vecinos y sin duplicar nada.
  */
 public final class MesaDistrictDecorator implements ChunkDecorator {
-    private static final String TEMPLATE_PATH = "city/taiga/";
-
     private final CityConfig config;
     private final MesaDistrictStyle style;
 
@@ -126,7 +124,7 @@ public final class MesaDistrictDecorator implements ChunkDecorator {
                     Math.min(x1, minX + 15), surfaceY + piece.spec().h(), Math.min(z1, minZ + 15));
             BlockPos origin = new BlockPos(site.originX() + piece.originX(), surfaceY, site.originZ() + piece.originZ());
             AssetDefinition def = new AssetDefinition(Identifier.fromNamespaceAndPath(TrapicheoCity.MOD_ID,
-                    TEMPLATE_PATH + piece.spec().id()), BlockPos.ZERO, Direction.SOUTH);
+                    style.templateDir() + piece.spec().id()), BlockPos.ZERO, Direction.SOUTH);
             long seed = ScatterRandom.placementSeed(ctx.scatterContext().worldSeed(), "mesa_district",
                     piece.spec().id(), origin.getX(), origin.getY(), origin.getZ());
             placer.placeClipped(ctx, def, origin, rotation(piece.rotation()), clip, seed);
@@ -162,7 +160,7 @@ public final class MesaDistrictDecorator implements ChunkDecorator {
             // Aldeanos de taiga (finalizeSpawn los saca del bioma, que aquí es city) con la profesión del catálogo:
             // pazguatos (aldeano verde) por defecto, que no reclaman puestos de trabajo ni cambian de oficio.
             villager.setVillagerData(villager.getVillagerData()
-                    .withType(level.registryAccess(), VillagerType.TAIGA)
+                    .withType(level.registryAccess(), style.plainsVillagers() ? VillagerType.PLAINS : VillagerType.TAIGA)
                     .withProfession(level.registryAccess(), profession));
             villager.setPersistenceRequired();
             level.addFreshEntityWithPassengers(villager);

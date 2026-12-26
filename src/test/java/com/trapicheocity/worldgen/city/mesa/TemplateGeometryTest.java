@@ -40,9 +40,9 @@ class TemplateGeometryTest {
         Bootstrap.bootStrap();
     }
 
-    private static StructureTemplate load(String id) throws Exception {
+    private static StructureTemplate load(String dir, String id) throws Exception {
         try (InputStream in = TemplateGeometryTest.class.getResourceAsStream(
-                "/data/trapicheocity/structure/city/taiga/" + id + ".nbt")) {
+                "/data/trapicheocity/structure/city/" + dir + "/" + id + ".nbt")) {
             assertNotNull(in, id);
             CompoundTag tag = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
             for (var entry : tag.getListOrEmpty("palette")) {
@@ -57,9 +57,19 @@ class TemplateGeometryTest {
 
     @Test
     void rotatedBoxDoorAndSpawnCellsMatchMinecraft() throws Exception {
-        PieceCatalog catalog = PieceCatalog.load("/data/trapicheocity/city/taiga/pieces.json");
+        rotatedBoxDoorAndSpawnCellsMatchMinecraft("taiga", Blocks.SPRUCE_DOOR);
+    }
+
+    @Test
+    void cityBlockBuildingsKeepTheirDoorFacingOutInEveryRotation() throws Exception {
+        rotatedBoxDoorAndSpawnCellsMatchMinecraft("blocks", Blocks.DARK_OAK_DOOR);
+    }
+
+    private void rotatedBoxDoorAndSpawnCellsMatchMinecraft(String dir, net.minecraft.world.level.block.Block doorBlock)
+            throws Exception {
+        PieceCatalog catalog = PieceCatalog.load("/data/trapicheocity/city/" + dir + "/pieces.json");
         for (PieceSpec spec : catalog.all().values()) {
-            StructureTemplate template = load(spec.id());
+            StructureTemplate template = load(dir, spec.id());
             assertEquals(spec.w(), template.getSize().getX());
             assertEquals(spec.d(), template.getSize().getZ());
             for (int rot = 0; rot < 4; rot++) {
@@ -78,8 +88,8 @@ class TemplateGeometryTest {
                 // Ningún bloque desconocido (una propiedad o nombre inválido se carga como aire).
                 assertTrue(template.filterBlocks(origin, settings, Blocks.AIR).isEmpty(), label + " tiene aire/bloque inválido");
 
-                if (spec.isHouse() || spec.kind().equals("workshop")) {
-                    List<StructureTemplate.StructureBlockInfo> doors = template.filterBlocks(origin, settings, Blocks.SPRUCE_DOOR);
+                if (spec.isHouse() || spec.kind().equals("workshop") || spec.kind().equals("building")) {
+                    List<StructureTemplate.StructureBlockInfo> doors = template.filterBlocks(origin, settings, doorBlock);
                     assertEquals(2, doors.size(), label + " puerta");
                     for (var d : doors) {
                         if (d.state().getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) {

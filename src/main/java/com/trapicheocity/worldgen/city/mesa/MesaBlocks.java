@@ -17,6 +17,8 @@ public final class MesaBlocks {
             case DIRT_PATH -> Blocks.DIRT_PATH;
             case GRAVEL -> Blocks.GRAVEL;
             case COBBLESTONE -> Blocks.COBBLESTONE;
+            case ASPHALT -> Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.GRAY);
+            case SIDEWALK -> Blocks.POLISHED_ANDESITE;
         };
         return block.defaultBlockState();
     }

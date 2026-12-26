@@ -24,7 +24,7 @@ public record CityConfig(
         int stairLength = stairTop - stairBottom;
         int lampHeight = cityHeight + 5;
         return new CityConfig(cityHeight, mesaRange, mesaHeight, aceraWidth, stairWidth,
-                stairBottom, stairTop, stairLength, lampHeight, "taiga_village");
+                stairBottom, stairTop, stairLength, lampHeight, "city_blocks");
     }
 
     public int periodBlocks() {

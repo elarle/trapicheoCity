@@ -19,10 +19,19 @@ class PieceTemplatesTest {
 
     @Test
     void everyTemplateMatchesItsSpec() throws Exception {
-        PieceCatalog catalog = PieceCatalog.load("/data/trapicheocity/city/taiga/pieces.json");
-        assertTrue(catalog.all().size() >= 15);
+        check("/data/trapicheocity/city/taiga/pieces.json", "/data/trapicheocity/structure/city/taiga/", 15);
+    }
+
+    @Test
+    void everyCityBlockTemplateMatchesItsSpec() throws Exception {
+        check("/data/trapicheocity/city/blocks/pieces.json", "/data/trapicheocity/structure/city/blocks/", 30);
+    }
+
+    private void check(String catalogPath, String templateDir, int minimum) throws Exception {
+        PieceCatalog catalog = PieceCatalog.load(catalogPath);
+        assertTrue(catalog.all().size() >= minimum);
         for (PieceSpec spec : catalog.all().values()) {
-            String path = "/data/trapicheocity/structure/city/taiga/" + spec.id() + ".nbt";
+            String path = templateDir + spec.id() + ".nbt";
             CompoundTag root;
             try (InputStream in = PieceTemplatesTest.class.getResourceAsStream(path)) {
                 assertNotNull(in, "falta " + path);
@@ -58,7 +67,7 @@ class PieceTemplatesTest {
                 }
             }
             assertEquals(spec.beds(), beds, spec.id() + " camas");
-            if (spec.isHouse() || spec.kind().equals("workshop")) {
+            if (spec.isHouse() || spec.kind().equals("workshop") || spec.kind().equals("building")) {
                 Block door = grid.get(spec.frontX() + ",1," + (spec.d() - 2));
                 assertNotNull(door, spec.id() + " puerta inferior");
                 assertTrue(door.name().endsWith("_door") && "lower".equals(door.props().get("half")), spec.id() + " puerta");

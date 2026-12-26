@@ -10,6 +10,26 @@ Tracks the active objective: implement the architecture in `city-worldgen-archit
 
 - [x] Phase 6 - villa de taiga sobre las mesetas: `MesaDistrictStyle` (estilo de meseta, abierto/cerrado; `TaigaVillageStyle` es la primera implementación y una ciudad con edificios sería otra elegida con `CityConfig.mesaStyle`), planificador puro y determinista por meseta (`MesaPlan`), `MesaDistrictDecorator` que lo ejecuta recortado por chunk, 15 plantillas NBT generadas por `tools/taiga_village/gen_pieces.py`, aldeanos verdes de taiga (pazguatos, `villager_profession` en `pieces.json`) con camas/puertas/campana, tejados a dos aguas verificados por `RoofShapeTest`, tests JUnit y validación en servidor.
 
+- [x] Phase 7 - ciudad por bloques (`CityBlocksStyle`, estilo por defecto `city_blocks`): manzanas de edificios pegados con la puerta
+  a la calle, callejones, aceras y farolas. La villa de taiga sigue disponible con `mesaStyle = taiga_village`.
+
+## Phase 7 - ciudad por bloques
+
+Plano de la meseta (64x64, alineada con la rejilla de chunks): valla en el borde, calzada de 2 + acera en el anillo, avenidas
+de 4 (acera, 2 de asfalto, acera) en el centro, y cuatro manzanas de 26x26. Cada manzana tiene dos hileras de edificios de
+12 de fondo, de espaldas, con un callejón de 2 de adoquín entre hileras (la hilera norte mira al norte, la sur al sur).
+Las hileras se reparten el ancho de la manzana sin huecos (8+8+10, 12+callejón+12, ...); si sobra, 2 bloques de callejón
+entre dos edificios. Cada hilera cae dentro de un solo chunk en z, así que camas y puertas nunca se parten.
+
+Iluminación: farolas cada 8 bloques en las cuatro aceras y en los callejones (nunca delante de una puerta), faroles en el
+portal, en cada piso y en el tejado.
+
+- [x] `CityBlocksStyleTest`: puertas hacia la acera, edificios pegados o separados solo por callejones de 2, una hilera por
+  chunk en z, farolas sin tapar puertas, plano válido para 160 combinaciones de semilla y meseta.
+- [x] `TemplateGeometryTest` / `PieceTemplatesTest` también para `city/blocks`: la puerta queda hacia fuera en los cuatro giros.
+- [x] Vista en cliente (`./gradlew runCity -Dtour=true`, capturas en `run-city/screenshots`): meseta completa de día y de noche.
+- [ ] Meseta cortada por el borde del bioma city: los edificios que no caben entera se omiten (queda adoquín), no se parten.
+
 ## Phase 6 - villa de taiga
 
 Geometría de una meseta (`CityLayout`): 64x64 bloques (4x4 chunks) con superficie en y=71 (`cityHeight + mesaHeight - 1`),

@@ -16,4 +16,14 @@ public interface MesaDistrictStyle {
     PieceCatalog catalog();
 
     MesaPlan plan(MesaSite site, MesaMask mask, long worldSeed);
+
+    /** Carpeta de las plantillas NBT del estilo, dentro de {@code data/trapicheocity/structure/}. */
+    default String templateDir() {
+        return "city/taiga/";
+    }
+
+    /** Si los aldeanos que genera el estilo llevan la túnica de llanura (ciudad) en vez de la de taiga. */
+    default boolean plainsVillagers() {
+        return false;
+    }
 }
