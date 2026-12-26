@@ -7,6 +7,8 @@ import java.util.function.Supplier;
 public final class MesaDistrictStyles {
     public static final String TAIGA_VILLAGE = "taiga_village";
     public static final String CITY_BLOCKS = "city_blocks";
+    /** Sin decorador de meseta: edificios por chunk con kits bajo/medio/azotea (BuildingResolver y editor en el juego). */
+    public static final String KITS = "kits";
 
     private static final Map<String, Supplier<MesaDistrictStyle>> STYLES = Map.of(
             TAIGA_VILLAGE, TaigaVillageStyle::new,

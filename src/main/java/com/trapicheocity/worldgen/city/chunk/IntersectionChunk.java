@@ -18,6 +18,10 @@ public final class IntersectionChunk extends CityChunkType {
     }
 
     public static IntersectionChunk create(CityConfig config) {
+        return create(config, List.of());
+    }
+
+    public static IntersectionChunk create(CityConfig config, List<AssetScatter> scatters) {
         int h = config.cityHeight();
         ChunkBaseGenerator base = new ChunkBaseGenerator(List.of(
                 new GenerationLayer(ctx -> ctx.chunk().getMinY(), ctx -> h + 1,
@@ -26,6 +30,6 @@ public final class IntersectionChunk extends CityChunkType {
                 new GenerationLayer(ctx -> h + 2, ctx -> ctx.chunk().getMinY() + ctx.chunk().getHeight(),
                         new AirGenerator())
         ), List.of(new StairGenerator()));
-        return new IntersectionChunk(base, List.of());
+        return new IntersectionChunk(base, scatters);
     }
 }

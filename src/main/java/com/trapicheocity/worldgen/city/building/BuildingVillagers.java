@@ -1,0 +1,94 @@
+package com.trapicheocity.worldgen.city.building;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.trapicheocity.worldgen.city.asset.ScatterRandom;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerType;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Aldeanos de las piezas de edificio. Las plantillas NBT no llevan entidades; las celdas donde aparece un aldeano y su
+ * profesión están en {@code data/trapicheocity/city/chunks/villagers.json} (generado por tools/city_chunks), indexadas por
+ * plantilla (celdas en coordenadas de la plantilla, antes de girar). Por defecto son aldeanos verdes (pazguatos), los
+ * candidatos a dealer del mod principal; sin nombre ni etiqueta.
+ */
+public final class BuildingVillagers {
+    private static final String RESOURCE = "/data/trapicheocity/city/chunks/villagers.json";
+    private static final String DEFAULT_PROFESSION = "minecraft:nitwit";
+    private static final Map<String, Entry> ENTRIES = load();
+
+    private record Cell(int x, int y, int z, String profession) {}
+
+    private record Entry(double chance, List<Cell> cells) {}
+
+    private BuildingVillagers() {}
+
+    private static Map<String, Entry> load() {
+        Map<String, Entry> map = new HashMap<>();
+        try (InputStream in = BuildingVillagers.class.getResourceAsStream(RESOURCE)) {
+            if (in == null) return map;
+            JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            for (Map.Entry<String, JsonElement> e : root.entrySet()) {
+                JsonObject o = e.getValue().getAsJsonObject();
+                List<Cell> cells = new ArrayList<>();
+                for (JsonElement c : o.getAsJsonArray("cells")) {
+                    JsonArray a = c.getAsJsonArray();
+                    cells.add(new Cell(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(),
+                            a.size() > 3 ? a.get(3).getAsString() : DEFAULT_PROFESSION));
+                }
+                map.put(e.getKey(), new Entry(o.has("chance") ? o.get("chance").getAsDouble() : 1.0, List.copyOf(cells)));
+            }
+        } catch (IOException ex) {
+            throw new IllegalStateException("Cannot read " + RESOURCE, ex);
+        }
+        return Map.copyOf(map);
+    }
+
+    /** Aparece, dentro del chunk actual, cada aldeano de la plantilla (con su probabilidad, determinista). */
+    static void spawn(WorldGenLevel level, Identifier templateId, StructurePlaceSettings settings, BlockPos origin,
+                      BoundingBox chunk, long seed) {
+        Entry entry = ENTRIES.get(templateId.getPath());
+        if (entry == null) return;
+        for (Cell cell : entry.cells()) {
+            ResourceKey<VillagerProfession> profession = ResourceKey.create(Registries.VILLAGER_PROFESSION,
+                    Identifier.parse(cell.profession()));
+            BlockPos pos = StructureTemplate.calculateRelativePosition(settings, new BlockPos(cell.x(), cell.y(), cell.z()))
+                    .offset(origin);
+            if (!chunk.isInside(pos)) continue;
+            long h = ScatterRandom.mix64(seed ^ ScatterRandom.mix64(pos.asLong()));
+            if (entry.chance() < 1.0 && ((h >>> 11) * 0x1.0p-53) >= entry.chance()) continue;
+            Villager villager = EntityTypes.VILLAGER.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+            if (villager == null) continue;
+            villager.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+            villager.setYRot((h & 3) * 90.0F);
+            villager.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
+            villager.setVillagerData(villager.getVillagerData()
+                    .withType(level.registryAccess(), VillagerType.PLAINS)
+                    .withProfession(level.registryAccess(), profession));
+            villager.setPersistenceRequired();
+            level.addFreshEntityWithPassengers(villager);
+        }
+    }
+}

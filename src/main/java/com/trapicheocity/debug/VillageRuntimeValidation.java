@@ -43,7 +43,7 @@ final class VillageRuntimeValidation {
     private VillageRuntimeValidation() {}
 
     static void run(ServerLevel level) {
-        MesaDistrictStyle style = MesaDistrictStyles.byId(CONFIG.mesaStyle());
+        MesaDistrictStyle style = MesaDistrictStyles.byId(MesaDistrictStyles.TAIGA_VILLAGE);
         MesaSite site = findFullCityMesa(level);
         if (site == null) {
             fail("village: no mesa fully inside the city biome found near spawn");

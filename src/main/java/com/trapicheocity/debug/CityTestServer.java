@@ -120,34 +120,24 @@ public final class CityTestServer implements ModInitializer {
         var config = com.trapicheocity.worldgen.city.CityConfig.defaults();
         var layout = new com.trapicheocity.worldgen.city.CityLayout(config);
         var site = fullCityMesa(player.level(), config, around);
-        var plan = com.trapicheocity.worldgen.city.mesa.MesaDistrictStyles.byId(config.mesaStyle()).plan(site,
-                com.trapicheocity.worldgen.city.mesa.MesaMask.allCity(layout, site), player.level().getSeed());
-        int cx = site.originX() + site.size() / 2;
-        int cz = site.originZ() + site.size() / 2;
-        int top = config.cityHeight() + config.mesaHeight() + 1; // y de los pies sobre la superficie de la meseta
+        int ox = site.originX();
+        int oz = site.originZ();
+        int cx = ox + site.size() / 2;
+        int cz = oz + site.size() / 2;
+        int top = config.cityHeight() + config.mesaHeight() + 1; // y de los pies sobre el suelo de un edificio (73)
         java.util.List<double[]> views = new java.util.ArrayList<>();
         // x, y, z, yaw, pitch ; yaw 0 = mira al sur, 180 = norte, -90 = este, 90 = oeste
-        views.add(new double[]{cx + 0.5, top + 110, cz + 0.5, 0, 90});
-        // patio interior de la manzana noroeste (de pie en el centro, mirando a este y a oeste)
-        views.add(new double[]{site.originX() + 17.0, top + 12, site.originZ() + 11.5, 0, 55});
-        views.add(new double[]{site.originX() + 17.5, top + 1, site.originZ() + 17.5, -90, 8});
-        views.add(new double[]{site.originX() + 17.5, top + 1, site.originZ() + 17.5, 90, 8});
-        views.add(new double[]{site.originX() + 31.5, top + 1, site.originZ() + 2.5, 0, 3});
-        views.add(new double[]{site.originX() + 2.5, top + 1, site.originZ() + 31.5, -90, 3});
-        views.add(new double[]{site.originX() + 31.5, top + 25, site.originZ() + 12.5, 0, 35});
-        int shown = 0;
-        for (var piece : plan.pieces()) {
-            if (!piece.spec().kind().equals("building") || shown++ % 3 != 1 || views.size() >= 14) {
-                continue;
-            }
-            var spec = piece.spec();
-            int fx = site.originX() + piece.localX(spec.frontX(), spec.d() - 1);
-            int fz = site.originZ() + piece.localZ(spec.frontX(), spec.d() - 1);
-            var out = piece.frontSide();
-            // delante de la puerta, a 3 bloques (la avenida es estrecha: más lejos caería dentro del edificio de enfrente), mirando a la fachada (yaw 0 mira al sur, +z)
-            float yaw = switch (out) { case NORTH -> 0; case SOUTH -> 180; case EAST -> 90; default -> -90; };
-            views.add(new double[]{fx + 0.5 + out.dx() * 3, top + 2.5, fz + 0.5 + out.dz() * 3, yaw, 12});
-        }
+        views.add(new double[]{cx + 0.5, top + 110, cz + 0.5, 0, 90});                 // desde arriba
+        views.add(new double[]{ox + 32, top + 40, oz - 30, 0, 38});                    // de lejos, por el norte
+        views.add(new double[]{ox + 23.5, top - 1, oz + 1.5, 0, 4});                   // acera norte, frente al portal del slot (1,0)
+        views.add(new double[]{ox + 36, top - 1, oz + 1.5, 0, 4});                     // acera norte, frente a la armería / tiendas del slot (2,0)
+        views.add(new double[]{ox + 9.5, top - 1, oz + 1.5, 0, 6});                    // esquina noroeste con la llegada de la escalera
+        views.add(new double[]{cx + 0.5, top + 16, cz + 0.5, 0, 62});                  // el patio desde arriba
+        views.add(new double[]{ox + 24.5, top, oz + 22.5, 0, 10});                     // en el patio, mirando al norte
+        views.add(new double[]{ox + 23.5, top, oz + 12.5, 0, 12});                     // vestibulo del slot (1,0), hacia el sur
+        views.add(new double[]{ox + 23.5, top + 4, oz + 5.5, 0, 14});                  // 1er piso del mismo vestibulo
+        views.add(new double[]{ox + 34.5, top, oz + 6.5, 0, 12});                      // dentro de la armería
+        views.add(new double[]{ox + 20, top + 34, oz + 56, 180, 30});                  // fachada sur desde lejos
         var server = player.level().getServer();
         int[] step = {0};
         java.util.concurrent.atomic.AtomicInteger ticks = new java.util.concurrent.atomic.AtomicInteger();

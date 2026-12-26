@@ -3,6 +3,12 @@ package com.trapicheocity.worldgen.city;
 import com.trapicheocity.worldgen.city.asset.AssetCatalog;
 import com.trapicheocity.worldgen.city.asset.AssetPlacer;
 import com.trapicheocity.worldgen.city.asset.AssetPlacement;
+import com.trapicheocity.worldgen.city.building.BuildingPlacer;
+import com.trapicheocity.worldgen.city.building.BuildingPlacement;
+import com.trapicheocity.worldgen.city.building.BuildingResolver;
+import com.trapicheocity.worldgen.city.building.TemplateSizeLookup;
+import net.minecraft.core.Vec3i;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.WorldGenLevel;
@@ -18,9 +24,9 @@ public final class CityGenerator {
     private static final AtomicInteger BASE_CALLS = new AtomicInteger();
     private static final AtomicInteger DECORATION_CALLS = new AtomicInteger();
 
-    // Per-chunk diagnostics are enabled only by the dev-server validation JVM flag.
-    private static final boolean TRACK_CHUNKS = Boolean.getBoolean("trapicheo.validate");
-    private static final Map<ChunkPos, Counts> COUNTS = TRACK_CHUNKS ? new ConcurrentHashMap<>() : Map.of();
+    // Per-chunk diagnostics (used by dev-server validation).
+    private static final boolean TRACK_CHUNKS = true;
+    private static final Map<ChunkPos, Counts> COUNTS = new ConcurrentHashMap<>();
 
     /** Diagnostic counters used by the dev-server validation; safe to read in production. */
     public static int baseCalls() {
@@ -48,9 +54,7 @@ public final class CityGenerator {
     private record Counts(AtomicInteger base, AtomicInteger decoration) {}
     private final CityConfig config;
     private final CityLayout layout;
-    private final CityChunkTypes types;
     private final CityBiomeMask biomeMask;
-    private final AssetPlacer assetPlacer;
 
     public CityGenerator() {
         this(CityConfig.defaults());
@@ -59,9 +63,11 @@ public final class CityGenerator {
     public CityGenerator(CityConfig config) {
         this.config = config;
         this.layout = new CityLayout(config);
-        this.types = new CityChunkTypes(config);
         this.biomeMask = new CityBiomeMask(config);
-        this.assetPlacer = new AssetPlacer(new AssetCatalog());
+    }
+
+    private com.trapicheocity.worldgen.city.config.CityEditorConfig activeConfig() {
+        return com.trapicheocity.worldgen.city.config.CityConfigManager.snapshot();
     }
 
     public CityConfig config() {
@@ -69,10 +75,10 @@ public final class CityGenerator {
     }
 
     public ChunkPlan classify(int chunkX, int chunkZ) {
-        return classifyFromLayout(chunkX, chunkZ);
+        return classifyFromLayout(chunkX, chunkZ, new CityChunkTypes(config, activeConfig()));
     }
 
-    private ChunkPlan classifyFromLayout(int chunkX, int chunkZ) {
+    private ChunkPlan classifyFromLayout(int chunkX, int chunkZ, CityChunkTypes types) {
         if (layout.chunkEsInterseccion(chunkX, chunkZ)) {
             return new ChunkPlan(types.intersection(), ChunkOrientation.EAST);
         }
@@ -88,7 +94,8 @@ public final class CityGenerator {
     public void generateBase(ChunkAccess chunk) {
         BASE_CALLS.incrementAndGet();
         if (TRACK_CHUNKS) countsFor(chunk.getPos()).base().incrementAndGet();
-        ChunkPlan plan = classify(chunk.getPos().x(), chunk.getPos().z());
+        CityChunkTypes types = new CityChunkTypes(config, activeConfig());
+        ChunkPlan plan = classifyFromLayout(chunk.getPos().x(), chunk.getPos().z(), types);
         plan.type().baseGenerator().generate(new TerrainContext(chunk, plan, config, layout, biomeMask));
     }
 
@@ -97,7 +104,10 @@ public final class CityGenerator {
         if (TRACK_CHUNKS) countsFor(chunk.getPos()).decoration().incrementAndGet();
         int chunkX = chunk.getPos().x();
         int chunkZ = chunk.getPos().z();
-        ChunkPlan plan = classify(chunkX, chunkZ);
+        var editorConfig = activeConfig();
+        CityChunkTypes types = new CityChunkTypes(config, editorConfig);
+        AssetPlacer assetPlacer = new AssetPlacer(new com.trapicheocity.worldgen.city.config.CityAssetCatalog(editorConfig));
+        ChunkPlan plan = classifyFromLayout(chunkX, chunkZ, types);
         ScatterContext scatter = new ScatterContext(chunkX, chunkZ, plan, config, layout, level.getSeed());
         DecorationContext ctx = new DecorationContext(level, chunk, scatter, biomeMask);
 
@@ -109,26 +119,23 @@ public final class CityGenerator {
                 pending.add(new Pending(scatterStrategy.id(), placement));
             }
         }
-        List<net.minecraft.world.level.levelgen.structure.BoundingBox> acceptedBounds = new ArrayList<>();
+        // Overlaps are intentional: every requested placement is rendered, even when templates
+        // intersect each other or extend past the owner chunk.
         for (Pending pendingPlacement : pending) {
-            AssetPlacement placement = pendingPlacement.placement();
-            var planned = assetPlacer.plan(ctx, placement, pendingPlacement.scatterId());
-            if (planned == null) {
-                continue;
+            assetPlacer.place(ctx, pendingPlacement.placement(), pendingPlacement.scatterId());
+        }
+
+        // Stacked buildings are resolved once per complete mesa, but each chunk writes only its slice.
+        if (BuildingResolver.isMesaChunk(chunkX, chunkZ, config)) {
+            var manager = level.getLevel().getStructureTemplateManager();
+            TemplateSizeLookup sizes = id -> manager.get(id).map(t -> (Vec3i) t.getSize()).orElse(null);
+            int mesaStartX = BuildingResolver.mesaStartChunk(chunkX, config.mesaRange());
+            int mesaStartZ = BuildingResolver.mesaStartChunk(chunkZ, config.mesaRange());
+            List<BuildingPlacement> buildings = BuildingResolver.resolveMesa(
+                    editorConfig, config, level.getSeed(), mesaStartX, mesaStartZ, sizes);
+            for (BuildingPlacement building : buildings) {
+                BuildingPlacer.placeClipped(ctx, building, "building:" + building.ruleId());
             }
-            // Collision policy: scatters run in registered order; later overlapping requests are rejected.
-            boolean overlaps = false;
-            for (var accepted : acceptedBounds) {
-                if (accepted.intersects(planned.bounds())) {
-                    overlaps = true;
-                    break;
-                }
-            }
-            if (overlaps) {
-                continue;
-            }
-            assetPlacer.place(ctx, placement, pendingPlacement.scatterId());
-            acceptedBounds.add(planned.bounds());
         }
         for (var decorator : plan.type().decorators()) {
             decorator.decorate(ctx, assetPlacer);

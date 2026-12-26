@@ -21,6 +21,10 @@ public final class StreetChunk extends CityChunkType {
     }
 
     public static StreetChunk create(CityConfig config) {
+        return create(config, List.of(createLamps(config), createBenches(), createBins(), createStatues()));
+    }
+
+    public static StreetChunk create(CityConfig config, List<AssetScatter> scatters) {
         int h = config.cityHeight();
         return new StreetChunk(new ChunkBaseGenerator(List.of(
                 new GenerationLayer(ctx -> ctx.chunk().getMinY(), ctx -> h + 1,
@@ -28,7 +32,7 @@ public final class StreetChunk extends CityChunkType {
                 GenerationLayer.fixed(h + 1, h + 2, new StreetGenerator()),
                 new GenerationLayer(ctx -> h + 2, ctx -> ctx.chunk().getMinY() + ctx.chunk().getHeight(),
                         new AirGenerator())
-        ), List.of(new StairGenerator())), List.of(createLamps(config), createBenches(), createBins(), createStatues()));
+        ), List.of(new StairGenerator())), scatters);
     }
 
     private static FixedScatter createLamps(CityConfig config) {

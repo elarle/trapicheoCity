@@ -73,22 +73,12 @@ public final class AssetPlacer {
         int anchorY = resolveY(ctx, placement, worldAnchor);
         worldAnchor = new BlockPos(worldAnchor.getX(), anchorY, worldAnchor.getZ());
 
-        if ((placement.facing() == Facing.INWARDS || placement.facing() == Facing.OUTWARDS)
-                && !isEdgeBand(placement.v(), ctx.scatterContext().config().aceraWidth())) {
-            TrapLog.debug("Rejected " + placement.facing() + " placement away from sidewalk edge: v=" + placement.v());
-            return null;
-        }
-
         Direction canonicalFacing = Facing.resolveCanonical(placement.facing(), placement.v());
         Direction worldFacing = ctx.scatterContext().plan().orientation().rotate(canonicalFacing);
         Rotation rotation = rotationFromTo(def.authoredFacing(), worldFacing);
 
         int localX = ctx.scatterContext().plan().orientation().toLocalX(placement.u(), placement.v());
         int localZ = ctx.scatterContext().plan().orientation().toLocalZ(placement.u(), placement.v());
-        int chunkStartX = ctx.chunk().getPos().getMinBlockX();
-        int chunkStartZ = ctx.chunk().getPos().getMinBlockZ();
-        int chunkEndX = chunkStartX + 15;
-        int chunkEndZ = chunkStartZ + 15;
 
         BlockPos pivot = def.templateAnchor();
         BlockPos origin = worldAnchor.subtract(pivot);
@@ -98,12 +88,8 @@ public final class AssetPlacer {
                 .setIgnoreEntities(true);
 
         BoundingBox bounds = template.getBoundingBox(settings, origin);
-        if (bounds.minX() < chunkStartX || bounds.maxX() > chunkEndX
-                || bounds.minZ() < chunkStartZ || bounds.maxZ() > chunkEndZ
-                || bounds.minY() < ctx.chunk().getMinY() || bounds.maxY() >= ctx.chunk().getMinY() + ctx.chunk().getHeight()) {
-            TrapLog.debug("Rejected template outside owner chunk / height: " + def.templateId() + " bounds=" + bounds);
-            return null;
-        }
+        // Never leak city assets into the surrounding non-city biomes. Templates may still overlap
+        // and may extend across chunk borders as long as their whole footprint stays inside CITY.
         if (!allColumnsCity(ctx, bounds)) {
             TrapLog.debug("Rejected template outside CITY biome mask: " + def.templateId() + " bounds=" + bounds);
             return null;
@@ -143,10 +129,6 @@ public final class AssetPlacer {
             case CHUNK_BASE -> ctx.scatterContext().config().cityHeight() + placement.y();
             case GROUND -> ctx.scatterContext().layout().groundFreeY(anchor.getX(), anchor.getZ()) + placement.y();
         };
-    }
-
-    private static boolean isEdgeBand(int v, int sidewalkWidth) {
-        return v < sidewalkWidth || v >= 16 - sidewalkWidth;
     }
 
     private boolean allColumnsCity(DecorationContext ctx, BoundingBox bounds) {
