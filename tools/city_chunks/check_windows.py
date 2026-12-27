@@ -1,142 +1,115 @@
 #!/usr/bin/env python3
-"""Comprueba las ventanas de los edificios generados: toda ventana (panel o bloque de cristal en un muro exterior) debe
-tener espacio libre de verdad delante y nada que tape la vista detras.
+"""Comprueba las ventanas de los edificios en mesetas enteras (mesa.py: los cuatro lados, ya girados, con sus vecinos, el patio
+y las farolas): toda ventana debe dar al aire y no tener un mueble pegado por dentro.
 
-Uso:  python3 -I tools/city_chunks/check_windows.py [-v]       (sale con codigo 1 si hay ventanas malas)
+Uso:  python3 -I tools/city_chunks/check_windows.py [-v] [--selftest]     (sale con codigo 1 si hay ventanas malas)
 
 Reglas:
-  * Hacia fuera (normal del muro), en las celdas 1..3 y a la misma altura que el cristal, no puede haber bloques que tapen
-    la vista (cubos enteros, losas, escaleras, hojas, cofres, barriles...). Las vallas, trampillas, macetas, faroles... dejan ver.
-  * Frente (z = zf): hacia la acera, dentro de la pieza. Fondo (z = zb): en las esquinas da al muro lateral del edificio
-    vecino (prohibido: no se ponen ventanas), en el resto da al patio (se comprueba contra el patio real, 4 cuartos).
-  * Muros laterales (x = x0 / x = x1): medianeras compartidas con otro edificio, sin ventanas.
-  * Hacia dentro (1 celda): ningun cubo entero (estanteria, barril...) pegado al cristal tapandolo.
-Se recorren todas las familias, variantes y pilas (bajo + 1 o 3 medios + azotea).
+  * Hacia fuera (normal del muro), a la altura del cristal, las CLEAR primeras celdas no pueden tener nada que tape la vista
+    (cubos, losas, escaleras, hojas, cofres...), sea del edificio, del vecino o del patio. Vallas, trampillas o macetas dejan ver.
+  * Los muros laterales son medianeras: sin ventanas.
+  * Hacia dentro (1 celda): ningun cubo entero (estanteria, barril...) pegado al cristal.
+--selftest tapa una ventana de cada lado con un ladrillo y exige que salte (para saber que la prueba no pasa por pasar).
 """
+import collections
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_walk as cw  # noqa: E402
+import mesa as m  # noqa: E402
 
 ZF, ZB = 4, 15
-SEE_THROUGH = ("air", "glass", "pane", "door", "trapdoor", "fence", "wall", "bars", "potted_", "poppy", "dandelion",
-               "cornflower", "azure_bluet", "tulip", "orchid", "torch", "lantern", "carpet", "pressure_plate", "button",
-               "sign", "flower", "fern", "candle", "rail", "ladder", "banner", "chain", "water", "cushion", "light",
-               "end_rod", "lightning_rod", "bush", "cactus_flower", "wildflowers", "firefly", "dandelion", "cake",
-               "cauldron", "anvil", "grindstone", "lectern", "campfire", "bell", "sea_pickle", "dead_bush", "grass")
-LEAVES = ("leaves",)
+CLEAR = 3
+FAR = 12  # hasta donde se mide la vista para el resumen
+# nombres exactos o finales de bloques que dejan ver (nada de subcadenas: "light" casaba con light_gray_concrete)
+SEE_NAMES = {"air", "light", "poppy", "dandelion", "golden_dandelion", "cornflower", "azure_bluet", "wildflowers", "bush",
+             "firefly_bush", "water", "iron_bars", "lantern", "cake", "ladder", "cauldron", "grindstone"}
+SEE_ENDS = ("glass", "glass_pane", "_door", "_trapdoor", "_fence", "_wall", "_carpet", "_pressure_plate", "_shelf")
 
 
 def blocks_view(blk):
-    """El bloque tapa la vista a su altura (cubos, losas, escaleras, hojas, muebles grandes)."""
     if blk is None:
         return False
     name = blk[0]
-    if any(name.endswith(p) for p in LEAVES):
-        return True
-    if name.endswith(("_slab", "stairs", "_bed", "chest", "barrel")):
-        return True
-    return not any(p in name for p in SEE_THROUGH)
+    return not (name in SEE_NAMES or name.startswith("potted_") or name.endswith(SEE_ENDS))
 
 
 def full_cube(blk):
-    if blk is None:
-        return False
-    name = blk[0]
-    if name.endswith(("_slab", "stairs", "_bed", "chest")):
-        return False
-    return blocks_view(blk)
+    return blocks_view(blk) and not blk[0].endswith(("_slab", "stairs", "_bed", "chest"))
 
 
 def is_glass(blk):
-    return blk is not None and ("glass" in blk[0] or blk[0].endswith("_pane"))
+    return blk is not None and blk[0].endswith(("glass", "glass_pane"))
 
 
-def patio_grid():
-    patio = {}
-    for qn, (qx, qz) in {"nw": (0, 0), "ne": (16, 0), "sw": (0, 16), "se": (16, 16)}.items():
-        g, _ = cw.load(f"patio_{qn}_bajo", 0)
-        for (x, y, z), b in g.items():
-            patio[(x + qx, y, z + qz)] = b
-    return patio
+def windows(k):
+    """(celda, hacia fuera, plantillas, lado del muro) de cada cristal de los muros exteriores de la meseta k."""
+    for sx, sz, names in m.slots(k):
+        side = m.facing(sx, sz)
+        x0 = 3 if sx in (0, 3) and sz in (0, 3) else 0
+        ox, oz = m.turn(0, 0, side)
+        for name, y0 in names:
+            g, _ = cw.load(name, y0)
+            for (x, y, z), blk in g.items():
+                if not is_glass(blk) or not (x0 <= x <= 15 and ZF <= z <= ZB):
+                    continue
+                if z == ZF or z == ZB:
+                    d = (0, -1) if z == ZF else (0, 1)
+                elif x in (x0, 15):
+                    d = (-1, 0) if x == x0 else (1, 0)
+                else:
+                    continue  # cristal de interior (vitrinas de las tiendas)
+                wx, wz = m.turn(x, z, side)
+                nx, nz = m.turn(d[0], d[1], side)
+                kind = "frente" if z == ZF else "fondo" if z == ZB else "medianera"
+                yield (wx + sx * 16, y, wz + sz * 16), (nx - ox, nz - oz), f"{side} {names[0][0]} / {name}", kind
 
 
-PATIO = patio_grid()
-
-
-def audit(grid, top, corner, label, out):
-    """Devuelve el numero de ventanas malas de la pila y apunta los motivos en out."""
-    bad = 0
-    x0, x1 = (3, 15) if corner else (0, 15)
-    for (x, y, z), blk in sorted(grid.items()):
-        if not is_glass(blk):
-            continue
-        if z not in (ZF, ZB) and x not in (x0, x1):
-            continue  # cristal interior (escaparates de tienda, vitrinas)
-        if z not in (ZF, ZB) and (x in (x0, x1)) and not (ZF < z < ZB):
-            continue
-        if z in (ZF, ZB) and not (x0 <= x <= x1):
-            continue
+def audit(k, grid):
+    """(celda, motivo o None, distancia a lo primero que tapa la vista, edificio) por ventana."""
+    for (x, y, z), (dx, dz), label, kind in windows(k):
+        view = next((i for i in range(1, FAR) if blocks_view(grid.get((x + dx * i, y, z + dz * i)))), FAR)
+        inside = grid.get((x - dx, y, z - dz))
         reason = None
-        if z not in (ZF, ZB):
-            reason = "ventana en medianera lateral x=%d" % x
-        elif z == ZF:
-            for k in range(1, 4):
-                b = grid.get((x, y, z - k))
-                if blocks_view(b):
-                    reason = "frente: %s a %d celdas" % (b[0], k)
-                    break
-            ins = grid.get((x, y, z + 1))
-            if reason is None and full_cube(ins):
-                reason = "frente: %s pegado por dentro" % ins[0]
-        else:
-            if corner:
-                reason = "fondo de esquina: da al muro del edificio vecino"
-            else:
-                for k in range(1, 4):
-                    b = PATIO.get((x, y, k - 1))  # lado norte; el patio es simetrico salvo los bancos (a ras de suelo)
-                    if blocks_view(b):
-                        reason = "fondo: %s del patio a %d celdas" % (b[0], k)
-                        break
-            ins = grid.get((x, y, z - 1))
-            if reason is None and full_cube(ins):
-                reason = "fondo: %s pegado por dentro" % ins[0]
-        if reason:
-            bad += 1
-            out.append((label, (x, y, z), reason))
-    return bad
+        if kind == "medianera":
+            reason = "ventana en medianera"
+        elif view <= CLEAR:
+            reason = "%s: %s a %d celdas" % (kind, grid[(x + dx * view, y, z + dz * view)][0], view)
+        elif full_cube(inside):
+            reason = "%s: %s pegado por dentro" % (kind, inside[0])
+        yield (x, y, z), reason, view, label, kind
+
+
+def selftest():
+    grid = m.mesa(0)
+    ok = 0
+    for kind in ("frente", "fondo"):
+        for side in m.SIDES:
+            (x, y, z), (dx, dz), *_ = next(w for w in windows(0) if w[3] == kind and w[2].startswith(side))
+            broken = dict(grid)
+            broken[(x + dx, y, z + dz)] = ("bricks", {})
+            ok += any(cell == (x, y, z) and why for cell, why, *_ in audit(0, broken))
+    print("autoprueba: %d de 8 ventanas tapadas detectadas" % ok)
+    return 0 if ok == 8 else 1
 
 
 def main():
-    verbose = "-v" in sys.argv
-    total = 0
-    seen = set()
-    stacks = 0
-    for fam in ("ladrillo", "arena", "blanco", "gris"):
-        for corner in (False, True):
-            medio = "esquina" if corner else "middle"
-            bajos = ["esquina", "esquina_b", "esquina_c"] if corner else \
-                ["middle_plain", "middle_plain_b", "middle_pasaje", "middle_tienda_panaderia", "middle_tienda_chuches",
-                 "middle_tienda_bar", "middle_armeria"]
-            for bajo in bajos:
-                for n_medio in (1, 3):
-                    for mv in ("", "_b", "_c"):
-                        grid, top, roof_y, names = cw.stack(fam, bajo, medio + mv, n_medio, medio)
-                        out = []
-                        audit(grid, top, corner, f"{fam} {bajo} +{n_medio}x{medio + mv}", out)
-                        stacks += 1
-                        for label, pos, why in out:
-                            key = (fam, bajo, medio + mv, pos, why)
-                            if key in seen:
-                                continue
-                            seen.add(key)
-                            total += 1
-                            if verbose or total <= 25:
-                                print("VENTANA MALA:", label, pos, why)
-    print("pilas revisadas:", stacks)
-    print("ventanas malas (distintas):", total)
-    return 1 if total else 0
+    if "--selftest" in sys.argv:
+        return selftest()
+    bad, views, total = collections.Counter(), collections.Counter(), 0
+    for k in range(m.COUNT):
+        grid = m.mesa(k)
+        for cell, why, view, label, kind in audit(k, grid):
+            total += 1
+            views[(kind, view)] += 1
+            if why:
+                bad[(why, label)] += 1
+    for (why, label), count in bad.most_common(None if "-v" in sys.argv else 25):
+        print("VENTANA MALA:", why, "|", label, "x%d" % count)
+    print("vista libre (celdas, %d = sin limite):" % FAR, {"%s %d" % key: n for key, n in sorted(views.items())})
+    print("mesetas:", m.COUNT, "| ventanas:", total, "| malas:", sum(bad.values()))
+    return 1 if bad or not total else 0
 
 
 if __name__ == "__main__":

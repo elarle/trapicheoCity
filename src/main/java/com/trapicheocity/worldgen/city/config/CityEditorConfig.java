@@ -3,7 +3,6 @@ package com.trapicheocity.worldgen.city.config;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.trapicheocity.TrapicheoCity;
-import com.trapicheocity.worldgen.city.CityConfig;
 import com.trapicheocity.worldgen.city.asset.Facing;
 import com.trapicheocity.worldgen.city.asset.HeightReference;
 import net.minecraft.core.BlockPos;
@@ -16,9 +15,11 @@ import java.util.Map;
 
 public record CityEditorConfig(int schemaVersion, List<StructureDef> structures, List<PlacementRule> rules,
                                List<BuildingKitDef> buildingKits, MesaPlan mesaPlan) {
-    public static final int CURRENT_SCHEMA = 3;
+    public static final int CURRENT_SCHEMA = 4;
+    /** Los archivos guardados antes del esquema 4 no llevan el campo (se omitía por ser el valor por defecto). */
+    private static final int UNMARKED_SCHEMA = 3;
     public static final Codec<CityEditorConfig> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-            Codec.INT.optionalFieldOf("schema", CURRENT_SCHEMA).forGetter(CityEditorConfig::schemaVersion),
+            Codec.INT.optionalFieldOf("schema", UNMARKED_SCHEMA).forGetter(CityEditorConfig::schemaVersion),
             StructureDef.CODEC.listOf().optionalFieldOf("structures", List.of()).forGetter(CityEditorConfig::structures),
             PlacementRule.CODEC.listOf().optionalFieldOf("rules", List.of()).forGetter(CityEditorConfig::rules),
             BuildingKitDef.CODEC.listOf().optionalFieldOf("building_kits", List.of()).forGetter(CityEditorConfig::buildingKits),
@@ -42,27 +43,30 @@ public record CityEditorConfig(int schemaVersion, List<StructureDef> structures,
     }
 
     public static CityEditorConfig defaults() {
-        CityConfig city = CityConfig.defaults();
         List<StructureDef> structures = List.of(
-                new StructureDef("streetlamp_double", TrapicheoCity.id("city/streetlamp_double"), new BlockPos(3, 0, 1), Direction.NORTH, true),
-                new StructureDef("streetlamp_single", TrapicheoCity.id("city/streetlamp_single"), new BlockPos(1, 0, 1), Direction.NORTH, true),
+                streetLamp(),
                 def("bench", "city/bench"),
                 def("bin", "city/bin"),
                 def("statue", "city/statue"),
                 def("example_building", "city/buildings/example_building")
         );
-        List<PlacementRule> rules = new ArrayList<>();
-        // Mirrors StreetChunk hardcoded scatters. Farolas de brazo en T sobre la acera (ya no hay bloques de lámpara flotando).
-        rules.add(new PlacementRule("street_lamp_3_1", ChunkTypeId.STREET, "streetlamp_double", 3, 1, HeightReference.GROUND, 0, Facing.INWARDS, true));
-        rules.add(new PlacementRule("street_lamp_12_1", ChunkTypeId.STREET, "streetlamp_double", 12, 1, HeightReference.GROUND, 0, Facing.INWARDS, true));
-        rules.add(new PlacementRule("street_lamp_1_14", ChunkTypeId.STREET, "streetlamp_single", 1, 14, HeightReference.GROUND, 0, Facing.INWARDS, true));
-        rules.add(new PlacementRule("street_lamp_7_14", ChunkTypeId.STREET, "streetlamp_double", 7, 14, HeightReference.GROUND, 0, Facing.INWARDS, true));
-        rules.add(new PlacementRule("street_lamp_14_14", ChunkTypeId.STREET, "streetlamp_single", 14, 14, HeightReference.GROUND, 0, Facing.OUTWARDS, true));
+        List<PlacementRule> rules = new ArrayList<>(streetLampRules());
+        // Mirrors StreetChunk hardcoded scatters.
         rules.add(new PlacementRule("street_bench_4_1", ChunkTypeId.STREET, "bench", 4, 1, HeightReference.GROUND, 0, Facing.INWARDS, true));
         rules.add(new PlacementRule("street_bench_12_14", ChunkTypeId.STREET, "bench", 12, 14, HeightReference.GROUND, 0, Facing.INWARDS, true));
         rules.add(new PlacementRule("street_bin_2_2", ChunkTypeId.STREET, "bin", 2, 2, HeightReference.GROUND, 0, Facing.INWARDS, true));
         rules.add(new PlacementRule("street_statue_3_13", ChunkTypeId.STREET, "statue", 3, 13, HeightReference.GROUND, 0, Facing.INWARDS, true));
         return new CityEditorConfig(CURRENT_SCHEMA, structures, rules, List.of(), MesaPlan.defaults());
+    }
+
+    static StructureDef streetLamp() {
+        return new StructureDef("streetlamp", TrapicheoCity.id("city/streetlamp"), new BlockPos(1, 0, 1), Direction.NORTH, true);
+    }
+
+    static List<PlacementRule> streetLampRules() {
+        return List.of(
+                new PlacementRule("street_lamp_8_2", ChunkTypeId.STREET, "streetlamp", 8, 2, HeightReference.GROUND, 0, Facing.INWARDS, true),
+                new PlacementRule("street_lamp_0_13", ChunkTypeId.STREET, "streetlamp", 0, 13, HeightReference.GROUND, 0, Facing.INWARDS, true));
     }
 
     private static StructureDef def(String id, String path) {

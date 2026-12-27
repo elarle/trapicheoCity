@@ -86,7 +86,7 @@ def height(blk):
     if blk is None:
         return 0.0
     name, props = blk
-    if name in ("air", "cave_air") or any(name.endswith(k) or k in name for k in PASS if k != "trapdoor") and "stairs" not in name:
+    if name in ("air", "cave_air", "light") or any(name.endswith(k) or k in name for k in PASS if k != "trapdoor") and "stairs" not in name:
         return 0.0
     if "trapdoor" in name:
         return 0.0 if props.get("open") == "true" else 0.2

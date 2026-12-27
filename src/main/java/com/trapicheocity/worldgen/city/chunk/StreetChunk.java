@@ -37,17 +37,13 @@ public final class StreetChunk extends CityChunkType {
     }
 
     /**
-     * Farolas de brazo en T sobre las aceras (a 1 del borde, en medio de la acera de 3): dobles y sencillas, alternadas entre
-     * los dos lados para que la luz de las cabezas (a lo largo de la calle) cubra la calzada y las aceras. Antes eran bloques
-     * de lámpara flotando junto a la pared de la meseta.
+     * Farolas de un poste en el bordillo (dejan libre el resto de la acera), una cada 16 por lado y alternadas entre las dos
+     * aceras. Van en la columna 0 y en la 8 para no tocar los bancos, la papelera ni la estatua.
      */
     private static FixedScatter createLamps() {
         return FixedScatter.builder("street_lamps")
-                .add("streetlamp_double", 3, 1, HeightReference.GROUND, 0, Facing.INWARDS)
-                .add("streetlamp_double", 12, 1, HeightReference.GROUND, 0, Facing.INWARDS)
-                .add("streetlamp_single", 1, 14, HeightReference.GROUND, 0, Facing.INWARDS)
-                .add("streetlamp_double", 7, 14, HeightReference.GROUND, 0, Facing.INWARDS)
-                .add("streetlamp_single", 14, 14, HeightReference.GROUND, 0, Facing.OUTWARDS)
+                .add("streetlamp", 8, 2, HeightReference.GROUND, 0, Facing.INWARDS)
+                .add("streetlamp", 0, 13, HeightReference.GROUND, 0, Facing.INWARDS)
                 .build();
     }
 

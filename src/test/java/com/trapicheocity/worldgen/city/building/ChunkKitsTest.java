@@ -106,7 +106,7 @@ class ChunkKitsTest {
             int h = size.getIntOr(1, -1);
             if (f.contains("_bajo_") && !f.startsWith("patio_")) assertEquals(8, h, f);
             if (f.contains("_medio_")) assertEquals(8, h, f);
-            if (f.contains("_azotea_")) assertEquals(3, h, f);
+            if (f.contains("_azotea_")) assertEquals(5, h, f);
         }
     }
 
@@ -229,6 +229,7 @@ class ChunkKitsTest {
             for (var bt : tag.getListOrEmpty("blocks")) {
                 CompoundTag b = (CompoundTag) bt;
                 String id = palette.getCompoundOrEmpty(b.getIntOr("state", -1)).getStringOr("id", "");
+                if (id.equals("minecraft:light")) continue; // invisible y sin colisión
                 ListTag pos = b.getListOrEmpty("pos");
                 solid.add(pos.getIntOr(0, -1) + "," + pos.getIntOr(1, -1) + "," + pos.getIntOr(2, -1));
             }

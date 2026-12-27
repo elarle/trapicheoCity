@@ -304,10 +304,12 @@ def make_planter(name="planter"):
 
 def make_street_lamp(name="street_lamp"):
     v = g.Vox(1, 6, 1)
-    for y in range(0, 4):
-        v.set(0, y, 0, "stone_brick_wall[up=true]")
-    v.set(0, 4, 0, "iron_bars")
-    v.set(0, 5, 0, "lantern[hanging=false]")
+    v.set(0, 0, 0, "spruce_log[axis=y]")
+    v.set(0, 1, 0, "stone_brick_wall[up=true]")
+    v.set(0, 2, 0, "spruce_fence")
+    v.set(0, 3, 0, "spruce_fence")
+    v.set(0, 4, 0, "shroomlight")
+    v.set(0, 5, 0, "stone_brick_slab[type=bottom]")
     v.write(name)
     return dict(id=name, kind="decor", w=1, d=1, h=6, frontX=None, beds=0, villagers=[], singleChunk=False)
 

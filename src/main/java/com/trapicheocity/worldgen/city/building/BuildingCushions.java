@@ -29,7 +29,7 @@ import java.util.Map;
  * Cojines de las piezas de edificio. En la 26.3 el cojín no es un bloque sino una entidad ({@link Cushion}), así que no cabe
  * en la paleta de la plantilla: sus posiciones (x, y decimal, z, color, hacia dónde mira) están en
  * {@code data/trapicheocity/city/chunks/cushions.json} (generado por tools/city_chunks), indexadas por plantilla y en
- * coordenadas de la plantilla antes de girar. Se ponen en asientos de sofá y sillas, cabeceros, bajo las ventanas y en
+ * coordenadas de la plantilla antes de girar. Se ponen en asientos planos (losas), cabeceros, bajo las ventanas y en
  * algunos mostradores. No tienen colisión: no estorban a los aldeanos.
  */
 public final class BuildingCushions {

@@ -132,7 +132,7 @@ public final class CityTestServer implements ModInitializer {
         views.add(new double[]{ox + 24, top, oz + 2.5, 0, 4});                         // acera norte, fachada del slot (1,0)
         views.add(new double[]{ox + 40, top, oz + 2.5, 0, 4});                         // acera, slot (2,0)
         views.add(new double[]{ox + 32, top + 3, oz - 11.5, 0, 8});                    // fachada norte desde la calle
-        views.add(new double[]{ox - 8, top + 12, oz + 6, 180, 45});                    // cruce de calles, luces empotradas
+        views.add(new double[]{ox - 8, top + 12, oz + 6, 180, 45});                    // cruce de calles
         views.add(new double[]{ox + 12.5, top, oz + 2.5, 90, 25});                     // esquina NO: escalera de la meseta
         views.add(new double[]{ox + 13.5, top, oz + 5.5, 0, 22});                      // portal de la esquina NO
         views.add(new double[]{ox + 23.5, Double.NaN, oz + 5.5, 0, 25});               // azotea del slot (1,0)
@@ -151,10 +151,22 @@ public final class CityTestServer implements ModInitializer {
         views.add(new double[]{ox + 24.5, top + 4, oz + 10.5, 180, 30});               // primer piso: hacia la salida de la escalera
         views.add(new double[]{ox + 25.5, top + 4, oz + 5.5, 0, 35});                  // primer piso: llegada, hacia el hueco
         views.add(new double[]{ox + 8.5, top + 40, oz + 70, 180, 35});                 // fachada sur de lejos
-        views.add(new double[]{ox + 23.5, top + 4, oz - 7, 0, 5});                     // farola doble de la acera (slot (1,0)) de frente
-        views.add(new double[]{ox + 12.5, top + 6, oz + 0.5, -90, 6});                 // la barandilla de la acera en escorzo
-        views.add(new double[]{ox + 19.5, top + 1, oz + 3.5, 180, -30});               // farola doble desde la acera, mirando arriba
-        views.add(new double[]{ox + 31, top + 5, oz + 31, 135, 12});                   // farola exenta del patio
+        views.add(new double[]{ox + 21.5, top + 3, oz - 6, 0, 0});                     // farola de la barandilla (slot (1,0)) de frente
+        views.add(new double[]{ox + 24.5, top + 9, oz - 2.5, 60, 50});                 // la misma desde arriba
+        views.add(new double[]{ox + 18, top, oz + 2.5, -115, -30});                    // la misma desde la acera, mirando arriba
+        views.add(new double[]{ox + 12.5, top + 2, oz + 2.5, -90, 6});                 // la barandilla de la acera en escorzo
+        views.add(new double[]{ox - 6, top + 4, oz + 16, -90, 15});                    // esquina NO, tramo oeste: barandilla y farola con suelo debajo
+        views.add(new double[]{ox + 1.5, top, oz + 14.5, 180, 15});                    // esquina NO, tramo oeste desde la acera
+        views.add(new double[]{ox + 24.5, top - 5, oz - 8, -20, -8});                  // farola de la calle, a pie de calzada
+        views.add(new double[]{ox + 20.5, top - 6, oz - 1.5, -90, 2});                 // acera de la calle a lo largo
+        views.add(new double[]{ox + 31, top + 3, oz + 31, 135, 5});                    // farola del patio
+        views.add(new double[]{ox + 17.5, top + 4, oz + 11.5, -160, 25});              // sofa, cojines y ventana del primer piso
+        views.add(new double[]{ox + 19.5, top + 4, oz + 8.5, 180, 10});                // vista por la ventana del frente
+        views.add(new double[]{ox + 19.5, top + 4, oz + 12.5, 0, 10});                 // vista por la ventana del patio
+        views.add(new double[]{ox + 20.8, top + 4, oz + 5.6, 45, 35});                 // salon del primer piso, izquierda
+        views.add(new double[]{ox + 27.5, top + 4, oz + 12.5, -160, 30});               // salon del primer piso, derecha
+        views.add(new double[]{ox + 5.5, top + 4, oz + 13.5, -150, 25});               // piso de la esquina
+        views.add(new double[]{ox + 16.5, top + 26, oz + 16, -45, 35});                // azoteas y sus farolas
         int[] step = {0};
         java.util.concurrent.atomic.AtomicInteger ticks = new java.util.concurrent.atomic.AtomicInteger();
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
@@ -193,7 +205,7 @@ public final class CityTestServer implements ModInitializer {
         for (int x = site.originX() - margin; x < site.originX() + site.size() + margin; x += 16) {
             for (int z = site.originZ() - margin; z < site.originZ() + site.size() + margin; z += 16) {
                 if (!allCity(level, config, x, z)) continue;
-                // Las farolas van con sensor de luz: solo se encienden (y solo aparecen monstruos) en chunks que hacen tick.
+                // Los monstruos solo aparecen en chunks que hacen tick.
                 if (!level.shouldTickBlocksAt(new BlockPos(x, ground, z))) {
                     skipped++;
                     continue;
@@ -211,6 +223,11 @@ public final class CityTestServer implements ModInitializer {
                 }
             }
         }
+        var cushions = level.getEntitiesOfClass(net.minecraft.world.entity.decoration.Cushion.class, new net.minecraft.world.phys.AABB(
+                site.originX(), ground, site.originZ(), site.originX() + site.size(), ground + 160, site.originZ() + site.size()));
+        long places = cushions.stream().map(net.minecraft.world.entity.Entity::position).distinct().count();
+        com.trapicheocity.TrapicheoCity.LOGGER.info("[city-audit] cojines en la meseta: {} ({} repetidos, {} sin apoyo)", cushions.size(),
+                cushions.size() - places, cushions.stream().filter(c -> !c.survives()).count());
         com.trapicheocity.TrapicheoCity.LOGGER.info("[city-audit] fin: {} chunks ({} sin tick), {} celdas, {} a oscuras",
                 chunks, skipped, candidates, dark);
     }

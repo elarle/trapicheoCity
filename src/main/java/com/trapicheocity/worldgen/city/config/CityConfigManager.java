@@ -51,9 +51,13 @@ public final class CityConfigManager {
 
     private static CityEditorConfig loadGlobalOrSeed(ServerLevel level) {
         Optional<CityEditorConfig> global = GlobalCityConfig.read();
-        if (global.isPresent()) return global.get();
+        if (global.isPresent()) {
+            CityEditorConfig current = CityConfigMigrations.migrate(global.get());
+            if (current != global.get()) GlobalCityConfig.write(current);
+            return current;
+        }
         // First run with an existing world: migrate its per-world config into the global file.
-        CityEditorConfig seed = CityWorldConfigSavedData.get(level).config();
+        CityEditorConfig seed = CityConfigMigrations.migrate(CityWorldConfigSavedData.get(level).config());
         GlobalCityConfig.write(seed);
         return seed;
     }

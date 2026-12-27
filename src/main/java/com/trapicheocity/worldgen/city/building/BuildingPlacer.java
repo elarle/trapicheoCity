@@ -63,6 +63,10 @@ public final class BuildingPlacer {
                     building.centerX(), building.baseY() + piece.yOffset(), building.centerZ());
             template.placeInWorld(level, origin, origin, settings,
                     RandomSource.create(seed), Block.UPDATE_CLIENTS);
+            // cada chunk recorre todos los edificios de la meseta: los voladizos, solo con el chunk propio de la pieza
+            if (chunkBounds.isInside(new BlockPos(bounds.minX(), bounds.minY(), bounds.minZ()))) {
+                BuildingOverhangs.place(ctx, piece.templateId(), settings, origin);
+            }
             BuildingVillagers.spawn(level, piece.templateId(), settings, origin, chunkBounds, seed);
             BuildingCushions.spawn(level, piece.templateId(), settings, origin, chunkBounds);
         }

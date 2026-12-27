@@ -11,7 +11,7 @@ python3 -I tools/city_blocks/gen_pieces.py
   planificador los gira para que miren a la calle), portal con marquesina y dos faroles, ventanas de 2 de alto en las
   cuatro caras, escalera de mano hasta el tejado, un farol por piso, tejado plano con pretil y faroles, cama(s) y un
   aldeano en la planta baja. Caja: ancho x 12 de fondo (11 de cuerpo + 1 de portal).
-- `street_lamp`: farola de 6 de alto (muro de ladrillo, rejas y farol).
+- `street_lamp`: farola de 6 de alto (tronco, muro, vallas, `shroomlight` y losa).
 
 Ver `CityBlocksStyle` para el plano de la meseta (4 manzanas, 2 hileras por manzana, callejón entre hileras, avenidas).
 

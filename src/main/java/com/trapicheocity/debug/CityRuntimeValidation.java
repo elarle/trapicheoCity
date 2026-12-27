@@ -200,8 +200,8 @@ public final class CityRuntimeValidation {
                 BlockState surface = chunk.getBlockState(new BlockPos(wx, h + 1, wz));
                 boolean roadLight = LAYOUT.esCarreteraChunk(chunk.getPos().x(), chunk.getPos().z())
                         && RoadLightGenerator.isLight(wx, wz);
-                if (below.getBlock() != (roadLight ? Blocks.COPPER_GRATE.waxed().unaffected() : Blocks.STONE)) mismatches++;
-                if (roadLight && chunk.getBlockState(new BlockPos(wx, h - 1, wz)).getBlock() != Blocks.SEA_LANTERN) mismatches++;
+                if (below.getBlock() != Blocks.STONE) mismatches++;
+                if (roadLight && chunk.getBlockState(new BlockPos(wx, h + RoadLightGenerator.HEIGHT, wz)).getBlock() != Blocks.LIGHT) mismatches++;
                 if (expectedSidewalk) {
                     if (surface.getBlock() != Blocks.SMOOTH_STONE) mismatches++;
                 } else if (!surface.isAir()) {
@@ -346,15 +346,13 @@ public final class CityRuntimeValidation {
         int x = mesa.getPos().getMinBlockX() + 8;
         int z = mesa.getPos().getMinBlockZ() + 8;
         int y = 100;
-        String command = "place template trapicheocity:city/streetlamp_single " + x + " " + y + " " + z;
+        String command = "place template trapicheocity:city/streetlamp " + x + " " + y + " " + z;
         server.getCommands().performPrefixedCommand(
                 server.createCommandSourceStack().withLevel(level).withPosition(new Vec3(x, y, z)),
                 command);
-        check(level.getBlockState(new BlockPos(x + 1, y + 4, z + 1)).getBlock() == Blocks.SHROOMLIGHT,
-                "/place template produced street lamp head");
-        check(level.getBlockState(new BlockPos(x + 1, y + 4, z + 1)).getBlock() != Blocks.REDSTONE_LAMP
-                && level.getBlockState(new BlockPos(x + 1, y + 6, z + 1)).getBlock() != Blocks.DAYLIGHT_DETECTOR,
-                "street lamp has no redstone lamp or sensor");
+        check(level.getBlockState(new BlockPos(x + 1, y + 5, z + 1)).getBlock() == Blocks.SHROOMLIGHT
+                        && level.getBlockState(new BlockPos(x + 1, y + 6, z + 1)).getBlock() == Blocks.STONE_BRICKS,
+                "/place template produced street lamp head and cap");
         log("command verified: " + command);
     }
 
