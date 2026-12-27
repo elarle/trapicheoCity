@@ -2,8 +2,8 @@ package com.trapicheocity.worldgen.city.site;
 
 import com.trapicheocity.worldgen.city.CityConfig;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Decide qué celdas de la rejilla de ciudades son ciudad de verdad y qué le toca a cada columna del mundo.
@@ -13,11 +13,15 @@ import java.util.Map;
  * nunca queda cortado por el bioma (antes, el bioma city salía de la climática y cortaba mesetas y patios por la mitad).
  * Una celda es ciudad si el núcleo cae casi entero en la región city y el terreno es parejo ({@link Probe}).
  *
- * <p>Sin estado compartido: cada instancia memoriza sus celdas y se usa desde un solo hilo.
+ * <p>Función pura de la semilla (climática y regiones): no mira chunks, así que da igual el orden de generación. Se puede usar desde
+ * varios hilos: {@code ServerLevel} guarda un solo resolvedor de biomas para toda la vida del mundo y lo comparten los hilos de
+ * generación.
  */
 public final class CitySites {
     /** Anchura del margen que empalma con el terreno natural (bloques). */
     public static final int MARGIN = 32;
+    /** Franja junto al núcleo que sigue siendo bioma city (múltiplo de 4): sin árboles pegados a la acera. El resto del margen, natural. */
+    static final int BIOME_BAND = 4;
     /** Muestras (de 9 por núcleo) que tienen que ser de región city. */
     static final int MIN_CITY_SAMPLES = 6;
     /** Diferencia máxima de «profundidad» climática entre las muestras (0,07 son unos 9 bloques de relieve). */
@@ -26,29 +30,49 @@ public final class CitySites {
     static final double MIN_DEPTH = -0.105;
     static final double MAX_DEPTH = 0.0;
 
+    /** Profundidad máxima en el anillo exterior del margen: por encima (unos 20 bloques sobre la calle) el talud sería un muro. */
+    static final double MAX_RING_DEPTH = 0.08;
+    /** Por debajo, la columna queda bajo el mar; con más de {@link #MAX_WET} (de 17 muestras) la ciudad sería una isla artificial. */
+    static final double WET_DEPTH = -0.12;
+    static final int MAX_WET = 5;
+    static final int MAX_RISE = 24; // bloques sobre la calle
+
     /** El mundo sin recortar: región city de la climática y profundidad climática en una columna. */
     public interface Probe {
         boolean cityRegion(int blockX, int blockZ);
 
         double depth(int blockX, int blockZ);
+
+        /** ¿Hay terreno de verdad (con el ruido 3D, que la profundidad no ve: riscos de sabana azotada) en ese punto? */
+        default boolean solid(int blockX, int blockY, int blockZ) {
+            return false;
+        }
     }
 
     public enum Role { NONE, MARGIN, CORE }
 
     private final int period;
     private final int core;
+    private final int street;
     private final Probe probe;
-    private final Map<Long, Boolean> selected = new HashMap<>();
+    private final Map<Long, Boolean> selected = new ConcurrentHashMap<>();
 
     public CitySites(CityConfig config, Probe probe) {
         this.period = config.periodBlocks();
         this.core = config.periodBlocks() + 16;
+        this.street = config.cityHeight() + 1;
         this.probe = probe;
     }
 
     /** ¿Es la celda (ix, iz) una ciudad? */
     public boolean selected(int ix, int iz) {
-        return selected.computeIfAbsent(((long) ix << 32) ^ (iz & 0xffffffffL), k -> evaluate(ix, iz));
+        long key = ((long) ix << 32) ^ (iz & 0xffffffffL);
+        Boolean known = selected.get(key);
+        if (known == null) {
+            known = evaluate(ix, iz);
+            selected.put(key, known);
+        }
+        return known;
     }
 
     /** {muestras city, profundidad minima, maxima, centro es city (1/0)} del nucleo de la celda; para ajustar los umbrales. */
@@ -73,10 +97,82 @@ public final class CitySites {
         return new double[]{city, min, max, center ? 1 : 0};
     }
 
+    /** {profundidad máxima del anillo exterior del margen, muestras bajo el mar entre el núcleo y el anillo}. */
+    public double[] ring(int ix, int iz) {
+        double max = -Double.MAX_VALUE;
+        int wet = 0;
+        int reach = core + 2 * MARGIN;
+        for (int a = 0; a < 5; a++) {
+            for (int b = 0; b < 5; b++) {
+                boolean edge = a == 0 || b == 0 || a == 4 || b == 4;
+                if (!edge && (a == 2 || b == 2)) continue; // 16 del anillo y 4 del núcleo
+                double d = probe.depth(ix * period - MARGIN + a * (reach - 1) / 4, iz * period - MARGIN + b * (reach - 1) / 4);
+                if (edge) max = Math.max(max, d);
+                if (d < WET_DEPTH) wet++;
+            }
+        }
+        return new double[]{max, wet};
+    }
+
+    /** ¿Hay un risco en el borde exterior del margen? El talud tendría que subir más de {@link #MAX_RISE} bloques en 32. */
+    private boolean cliff(int ix, int iz) {
+        int reach = core + 2 * MARGIN;
+        for (int k = 0; k <= 8; k++) {
+            int along = k * (reach - 1) / 8 - MARGIN;
+            for (int side : new int[]{-MARGIN, core + MARGIN - 1}) {
+                for (int rise = MAX_RISE; rise <= MAX_RISE + 24; rise += 12) {
+                    int y = street + rise;
+                    if (probe.solid(ix * period + along, y, iz * period + side)
+                            || probe.solid(ix * period + side, y, iz * period + along)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private boolean evaluate(int ix, int iz) {
+        // el centro primero: descarta casi todas las celdas con una sola muestra
+        if (!probe.cityRegion(ix * period + core / 2, iz * period + core / 2)) return false;
         double[] st = stats(ix, iz);
         double mean = (st[1] + st[2]) / 2;
-        return st[3] == 1 && st[0] >= MIN_CITY_SAMPLES && st[2] - st[1] <= MAX_DEPTH_RANGE && mean >= MIN_DEPTH && mean <= MAX_DEPTH;
+        if (st[3] != 1 || st[0] < MIN_CITY_SAMPLES || st[2] - st[1] > MAX_DEPTH_RANGE || mean < MIN_DEPTH || mean > MAX_DEPTH) return false;
+        double[] ring = ring(ix, iz);
+        return ring[0] <= MAX_RING_DEPTH && ring[1] <= MAX_WET && !cliff(ix, iz);
+    }
+
+    /** ¿Lleva la columna el bioma city? Núcleo y {@link #BIOME_BAND} bloques; más allá, el bioma natural llega hasta la ciudad. */
+    public boolean cityBiome(int x, int z) {
+        return distanceToCore(x, z) <= BIOME_BAND;
+    }
+
+    /** Distancia recta (esquinas redondeadas) al núcleo más cercano, para el perfil del margen; infinito si pasa de {@link #MARGIN}. */
+    public double skirtDistance(int x, int z) {
+        double best = Double.POSITIVE_INFINITY;
+        int cx = Math.floorDiv(x, period);
+        int cz = Math.floorDiv(z, period);
+        for (int ix = cx - 2; ix <= cx + 1; ix++) {
+            for (int iz = cz - 2; iz <= cz + 1; iz++) {
+                double d = Math.hypot(outside(x, ix * period), outside(z, iz * period));
+                if (d < best && d <= MARGIN && selected(ix, iz)) best = d;
+            }
+        }
+        return best;
+    }
+
+    /** ¿Toca el rectángulo algún núcleo ampliado en {@code pad} bloques? */
+    public boolean touches(int minX, int minZ, int maxX, int maxZ, int pad) {
+        for (int ix = Math.floorDiv(minX - pad - core, period); ix <= Math.floorDiv(maxX + pad, period); ix++) {
+            for (int iz = Math.floorDiv(minZ - pad - core, period); iz <= Math.floorDiv(maxZ + pad, period); iz++) {
+                boolean overlap = minX <= ix * period + core - 1 + pad && maxX >= ix * period - pad
+                        && minZ <= iz * period + core - 1 + pad && maxZ >= iz * period - pad;
+                if (overlap && selected(ix, iz)) return true;
+            }
+        }
+        return false;
+    }
+
+    private int outside(int v, int coreMin) {
+        return Math.max(Math.max(coreMin - v, v - (coreMin + core - 1)), 0);
     }
 
     /** Distancia en bloques (norma del máximo) de la columna al núcleo más cercano de una ciudad; 0 si está dentro. */
@@ -86,9 +182,7 @@ public final class CitySites {
         int cz = Math.floorDiv(z, period);
         for (int ix = cx - 2; ix <= cx + 1; ix++) {
             for (int iz = cz - 2; iz <= cz + 1; iz++) {
-                int dx = Math.max(Math.max(ix * period - x, x - (ix * period + core - 1)), 0);
-                int dz = Math.max(Math.max(iz * period - z, z - (iz * period + core - 1)), 0);
-                int d = Math.max(dx, dz);
+                int d = Math.max(outside(x, ix * period), outside(z, iz * period));
                 if (d < best && d <= MARGIN && selected(ix, iz)) best = d;
             }
         }

@@ -80,8 +80,10 @@ public final class CityTestServer implements ModInitializer {
                 Component.literal("Welcome to TrapicheoCity!")
         );
 
-        if (Boolean.getBoolean("trapicheo.tour")) {
-            startTour(player, pos);
+        switch (System.getProperty("trapicheo.tour", "false")) {
+            case "true" -> startTour(player, pos);
+            case "bordes" -> play(player, CityEdgeTour.views(level, pos), () -> {});
+            default -> { }
         }
     }
 
@@ -167,18 +169,22 @@ public final class CityTestServer implements ModInitializer {
         views.add(new double[]{ox + 27.5, top + 4, oz + 12.5, -160, 30});               // salon del primer piso, derecha
         views.add(new double[]{ox + 5.5, top + 4, oz + 13.5, -150, 25});               // piso de la esquina
         views.add(new double[]{ox + 16.5, top + 26, oz + 16, -45, 35});                // azoteas y sus farolas
+        play(player, views, () -> auditSpawns(player.level(), config, site));
+    }
+
+    /** Pasa por los puntos de vista, uno cada 160 ticks; la segunda vuelta es de noche, para ver la iluminación. */
+    private static void play(ServerPlayer player, java.util.List<double[]> views, Runnable atNight) {
         int[] step = {0};
         java.util.concurrent.atomic.AtomicInteger ticks = new java.util.concurrent.atomic.AtomicInteger();
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
-            if (ticks.incrementAndGet() % 160 != 0) {
+            if (views.isEmpty() || ticks.incrementAndGet() % 160 != 0) {
                 return;
             }
-            // la segunda vuelta es de noche, para ver la iluminación
             if (step[0] == views.size()) {
                 s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), "time set midnight");
             }
             if (step[0] == views.size() + 1) { // ya de noche (farolas encendidas) y con el jugador en el centro
-                auditSpawns(player.level(), config, site);
+                atNight.run();
             }
             double[] v = views.get(step[0] % views.size());
             step[0]++;

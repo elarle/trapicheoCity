@@ -2,17 +2,16 @@ package com.trapicheocity.worldgen.city.site;
 
 import com.trapicheocity.worldgen.city.CityConfig;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import org.jspecify.annotations.Nullable;
 
-/**
- * Evita que el mixin del resolvedor se envuelva a sí mismo cuando se pide el resolvedor sin recortar, y reúne las
- * rutas para construir un {@link CitySites} desde un generador (etapa de terreno y de decoración).
- */
+/** Acceso a las {@link CitySites} de un mundo, y guarda para que el mixin del resolvedor no se envuelva a sí mismo. */
 public final class SnapGuard {
     private static final ThreadLocal<Boolean> RAW = ThreadLocal.withInitial(() -> false);
 
@@ -23,7 +22,7 @@ public final class SnapGuard {
     }
 
     /** Resolvedor del mundo sin recortar. */
-    public static BiomeResolver rawResolver(BiomeSource source, Climate.Sampler sampler) {
+    private static BiomeResolver rawResolver(BiomeSource source, Climate.Sampler sampler) {
         boolean before = RAW.get();
         RAW.set(true);
         try {
@@ -33,14 +32,19 @@ public final class SnapGuard {
         }
     }
 
-    /** Ciudades del mundo de este generador (muestreador sin cachés: sirve desde cualquier hilo). */
+    /** Ciudades del mundo de este generador (compartidas; valen desde cualquier hilo). */
     public static CitySites sites(BiomeSource source, RandomState randomState) {
-        Climate.Sampler sampler = randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED);
-        CityConfig config = CityConfig.defaults();
-        return new CitySites(config, CityBiomeSnap.probe(rawResolver(source, sampler), sampler, config.cityHeight() + 8));
+        return ((WorldSites) (Object) randomState).trapicheocity$sites(source);
     }
 
-    public static Holder<Biome> find(BiomeSource source, net.minecraft.resources.ResourceKey<Biome> key) {
+    /** Muestreador sin cachés: lo usan varios hilos a la vez. No lee chunks, así que no puede bloquear la generación. */
+    public static CitySites create(BiomeSource source, RandomState randomState) {
+        Climate.Sampler sampler = randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED);
+        CityConfig config = CityConfig.defaults();
+        return new CitySites(config, CityBiomeSnap.probe(rawResolver(source, sampler), sampler, randomState, config.cityHeight() + 8));
+    }
+
+    public static @Nullable Holder<Biome> find(BiomeSource source, ResourceKey<Biome> key) {
         for (Holder<Biome> holder : source.possibleBiomes()) {
             if (holder.is(key)) return holder;
         }

@@ -47,8 +47,8 @@ public final class CityTestClient implements ClientModInitializer {
                         );
 
                         WorldOptions options = new WorldOptions(
-                                123456789L,
-                                false,
+                                Long.getLong("trapicheo.seed", 123456789L),
+                                true,
                                 false
                         );
 

@@ -88,4 +88,56 @@ class CitySitesTest {
             previous = top;
         }
     }
+
+    @Test
+    void cliffNextToTheMarginIsRejected() {
+        CitySites cliff = new CitySites(CONFIG, new CitySites.Probe() {
+            @Override
+            public boolean cityRegion(int x, int z) {
+                return true;
+            }
+
+            @Override
+            public double depth(int x, int z) {
+                return -0.05;
+            }
+
+            @Override
+            public boolean solid(int x, int y, int z) {
+                return x < 0 && y < 110; // risco al oeste de la celda 0
+            }
+        });
+        assertFalse(cliff.selected(0, 0));
+        assertTrue(cliff.selected(2, 0));
+    }
+
+    @Test
+    void cityBiomeIsOnlyTheCoreAndItsBand() {
+        CitySites one = sites(0, 0, 95, 95, -0.05);
+        assertTrue(one.cityBiome(95, 50));
+        assertTrue(one.cityBiome(95 + CitySites.BIOME_BAND, 50));
+        assertFalse(one.cityBiome(96 + CitySites.BIOME_BAND, 50));
+    }
+
+    @Test
+    void touchesMatchesTheCorePlusPadding() {
+        CitySites one = sites(0, 0, 95, 95, -0.05);
+        assertTrue(one.touches(40, 40, 50, 50, 0));
+        assertFalse(one.touches(96, 0, 120, 20, 0));
+        assertTrue(one.touches(96, 0, 120, 20, 1));
+        assertTrue(one.touches(-200, -200, 300, 300, 0)); // rectángulo que la contiene
+        assertFalse(one.touches(-60, -60, -25, -25, 24));
+    }
+
+    /** Un mismo {@link CitySites} lo comparten los hilos de generación. */
+    @Test
+    void sharedBetweenThreads() {
+        CitySites shared = sites(-4000, -4000, 4000, 4000, -0.05);
+        long cores = java.util.stream.IntStream.range(0, 200_000).parallel()
+                .filter(i -> shared.role((i % 447) * 16 - 3500, (i / 447) * 16 - 3500) == CitySites.Role.CORE).count();
+        CitySites alone = sites(-4000, -4000, 4000, 4000, -0.05);
+        long expected = java.util.stream.IntStream.range(0, 200_000)
+                .filter(i -> alone.role((i % 447) * 16 - 3500, (i / 447) * 16 - 3500) == CitySites.Role.CORE).count();
+        assertEquals(expected, cores);
+    }
 }

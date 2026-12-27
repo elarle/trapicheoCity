@@ -4,6 +4,7 @@ import com.trapicheocity.worldgen.ModBiomes;
 import com.trapicheocity.worldgen.city.CityConfig;
 import com.trapicheocity.worldgen.city.site.CitySites;
 import com.trapicheocity.worldgen.city.site.SnapGuard;
+import com.trapicheocity.worldgen.city.site.StreetTrim;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -89,10 +90,10 @@ final class CityAudit {
                     BlockState state = level.getBlockState(pos);
                     if (state.isAir()) continue;
                     if (state.is(Blocks.SHROOMLIGHT)) heads.add(pos.immutable());
-                    if (city && state.is(BlockTags.LEAVES) && !state.getValue(LeavesBlock.PERSISTENT)) {
+                    // las copas del margen pueden volar sobre la acera de fuera, por encima de la altura de paso
+                    if (core && StreetTrim.isWildTree(state) && (y <= config.cityHeight() + StreetTrim.CLEARANCE || insideBy(x, z, 8))) {
                         add(counts, examples, "vegetacion", pos);
                     }
-                    if (city && state.is(BlockTags.LOGS) && !state.is(Blocks.SPRUCE_LOG) && !state.is(Blocks.OAK_LOG)) add(counts, examples, "vegetacion", pos);
                     if (city && y > config.cityHeight() + 2 && state.is(Blocks.WATER) && state.getFluidState().isSource()) {
                         for (Direction d : Direction.Plane.HORIZONTAL) {
                             if (level.getBlockState(pos.relative(d)).isAir()) {
@@ -117,6 +118,10 @@ final class CityAudit {
                 }
                 if (inSkirt) {
                     int a = surface(x, z);
+                    // el margen lleva la capa de su bioma: nada de roca pelada (los acantilados naturales de piedra no cuentan)
+                    if (sites.skirtDistance(x, z) < CitySites.MARGIN - 6 && level.getBlockState(pos.set(x, a, z)).is(Blocks.STONE)) {
+                        add(counts, examples, "roca", pos);
+                    }
                     for (Direction d : Direction.Plane.HORIZONTAL) {
                         int ox = x + d.getStepX();
                         int oz = z + d.getStepZ();
@@ -127,6 +132,25 @@ final class CityAudit {
                             break;
                         }
                     }
+                }
+            }
+        }
+        for (int cx = minX >> 4; cx <= maxX >> 4; cx++) {
+            for (int cz = minZ >> 4; cz <= maxZ >> 4; cz++) {
+                if (sites.role((cx << 4) + 8, (cz << 4) + 8) == CitySites.Role.NONE) continue;
+                for (var structure : level.getChunk(cx, cz).getAllReferences().entrySet()) {
+                    structure.getValue().forEach(key -> {
+                        var start = level.getChunk(net.minecraft.world.level.ChunkPos.getX(key), net.minecraft.world.level.ChunkPos.getZ(key))
+                                .getStartForStructure(structure.getKey());
+                        if (start == null) return;
+                        for (var piece : start.getPieces()) {
+                            var box = piece.getBoundingBox();
+                            if (box.maxY() >= config.cityHeight() - 10 && sites.touches(box.minX(), box.minZ(), box.maxX(), box.maxZ(), 0)) {
+                                add(counts, examples, "estructuras", box.getCenter());
+                                return;
+                            }
+                        }
+                    });
                 }
             }
         }
@@ -178,11 +202,9 @@ final class CityAudit {
         return new Report(ix, iz, counts, examples);
     }
 
-    private boolean isCoreColumn(int ix, int iz, int x, int z) {
-        int period = config.periodBlocks();
-        int lx = x - ix * period;
-        int lz = z - iz * period;
-        return lx >= 0 && lz >= 0 && lx < period + 16 && lz < period + 16;
+    private boolean insideBy(int x, int z, int d) {
+        return sites.role(x - d, z - d) == CitySites.Role.CORE && sites.role(x + d, z + d) == CitySites.Role.CORE
+                && sites.role(x - d, z + d) == CitySites.Role.CORE && sites.role(x + d, z - d) == CitySites.Role.CORE;
     }
 
     private boolean insideMesa(int x, int z) {
@@ -226,6 +248,53 @@ final class CityAudit {
         }
     }
 
+    /** Volcado por celda con centro en region city (para elegir umbrales): muestras, profundidad del nucleo y del anillo y relieve real. */
+    void dump(long seed, int radius, java.io.PrintWriter out) {
+        int period = config.periodBlocks();
+        int lim = Math.floorDiv(radius, period);
+        for (int ix = -lim; ix <= lim; ix++) {
+            for (int iz = -lim; iz <= lim; iz++) {
+                double[] st = sites.stats(ix, iz);
+                if (st[3] != 1) continue;
+                double[] ring = sites.ring(ix, iz);
+                int[] core = {999, -999, 999, -999, 0};
+                for (int a = -4; a <= 9; a++) {
+                    for (int b = -4; b <= 9; b++) {
+                        boolean in = a >= 0 && b >= 0 && a <= 5 && b <= 5;
+                        if (((a | b) & 1) != 0) continue;
+                        int h = natural(ix * period + a * 16 + 8, iz * period + b * 16 + 8);
+                        int k = in ? 0 : 2;
+                        core[k] = Math.min(core[k], h);
+                        core[k + 1] = Math.max(core[k + 1], h);
+                        if (h < 62) core[4]++;
+                    }
+                }
+                out.printf(java.util.Locale.ROOT, "%d,%d,%d,%d,%.4f,%.4f,%d,%d,%d,%d,%d,%b,%.4f,%.0f%n", seed, ix, iz, (int) st[0], st[1], st[2],
+                        core[0], core[1], core[2], core[3], core[4], sites.selected(ix, iz), ring[0], ring[1]);
+            }
+        }
+    }
+
+    /** Alturas del suelo del margen generando los chunks de la celda en un orden u otro (tiene que salir lo mismo). */
+    java.util.Map<Long, Integer> skirtHeights(int ix, int iz, boolean reversed) {
+        int r = config.mesaRange();
+        int span = r + 1 + 6;
+        for (int k = 0; k < span * span; k++) {
+            int i = reversed ? span * span - 1 - k : k;
+            level.getChunkSource().getChunk(ix * r - 3 + i % span, iz * r - 3 + i / span, true);
+        }
+        java.util.Map<Long, Integer> heights = new java.util.HashMap<>();
+        int period = config.periodBlocks();
+        for (int x = -CitySites.MARGIN; x < period + 16 + CitySites.MARGIN; x++) {
+            for (int z = -CitySites.MARGIN; z < period + 16 + CitySites.MARGIN; z++) {
+                int wx = ix * period + x;
+                int wz = iz * period + z;
+                if (sites.role(wx, wz) == CitySites.Role.MARGIN) heights.put(BlockPos.asLong(wx, 0, wz), surface(wx, wz));
+            }
+        }
+        return heights;
+    }
+
     String terrainInfo(int ix, int iz) {
         int period = config.periodBlocks();
         int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
@@ -250,7 +319,16 @@ final class CityAudit {
 
     private int surface(int x, int z) {
         LevelChunk chunk = level.getChunkSource().getChunk(x >> 4, z >> 4, true);
-        return chunk.getHeight(Heightmap.Types.OCEAN_FLOOR, x & 15, z & 15);
+        int y = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR, x & 15, z & 15);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, y, z);
+        while (y > level.getMinY() && isTree(level.getBlockState(pos.setY(y)))) y--; // el suelo, no los árboles
+        return y;
+    }
+
+    private static boolean isTree(BlockState state) {
+        return !Heightmap.Types.OCEAN_FLOOR.isOpaque().test(state) || state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.is(Blocks.MUSHROOM_STEM)
+                || state.is(Blocks.RED_MUSHROOM_BLOCK) || state.is(Blocks.BROWN_MUSHROOM_BLOCK) || state.is(Blocks.BEE_NEST) || state.is(Blocks.COCOA) || state.is(Blocks.BAMBOO)
+                || StreetTrim.isWildTree(state) && !state.is(Blocks.MUDDY_MANGROVE_ROOTS);
     }
 
     private boolean isCityColumn(int x, int z) {

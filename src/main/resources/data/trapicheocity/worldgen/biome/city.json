@@ -3,7 +3,9 @@
   "temperature": 0.8,
   "downfall": 0.0,
   "effects": {
-    "water_color": 4159204
+    "water_color": 4159204,
+    "grass_color": 9551193,
+    "foliage_color": 7842607
   },
   "attributes": {
     "minecraft:visual/sky_color": 7907327,

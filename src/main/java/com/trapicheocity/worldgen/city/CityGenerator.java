@@ -7,10 +7,17 @@ import com.trapicheocity.worldgen.city.building.BuildingPlacer;
 import com.trapicheocity.worldgen.city.building.BuildingPlacement;
 import com.trapicheocity.worldgen.city.building.BuildingResolver;
 import com.trapicheocity.worldgen.city.building.TemplateSizeLookup;
+import com.trapicheocity.worldgen.city.site.CitySites;
+import com.trapicheocity.worldgen.city.site.SnapGuard;
+import com.trapicheocity.worldgen.city.site.StreetTrim;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.feature.SnowAndFreezeFeature;
 import net.minecraft.world.level.WorldGenLevel;
 
 import java.util.ArrayList;
@@ -91,15 +98,10 @@ public final class CityGenerator {
         return new ChunkPlan(types.mesa(), ChunkOrientation.EAST);
     }
 
-    public void generateBase(ChunkAccess chunk, net.minecraft.world.level.biome.BiomeSource source,
-            net.minecraft.world.level.levelgen.RandomState randomState) {
-        var sites = com.trapicheocity.worldgen.city.site.SnapGuard.sites(source, randomState);
-        var role = sites.role(chunk.getPos().getMinBlockX() + 8, chunk.getPos().getMinBlockZ() + 8);
-        if (role == com.trapicheocity.worldgen.city.site.CitySites.Role.NONE) return;
-        if (role == com.trapicheocity.worldgen.city.site.CitySites.Role.MARGIN) {
-            com.trapicheocity.worldgen.city.site.SkirtGenerator.apply(chunk, sites, config);
-            return;
-        }
+    public void generateBase(ChunkAccess chunk, BiomeSource source,
+            RandomState randomState) {
+        var sites = SnapGuard.sites(source, randomState);
+        if (sites.role(chunk.getPos().getMinBlockX() + 8, chunk.getPos().getMinBlockZ() + 8) != CitySites.Role.CORE) return;
         BASE_CALLS.incrementAndGet();
         if (TRACK_CHUNKS) countsFor(chunk.getPos()).base().incrementAndGet();
         CityChunkTypes types = new CityChunkTypes(config, activeConfig());
@@ -107,19 +109,16 @@ public final class CityGenerator {
         plan.type().baseGenerator().generate(new TerrainContext(chunk, plan, config, layout, biomeMask));
     }
 
-    public void decorate(WorldGenLevel level, ChunkAccess chunk, net.minecraft.world.level.biome.BiomeSource source) {
-        var sites = com.trapicheocity.worldgen.city.site.SnapGuard.sites(source, level.getLevel().getChunkSource().randomState());
-        int ownX = chunk.getPos().x();
-        int ownZ = chunk.getPos().z();
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                var near = new ChunkPos(ownX + dx, ownZ + dz);
-                if (sites.role(near.getMinBlockX() + 8, near.getMinBlockZ() + 8) == com.trapicheocity.worldgen.city.site.CitySites.Role.MARGIN) {
-                    com.trapicheocity.worldgen.city.site.SkirtCleanup.clean(level, near);
-                }
-            }
+    public void decorate(WorldGenLevel level, ChunkAccess chunk, ChunkGenerator generator) {
+        var sites = SnapGuard.sites(generator.getBiomeSource(), level.getLevel().getChunkSource().randomState());
+        CitySites.Role role = sites.role(chunk.getPos().getMinBlockX() + 8, chunk.getPos().getMinBlockZ() + 8);
+        if (role == CitySites.Role.MARGIN) {
+            // La nieve y el hielo se deciden por el bioma de la esquina del chunk: si esa esquina cae en la franja city, el chunk entero
+            // se quedaba sin nevar (una tira recta al este y al sur de la ciudad). Cada columna mira luego su propio bioma.
+            new SnowAndFreezeFeature().place(level, generator, level.getRandom(), chunk.getPos().getWorldPosition());
+            StreetTrim.trim(level, chunk.getPos(), sites, config.cityHeight());
         }
-        if (sites.role((ownX << 4) + 8, (ownZ << 4) + 8) != com.trapicheocity.worldgen.city.site.CitySites.Role.CORE) return;
+        if (role != CitySites.Role.CORE) return;
         DECORATION_CALLS.incrementAndGet();
         if (TRACK_CHUNKS) countsFor(chunk.getPos()).decoration().incrementAndGet();
         int chunkX = chunk.getPos().x();

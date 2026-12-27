@@ -36,6 +36,7 @@ loom {
 			runDir = "run-city"
 			vmArg "-Dtrapicheo.autotest=true"
 			vmArg "-Dtrapicheo.tour=${System.getProperty("tour") ?: "false"}"
+			vmArg "-Dtrapicheo.seed=${System.getProperty("seed") ?: "123456789"}"
 		}
 
 		cityValidate {

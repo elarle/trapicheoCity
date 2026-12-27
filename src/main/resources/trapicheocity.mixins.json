@@ -5,7 +5,13 @@
 	"mixins": [
 		"CityTerrainMixin",
 		"CityDecorationMixin",
-		"CityBiomeSnapMixin"
+		"CityBiomeSnapMixin",
+		"CitySkirtMixin",
+		"CityStructuresMixin",
+		"ClimateSamplerMixin",
+		"LakeFeatureMixin",
+		"RandomStateAccessor",
+		"RandomStateMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

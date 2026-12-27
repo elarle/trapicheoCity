@@ -9,6 +9,7 @@ import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.DerivedLevelData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
@@ -43,7 +44,10 @@ final class NaturalWorld {
                     .getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD);
             var settings = registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD);
             var type = registries.lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(BuiltinDimensionTypes.OVERWORLD);
-            var generator = new NoiseBasedChunkGenerator(MultiNoiseBiomeSource.createFromPreset(list), settings);
+            var generator = new NoiseBasedChunkGenerator(MultiNoiseBiomeSource.createFromList(
+                    // Lista propia: TerraBlender guarda su mapa de regiones dentro de la lista y solo la inicia una vez, así que con la
+                    // del preset todas las semillas compartirían las regiones de la primera.
+                    new Climate.ParameterList<>(list.value().parameters().values())), settings);
             LevelUtils.initializeBiomes(registries, type, LevelStem.OVERWORLD, generator, seed);
             LevelStem stem = new LevelStem(type, generator);
             Field storage = MinecraftServer.class.getDeclaredField("storageSource");
