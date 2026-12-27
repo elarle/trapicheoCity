@@ -63,11 +63,41 @@ def audit(grid, top):
             yield p, name, "sobre medio bloque (%s)" % below[0]
 
 
+def lamp_fragments(grid):
+    """Farolas partidas: cabeza sin poste, poste sin cabeza o trampillas sueltas. Cada farola tiene que estar entera o no estar."""
+    def is_(p, name):
+        return p in grid and grid[p][0] == name
+    used = set()
+    for (x, y, z), (name, _) in sorted(grid.items()):
+        if name != "shroomlight":
+            continue
+        cells = [((x, y - 5, z), "spruce_log"), ((x, y - 4, z), "stone_brick_wall"), ((x, y + 1, z), "stone_bricks")]
+        cells += [((x, y - k, z), "spruce_fence") for k in (1, 2, 3)]
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            cells += [((x + dx, y, z + dz), "mangrove_trapdoor"), ((x + dx, y + 1, z + dz), "stone_brick_stairs")]
+        if all(is_(p, n) for p, n in cells):
+            used.update(p for p, _ in cells)
+            used.add((x, y, z))
+        else:
+            yield (x, y, z), "shroomlight", "farola partida (cabeza sin el resto)"
+    for p, (name, props) in sorted(grid.items()):
+        if p in used:
+            continue
+        if name == "mangrove_trapdoor" and props.get("open") == "true":
+            yield p, name, "trampilla de farola suelta"
+        elif name == "stone_brick_wall" and is_((p[0], p[1] - 1, p[2]), "spruce_log"):
+            yield p, name, "poste de farola sin cabeza"
+
+
 def main():
     bad = collections.Counter()
     where = {}
     for k in range(m.COUNT):
-        for p, name, why in audit(m.mesa(k), m.terrain_top):
+        grid = m.mesa(k)
+        for p, name, why in lamp_fragments(grid):
+            bad[(name, why)] += 1
+            where.setdefault((name, why), (k, p))
+        for p, name, why in audit(grid, m.terrain_top):
             bad[(name, why)] += 1
             where.setdefault((name, why), (k, p))
     city = os.path.join(cw.PISOS, "..")

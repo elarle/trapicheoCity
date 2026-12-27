@@ -48,3 +48,20 @@ Useful docs:
 3. Wire it into biomes via a biome modifier (data or Fabric API).
 4. Run `./gradlew runClient` and create a new test world / use `/locate` or `/place` for validation.
 5. Verify server-side behavior with `./gradlew runServer`.
+
+## Ciudades enteras y empalme con el terreno (`worldgen/city/site`)
+
+El bioma city ya no sale recortado de la climática (cortaba mesetas, patios y calles por la mitad y dejaba muros de tierra):
+
+* `CitySites` decide por celda (80 x 80, núcleo de 96 x 96 con las calles este y sur) si es ciudad: al menos 6 de 9 muestras del
+  núcleo en la región city de TerraBlender, y terreno parejo y a su nivel (profundidad climática, umbrales calibrados con mundos
+  reales: `calibrateSites` en `CityNaturalTests`). Todo o nada.
+* `CityBiomeSnap` + `CityBiomeSnapMixin` (sobre `MultiNoiseBiomeSource`): núcleo y margen de 32 bloques = bioma city; las regiones
+  city que no son ciudad se rellenan con llanura.
+* `SkirtGenerator`: en el margen (etapa de terreno) la altura baja o sube con una curva suave desde la acera (y = 65) al terreno
+  natural; la capa de superficie del motor pone hierba. `SkirtCleanup` quita hojas, troncos y lianas de árboles de vanilla que caen
+  del chunk vecino (al decorar cualquier chunk contiguo, sin depender del orden de generación).
+* Pruebas sin ventana ni EULA: `./gradlew runGameTest` crea un overworld natural (`NaturalWorld`, preset normal + TerraBlender +
+  mixins) por semilla y `CityAudit` cuenta farolas partidas, vegetación de vanilla, agua cortada, tierra cruda en calles, mesetas
+  cortadas por el bioma y escalones del margen. Más semillas y ciudades:
+  `JAVA_TOOL_OPTIONS="-Dfabric-api.gametest.filter=*:*natural_cities* -Dtrapicheo.seeds=1,2,3 -Dtrapicheo.cells=4 -Dtrapicheo.radius=6000" ./gradlew runGameTest`.

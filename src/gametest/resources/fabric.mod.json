@@ -6,7 +6,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
-			"com.trapicheocity.gametest.CityBuildingGameTests"
+			"com.trapicheocity.gametest.CityBuildingGameTests",
+			"com.trapicheocity.gametest.CityNaturalTests"
 		]
 	},
 	"depends": {

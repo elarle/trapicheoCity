@@ -91,7 +91,15 @@ public final class CityGenerator {
         return new ChunkPlan(types.mesa(), ChunkOrientation.EAST);
     }
 
-    public void generateBase(ChunkAccess chunk) {
+    public void generateBase(ChunkAccess chunk, net.minecraft.world.level.biome.BiomeSource source,
+            net.minecraft.world.level.levelgen.RandomState randomState) {
+        var sites = com.trapicheocity.worldgen.city.site.SnapGuard.sites(source, randomState);
+        var role = sites.role(chunk.getPos().getMinBlockX() + 8, chunk.getPos().getMinBlockZ() + 8);
+        if (role == com.trapicheocity.worldgen.city.site.CitySites.Role.NONE) return;
+        if (role == com.trapicheocity.worldgen.city.site.CitySites.Role.MARGIN) {
+            com.trapicheocity.worldgen.city.site.SkirtGenerator.apply(chunk, sites, config);
+            return;
+        }
         BASE_CALLS.incrementAndGet();
         if (TRACK_CHUNKS) countsFor(chunk.getPos()).base().incrementAndGet();
         CityChunkTypes types = new CityChunkTypes(config, activeConfig());
@@ -99,7 +107,19 @@ public final class CityGenerator {
         plan.type().baseGenerator().generate(new TerrainContext(chunk, plan, config, layout, biomeMask));
     }
 
-    public void decorate(WorldGenLevel level, ChunkAccess chunk) {
+    public void decorate(WorldGenLevel level, ChunkAccess chunk, net.minecraft.world.level.biome.BiomeSource source) {
+        var sites = com.trapicheocity.worldgen.city.site.SnapGuard.sites(source, level.getLevel().getChunkSource().randomState());
+        int ownX = chunk.getPos().x();
+        int ownZ = chunk.getPos().z();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                var near = new ChunkPos(ownX + dx, ownZ + dz);
+                if (sites.role(near.getMinBlockX() + 8, near.getMinBlockZ() + 8) == com.trapicheocity.worldgen.city.site.CitySites.Role.MARGIN) {
+                    com.trapicheocity.worldgen.city.site.SkirtCleanup.clean(level, near);
+                }
+            }
+        }
+        if (sites.role((ownX << 4) + 8, (ownZ << 4) + 8) != com.trapicheocity.worldgen.city.site.CitySites.Role.CORE) return;
         DECORATION_CALLS.incrementAndGet();
         if (TRACK_CHUNKS) countsFor(chunk.getPos()).decoration().incrementAndGet();
         int chunkX = chunk.getPos().x();

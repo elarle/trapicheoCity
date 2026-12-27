@@ -20,8 +20,13 @@ cabeza, un `shroomlight` tras cuatro trampillas de mangle abiertas, con sombrere
 escalera a cada lado). Nada usa `lantern`, `redstone_lamp` ni `daylight_detector`.
 
 * `street_lamp(...)`: 7 de alto. En la barandilla va entre las columnas de ventanas (x = 5 y 10); en la esquina, una por tramo.
-* `rail_lamp(...)`: la mitad exterior de la cabeza cae en el chunk de la calle, fuera de la plantilla: va a `overhangs.json` y la
-  coloca `BuildingOverhangs`.
+* `rail_lamp(...)`: el poste va un bloque dentro de la barandilla, asi que la cabeza entera (3 x 3) cabe en la plantilla: nada cae
+  en el chunk vecino (`overhangs.json` queda vacio; antes la mitad exterior se perdia si el vecino era terreno o no era ciudad).
+  En las piezas de lado (`side_lamps`) la columna es la mas cercana a 5 y 10 sin cristal delante (cabeza de 3 de ancho); sin
+  columna libre no hay farola: entera o nada. `check_floating.py` busca farolas partidas (cabeza sin poste, poste sin cabeza,
+  trampillas sueltas) y tiene que dar 0.
+* Los cuatro cuartos de patio forman un dibujo de 32 x 32 y **no se giran** (`BuildingResolver`): con `facing: inwards` los de
+  arriba salian girados 180 grados y las farolas, estanques y bancos que cruzan de un cuarto a otro quedaban partidos.
 * `city/streetlamp.nbt` (ancla = poste): aceras de las calles, en el bordillo (`StreetChunk` y `CityEditorConfig`).
 * Remate de luz: bloques `light` invisibles y sin colision en acera, patio, azotea (`OPEN_LIGHT`) y calzada (`RoadLightGenerator`).
 * `CityConfigMigrations`: las configuraciones guardadas (`config/trapicheocity-city.json`) cambian solas las farolas antiguas.

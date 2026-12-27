@@ -676,14 +676,11 @@ def street_lamp(put, x, z, y0):
 
 
 def rail_lamp(v, x, z):
-    """Farola sobre la barandilla (z = 0 o x = 0): la mitad de la cabeza que vuela sobre la calle cae en el chunk vecino y va
-    a overhangs.json (la coloca BuildingOverhangs)."""
-    def put(px, py, pz, spec):
-        if 0 <= px < N and 0 <= pz < N:
-            v.set(px, py, pz, spec)
-        else:
-            OVER_PEND.append([px, py, pz, "minecraft:" + spec])
-    street_lamp(put, x, z, 1)
+    """Farola junto a la barandilla (z = 0 o x = 0). El poste va un bloque dentro (z = 1 o x = 1) para que la cabeza entera
+    (3 x 3) quepa en la propia plantilla: nada cae en el chunk vecino, asi que nunca queda una farola partida si el vecino es
+    terreno, otra pieza o no es ciudad (antes la mitad exterior iba a overhangs.json y se perdia sola)."""
+    px, pz = (x, 1) if z == 0 else (1, z)
+    street_lamp(lambda a, b, c, spec: v.set(a, b, c, spec), px, pz, 1)
 
 
 def walkway(v, geo):
@@ -706,9 +703,20 @@ def walkway(v, geo):
             v.set(0, 1, z, "oak_fence")
         rail_lamp(v, 11, 0)
         rail_lamp(v, 0, 11)
-    else:  # entre las columnas de ventanas, para no taparles la vista
-        rail_lamp(v, 5, 0)
-        rail_lamp(v, 10, 0)
+
+
+def side_lamps(v, geo):
+    """Farolas de la barandilla de las piezas de lado, en columnas sin cristal delante (se llama con la fachada ya hecha)."""
+    if geo.corner:
+        return
+    blocked = {x for (x, y, z), (nm, _) in v.b.items() if z in (geo.zf, geo.zf - 1) and "glass" in nm}
+    blocked |= {x + d for x in blocked for d in (-1, 1)}  # la cabeza mide 3 de ancho
+    blocked |= set(range(geo.door_x - 2, geo.door_x + 3))
+    for want in (5, 10):  # la columna libre mas cercana; sin ninguna, sin farola (entera o nada)
+        free = sorted((x for x in range(2, 14) if x not in blocked), key=lambda x: abs(x - want))
+        if free:
+            rail_lamp(v, free[0], 0)
+            blocked |= {free[0] - 1, free[0], free[0] + 1}
 
 
 def entrance(v, geo, fam):
@@ -984,6 +992,7 @@ def make_bajo(fam, variant, vi, corner=False, left_shop=None, right_shop=None, p
     for idx, fl in enumerate(geo.flats):  # primer piso
         add_vill(name, furnish_flat(v, geo, fam, 4, fl, pick_kind(fam, vi, 1, idx)), 0.6)
     facade(v, geo, fam, 4, 4)
+    side_lamps(v, geo)
     if passage_on:
         passage(v, geo)
     autolight(v, geo, H_BAJO)

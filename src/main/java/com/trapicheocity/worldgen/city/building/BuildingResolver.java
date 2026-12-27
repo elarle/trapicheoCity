@@ -59,7 +59,9 @@ public final class BuildingResolver {
                 int centerX = ((mesaStartChunkX + slotX) << 4) + 8;
                 int centerZ = ((mesaStartChunkZ + slotZ) << 4) + 8;
                 int baseY = layout.groundFreeY(centerX, centerZ);
-                Direction facing = resolveFacing(slot.facing(), slotX, slotZ);
+                // Los cuartos de patio forman un solo dibujo de 32 x 32 (farolas, estanques y bancos cruzan de un cuarto a otro): girarlos
+                // por su 'facing' (INWARDS giraba 180 grados los de arriba) rompía las farolas por la mitad.
+                Direction facing = slot.kitId().startsWith("patio_") ? Direction.NORTH : resolveFacing(slot.facing(), slotX, slotZ);
                 boolean corner = (slotX == 0 || slotX == MesaPlan.SIZE - 1) && (slotZ == 0 || slotZ == MesaPlan.SIZE - 1);
 
                 long seed = ScatterRandom.mix64(worldSeed
