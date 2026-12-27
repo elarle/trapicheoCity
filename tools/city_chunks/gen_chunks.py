@@ -747,11 +747,14 @@ def parapet(v, geo, fam):
         for z in range(geo.zf, geo.zb + 1):
             if x in (geo.x0, geo.x1) or z in (geo.zf, geo.zb):
                 v.set(x, 1, z, p["trim"])
-    # dos farolas (poste corto, misma cabeza) lejos de la salida de la escalera; el resto de la luz la pone autolight
-    for x, z in ((geo.x0 + 3, geo.zf + 4), (geo.x1 - 3, geo.zb - 3)):
-        v.set(x, 1, z, f"{LAMP_WOOD}_fence")
-        v.set(x, 2, z, f"{LAMP_WOOD}_fence")
-        lamp_head(lambda px, py, pz, spec: v.set(px, py, pz, spec), x, 3, z)
+    # tejado: postes de valla con farolillo (no las farolas de calle); fuera de la salida de la escalera.
+    # El resto de la luz la pone autolight.
+    near_x = geo.hx0 - 2 if geo.corner else geo.x1 - 2
+    spots = [(geo.x0 + 2, geo.zf + 2), (near_x, geo.zf + 2), (geo.x0 + 2, geo.zb - 2), (geo.x1 - 2, geo.zb - 2),
+             ((geo.x0 + geo.x1) // 2, (geo.zf + geo.zb) // 2 + 2)]
+    for x, z in spots:
+        v.set(x, 1, z, "spruce_fence")
+        v.set(x, 2, z, "lantern[hanging=false]")
 
 
 def add_vill(name, cell, chance=1.0, profession=None):
