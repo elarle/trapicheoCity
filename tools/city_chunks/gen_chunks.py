@@ -41,6 +41,7 @@ n = g.n
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(ROOT, "src/main/resources/data/trapicheocity/structure/city/pisos")
 VILLAGERS = os.path.join(ROOT, "src/main/resources/data/trapicheocity/city/chunks/villagers.json")
+CUSHIONS = os.path.join(ROOT, "src/main/resources/data/trapicheocity/city/chunks/cushions.json")
 g.OUT = OUT
 
 N = 16
@@ -62,7 +63,10 @@ LOOT_SHOP = "trapicheocity:chests/tienda"
 LOOT_ARMS = "trapicheocity:chests/armeria"
 OPEN = os.environ.get("TRAPI_OPEN_DOORS", "false")  # solo para pruebas visuales
 VILL = {}  # plantilla -> {"chance":..., "cells":[...]}
+CUSH = {}  # plantilla -> celdas de cojin [x, y (decimal, desde el origen de la plantilla), z, color, direccion]
+PEND = []  # cojines de la pieza que se esta generando (se vuelcan a CUSH con el nombre al escribirla)
 
+OPPD = {"north": "south", "south": "north", "east": "west", "west": "east"}
 OPP = {"north": "south", "south": "north", "east": "west", "west": "east",
        "front": "back", "back": "front", "hall": "out", "out": "hall"}
 LV = {"front": (0, -1), "back": (0, 1), "out": (1, 0), "hall": (-1, 0)}
@@ -213,6 +217,7 @@ class Ctx:
         self.toward = fl.toward
         self.occ = set()
         self.res = {(0, 4), (0, 5), (0, 6), (1, 5)}  # entrada desde el vestibulo
+        self.winadj = set()  # celdas pegadas a una ventana: a su altura (dy 2) solo caben cosas que dejen ver
 
     def X(self, u):
         return self.fl.xb - u if self.toward == "east" else self.fl.xa + u
@@ -231,6 +236,8 @@ class Ctx:
 
     def put(self, u, w, dy, spec, table=None):
         x, y, z = self.X(u), self.l0 + dy, self.Z(w)
+        if dy == 2 and (u, w) in self.winadj and not see_through(spec):
+            spec = "potted_fern"  # un barril o una estanteria tapando el cristal: se queda el mueble bajo y una maceta
         if table:
             self.v.chest(x, y, z, spec.split("[")[1].split(",")[0].split("=")[1], table)
         else:
@@ -240,6 +247,13 @@ class Ctx:
 
     def floor(self, u, w, spec):
         self.v.set(self.X(u), self.l0, self.Z(w), spec)
+
+
+SEE_THROUGH = ("potted_", "lantern", "carpet", "pressure_plate", "candle", "flower", "fern", "air")
+
+
+def see_through(spec):
+    return any(spec.startswith(p) or p in spec for p in SEE_THROUGH)
 
 
 def stamp(c, parts):
@@ -265,6 +279,18 @@ def first(c, *options):
     return False
 
 
+def cushion(c, u, w, y, color, facing="north"):
+    """Cojin (entidad de la 26.3, no un bloque): se guarda aparte en cushions.json y lo coloca BuildingCushions.
+    y = altura sobre la capa del suelo de la pieza (suelo 1.0, asiento de escalera 1.5, cama 1.5625)."""
+    PEND.append([c.X(u), c.l0 + y, c.Z(w), color, facing])
+
+
+def flush_cush(name):
+    if PEND:
+        CUSH[f"city/pisos/{name}"] = {"cells": [list(x) for x in PEND]}
+    PEND.clear()
+
+
 def sofa(c, u, w, face, n=2):
     f = LV[face]
     back = (-f[0], -f[1])
@@ -273,7 +299,7 @@ def sofa(c, u, w, face, n=2):
     parts = []
     for k in range(n):
         su, sw = u + perp[0] * k, w + perp[1] * k
-        parts.append((su, sw, 1, f"{wood}_stairs[facing={c.wf(OPP[face])},half=bottom]"))
+        parts.append((su, sw, 1, f"{c1}_wool_stairs[facing={c.wf(OPP[face])},half=bottom]"))
         parts.append((su + back[0], sw + back[1], 1, f"{c1}_wool"))
         parts.append((su + back[0], sw + back[1], 2, f"{c1}_carpet", "opt"))
     for k in (-1, n):
@@ -493,12 +519,62 @@ def flat_e(c):
 
 
 FLAT_TYPES = [flat_a, flat_b, flat_c, flat_d, flat_e]
+SHELF_BASES = ("barrel", "chest", "crafting_table", "smoker", "furnace", "cauldron", "cartography_table", "loom")
+
+
+def finish_decor(c, fl):
+    """Decoracion de la 26.3 sobre el mobiliario ya puesto: cojines en sofas, sillas y cabeceros, asiento bajo la ventana con
+    cojin, pufs junto a la mesa y estantes de pared sobre los muebles de la pared exterior."""
+    v, wood, c1, c2 = c.v, c.p["wood"], c.p["c1"], c.p["c2"]
+    seats = (f"{c1}_wool_stairs", f"{wood}_stairs")
+    for u in range(c.W):
+        for w in range(c.D):
+            b = v.b.get((c.X(u), c.l0 + 1, c.Z(w)))
+            if b is None:
+                continue
+            if b[0] in seats and b[1].get("half") == "bottom":
+                cushion(c, u, w, 1.5, c2, OPPD[b[1]["facing"]])  # el asiento mira al lado contrario al respaldo
+            elif b[0].endswith("_bed") and b[1].get("part") == "head":
+                cushion(c, u, w, 1.5625, b[0][:-4], b[1]["facing"])  # almohada del color de la cama
+    seat_cols = []
+    for col in window_cells(fl):  # asiento bajo la ventana de delante
+        u = fl.xb - col if fl.toward == "east" else col - fl.xa
+        x, z = c.X(u), c.Z(0)
+        if c.free(u, 0) and all((x, c.l0 + dy, z) not in v.b for dy in (1, 2, 3)) and len(seat_cols) < 2:
+            seat_cols.append(u)
+            v.set(x, c.l0 + 1, z, f"{wood}_slab[type=bottom]")
+            c.occ.add((u, 0))
+            cushion(c, u, 0, 1.5, c2, "south")
+    poufs = 0
+    for u in range(c.W):  # pufs junto a la mesa de centro
+        for w in range(c.D):
+            if poufs >= 2 or not c.free(u, w) or (u, w) in c.winadj:
+                continue
+            for du in (-1, 1):
+                nb = v.b.get((c.X(u + du), c.l0 + 1, c.Z(w)))
+                if nb and nb[0].endswith("_slab") and nb[1].get("type") == "top" and (c.X(u), c.l0 + 1, c.Z(w)) not in v.b:
+                    cushion(c, u, w, 1.0, (c1, c2)[poufs % 2], "south")
+                    c.occ.add((u, w))
+                    poufs += 1
+                    break
+    shelves = 0
+    for w in range(1, c.D - 1):  # estantes sobre los muebles pegados a la pared exterior
+        x, z = c.X(c.e), c.Z(w)
+        base = v.b.get((x, c.l0 + 1, z))
+        if shelves < 2 and base and base[0] in SHELF_BASES and (x, c.l0 + 2, z) not in v.b and (x, c.l0 + 3, z) not in v.b:
+            v.set(x, c.l0 + 2, z, f"{wood}_shelf[facing={c.toward},powered=false,side_chain=unconnected,waterlogged=false]")
+            shelves += 1
 
 
 def furnish_flat(v, geo, fam, l0, fl, kind):
     """Amuebla una vivienda del tipo indicado y devuelve la celda de su aldeano (x, y, z)."""
     pal = FAMILIES[fam]
     c = Ctx(v, geo, fl, l0, pal)
+    for col in window_cells(fl):  # ventanas del frente y (salvo en la esquina) del fondo
+        u = fl.xb - col if fl.toward == "east" else col - fl.xa
+        c.winadj.add((u, 0))
+        if not geo.corner:
+            c.winadj.add((u, c.D - 1))
     for u in range(c.W):
         for w in range(c.D):
             c.floor(u, w, f"{pal['wood']}_planks")
@@ -506,6 +582,7 @@ def furnish_flat(v, geo, fam, l0, fl, kind):
     v.set(fl.wall, l0 + 1, geo.zf + 6, door % "lower")
     v.set(fl.wall, l0 + 2, geo.zf + 6, door % "upper")
     FLAT_TYPES[kind % len(FLAT_TYPES)](c)
+    finish_decor(c, fl)
     for u, w in ((1, 3), (2, 2), (1, 2), (c.e - 1, 3), (2, 4), (1, 7), (1, 8), (c.e, 6)):
         if c.inside(u, w) and (u, w) not in c.occ and (u, w) not in c.res:
             return c.X(u), l0 + 1, c.Z(w)
@@ -532,7 +609,8 @@ def facade(v, geo, fam, l0, gl, shop_flats=()):
             for dy in (2, 3):
                 if fl not in shop_flats:
                     v.set(x, l0 + dy, geo.zf, "glass_pane")
-                v.set(x, l0 + dy, geo.zb, "glass_pane")
+                    if not geo.corner:  # en la esquina el fondo da al muro del edificio vecino; las tiendas tienen mostrador
+                        v.set(x, l0 + dy, geo.zb, "glass_pane")
         if upper:
             groups = [cols[:2], cols[2:]] if len(cols) == 4 else [cols]
             for grp in groups:
@@ -547,22 +625,63 @@ def facade(v, geo, fam, l0, gl, shop_flats=()):
     for dy in (2, 3):  # ventana del vestibulo (pisos altos) y del fondo
         if upper:
             v.set(geo.door_x, l0 + dy, geo.zf, "glass_pane")
-        v.set(geo.hx1, l0 + dy, geo.zb, "glass_pane")
+        if not geo.corner:
+            v.set(geo.hx1, l0 + dy, geo.zb, "glass_pane")
 
 
 # ----------------------------------------------------------------------------------------------------------- calle
-def street_lamp(put, x, z, y0, trap_ok):
-    """Farola (referencia: poste, jaula de trampillas con farol y sombrero de losas). put(x, y, z, spec)."""
-    put(x, y0, z, "spruce_log[axis=y]")
+LAMP_WOOD = "spruce"  # referencia: farolas de poste fino sobre base de tronco y muro, cabeza de rejilla luminosa y tejadillo de piedra
+DIRV = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}
+
+
+def lamp_head(put, hx, hz, y, inb, roof_ok, roof_dirs):
+    """Cabeza: bloque que brilla (shroomlight, nunca redstone ni farol) con trampillas de hierro abiertas alrededor (rejilla) y
+    sombrerete de ladrillos de piedra: bloque encima, escaleras en escalon por los lados y losa arriba."""
+    put(hx, y, hz, "shroomlight")
+    for d, (dx, dz) in DIRV.items():
+        if inb(hx + dx, hz + dz):
+            put(hx + dx, y, hz + dz, f"iron_trapdoor[facing={d},half=bottom,open=true]")
+    put(hx, y + 1, hz, "stone_bricks")
+    put(hx, y + 2, hz, "stone_brick_slab[type=bottom]")
+    for dx, dz in roof_dirs:
+        if inb(hx + dx, hz + dz) and roof_ok(hx + dx, hz + dz):
+            back = {(1, 0): "west", (-1, 0): "east", (0, 1): "north", (0, -1): "south"}[(dx, dz)]
+            put(hx + dx, y + 1, hz + dz, f"stone_brick_stairs[facing={back},half=bottom]")
+
+
+def street_lamp(put, x, z, y0, inb, axis="x", arms=(-1, 1), roof_ok=lambda x, z: True):
+    """Farola de calle: base de tronco de abeto y muro de ladrillo, poste fino de vallas, brazo de vallas (si lo lleva) y una o
+    dos cabezas luminosas encima de los extremos (arms = lados: (-1, 1) doble, (1,) o (-1,) sencilla; axis = eje del brazo).
+    Con y0 = 1: tronco y0, muro y0+1, vallas y0+2..y0+3 (el brazo va a y0+3), cabeza y0+4, sombrerete y0+5 y losa y0+6 (el
+    techo de la pieza baja es y=7). La cabeza descansa en el brazo y este en el poste: nada flota. roof_ok(x, z) limita los
+    escalones del sombrerete (en la acera solo sobre la barandilla, para no tapar las ventanas de enfrente)."""
+    w = LAMP_WOOD
+    ax = (1, 0) if axis == "x" else (0, 1)
+    put(x, y0, z, f"{w}_log[axis=y]")
     put(x, y0 + 1, z, "stone_brick_wall[up=true]")
-    for k in (2, 3, 4):
-        put(x, y0 + k, z, "spruce_fence")
-    put(x, y0 + 5, z, "lantern[hanging=false]")
-    put(x, y0 + 6, z, "stone_brick_slab[type=bottom]")
-    for d, (dx, dz) in {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}.items():
-        if trap_ok(x + dx, z + dz):
-            put(x + dx, y0 + 5, z + dz, f"spruce_trapdoor[facing={d},half=bottom,open=true]")
-            put(x + dx, y0 + 6, z + dz, "stone_brick_slab[type=bottom]")
+    put(x, y0 + 2, z, f"{w}_fence")
+    put(x, y0 + 3, z, f"{w}_fence")
+    for s in arms:
+        for k in (1, 2):
+            px, pz = x + ax[0] * s * k, z + ax[1] * s * k
+            if not inb(px, pz):
+                break
+            put(px, y0 + 3, pz, f"{w}_fence")  # brazo
+            if k == 1:
+                put(px, y0 + 2, pz, f"{w}_trapdoor[facing={'north' if axis == 'x' else 'east'},half=top,open=true]")
+            else:
+                lamp_head(put, px, pz, y0 + 4, inb, roof_ok, [(ax[0], ax[1]), (-ax[0], -ax[1])])
+    if not arms:
+        lamp_head(put, x, z, y0 + 4, inb, roof_ok, [(ax[0], ax[1]), (-ax[0], -ax[1])])
+
+
+def short_lamp(put, x, z, y0, inb, roof_ok=lambda x, z: True, base_present=False):
+    """Farola baja (poste de vallas + cabeza luminosa con sombrerete), para completar la luz de acera y patio."""
+    w = LAMP_WOOD
+    if not base_present:
+        put(x, y0, z, f"{w}_fence")
+    put(x, y0 + 1, z, f"{w}_fence")
+    lamp_head(put, x, z, y0 + 2, inb, roof_ok, [(1, 0), (-1, 0)])
 
 
 def walkway(v, geo):
@@ -578,9 +697,14 @@ def walkway(v, geo):
             v.set(x, 0, 3, "stone_bricks")
         for z in range(9, 16):
             v.set(0, 1, z, "oak_fence")
-    lamps = [(12, 0), (0, 12)] if geo.corner else [(2, 0), (13, 0)]
-    for lx, lz in lamps:
-        street_lamp(lambda x, y, z, s: v.set(x, y, z, s), lx, lz, 1, lambda x, z: 0 <= x < 16 and 0 <= z < 16)
+    inb = lambda x, z: 0 <= x < 16 and 0 <= z < 16  # noqa: E731
+    put = lambda x, y, z, s: v.set(x, y, z, s)  # noqa: E731
+    if geo.corner:  # doble en la fachada principal, sencilla en la lateral (solo el tejadillo sobre la barandilla)
+        street_lamp(put, 12, 0, 1, inb, "x", (-1, 1), lambda x, z: z == 0)
+        street_lamp(put, 0, 12, 1, inb, "z", (1,), lambda x, z: x == 0)
+    else:
+        for lx in (3, 12):
+            street_lamp(put, lx, 0, 1, inb, "x", (-1, 1), lambda x, z: z == 0)
 
 
 def entrance(v, geo, fam):
@@ -656,7 +780,9 @@ def stock_chuches(c):
           + [(u, 9, 2, f"{cols[(u + 3) % 6]}_stained_glass") for u in range(c.W)]
           + [(u, 9, 3, f"{cols[(u + 1) % 6]}_wool") for u in range(c.W)])
     first(c, [(c.e, w, 1, f"{cols[w % 6]}_stained_glass") for w in (6, 7, 8)])
-    first(c, [(u, 1, 1, f"{cols[u % 6]}_concrete") for u in range(1, c.W - 1)])
+    if first(c, [(u, 1, 1, f"{cols[u % 6]}_concrete") for u in range(1, c.W - 1)]):
+        for u in range(1, c.W - 1):  # cojines de muestra sobre las cajas de colores
+            cushion(c, u, 1, 2.0, cols[(u + 2) % 6], "south")
 
 
 def stock_bazar(c):
@@ -675,7 +801,9 @@ def stock_bazar(c):
 def stock_bar(c):
     first(c, [(u, 9, 1, "barrel[facing=north]") for u in range(c.W)]
           + [(u, 9, 2, "dark_oak_slab[type=bottom]") for u in range(c.W)])
-    first(c, [(u, 4, 1, "dark_oak_stairs[facing=north,half=bottom]") for u in range(1, c.W - 1)])
+    if first(c, [(u, 4, 1, "dark_oak_stairs[facing=north,half=bottom]") for u in range(1, c.W - 1)]):
+        for u in range(1, c.W - 1):  # taburetes con cojin
+            cushion(c, u, 4, 1.5, "orange", "north")
     first(c, [(c.e, w, 1, f"barrel[facing={c.wf('hall')}]") for w in (6, 7)])
 
 
@@ -728,6 +856,16 @@ def shop(v, geo, fam, fl, kind):
 
 
 # --------------------------------------------------------------------------------------------------------------- luz
+def lamp_parts(v, x, z, y0, inb, roof_ok=lambda x, z: True, base_present=False):
+    """Bloques de una farola baja que caben donde esta v (poste y cabeza obligatorios; trampillas y tejadillo, solo los libres)."""
+    parts = []
+    short_lamp(lambda px, py, pz, sp: parts.append(((px, py, pz), sp)), x, z, y0, inb, roof_ok, base_present)
+    need = 2 if base_present else 3  # poste (1 o 2 vallas) + cabeza
+    if any(pos in v.b for pos, _ in parts[:need]):
+        return None
+    return [(pos, sp) for pos, sp in parts if pos not in v.b]
+
+
 LIGHT_TARGET = 10  # luz de bloque minima que busca el generador en toda celda andable (el verificador exige 8)
 
 
@@ -758,16 +896,18 @@ def light_candidates(v, geo, H, roof):
                 if y + 1 < H and (ceil is None or not cl.opaque(ceil)):
                     continue
                 out.append(((x, y, z), [((x, y, z), "lantern[hanging=true]")]))
-    # farolillos sobre la barandilla de la acera (a la altura del suelo, delante del edificio)
+    # farolas bajas sobre la barandilla de la acera (a la altura del suelo, delante del edificio); el tejadillo solo sobre la
+    # barandilla para no tapar las ventanas de enfrente
+    inb = lambda x, z: 0 <= x < 16 and 0 <= z < 16  # noqa: E731
     for x in range(0, 16):
-        for z in range(0, 16):
-            if v.b.get((x, 1, z), ("", {}))[0].endswith("_fence") and v.b.get((x, 2, z)) is None and z < geo.zf or \
-                    (v.b.get((x, 1, z), ("", {}))[0] == "oak_fence" and v.b.get((x, 2, z)) is None):
-                out.append(((x, 2, z), [((x, 2, z), "lantern[hanging=false]")]))
+        if v.b.get((x, 1, 0), ("", {}))[0] == "oak_fence" and v.b.get((x, 2, 0)) is None:
+            parts = lamp_parts(v, x, 0, 1, inb, lambda px, pz: pz == 0, True)
+            if parts:
+                out.append(((x, 3, 0), parts))
     return out
 
 
-def greedy_light(v, cands, bounds, penalty=None, target=LIGHT_TARGET):
+def greedy_light(v, cands, bounds, penalty=None, target=LIGHT_TARGET, relaxed=None):
     """Pone las farolas (cands: lista de (celda, [(pos, spec)])) que mas celdas andables oscuras arreglen, hasta que toda
     celda andable tenga luz >= LIGHT_TARGET (solo con las fuentes de v: la luz de piezas vecinas solo suma). Devuelve lo puesto."""
     (xa, xb), (ya, yb), (za, zb) = bounds
@@ -776,7 +916,7 @@ def greedy_light(v, cands, bounds, penalty=None, target=LIGHT_TARGET):
     for _ in range(200):
         light = cl.propagate(v.b, bounds)
         dim = [pos for pos, _ in cl.walk_cells(v.b, range(xa, xb + 1), range(max(ya, 1), yb + 1), range(za, zb + 1))
-               if light.get(pos, 0) < target]
+               if light.get(pos, 0) < (cl.MIN_LOOK if relaxed and relaxed(pos) else target)]
         if not dim:
             return placed
         best, best_score = None, 0
@@ -784,7 +924,7 @@ def greedy_light(v, cands, bounds, penalty=None, target=LIGHT_TARGET):
             if any(pos in v.b for pos, _ in parts):
                 continue
             m = maps[key]
-            score = sum(1 for pos in dim if m.get(pos, 0) >= target)
+            score = sum(1 for pos in dim if m.get(pos, 0) >= (cl.MIN_LOOK if relaxed and relaxed(pos) else target))
             if score == 0:
                 score = sum(0.01 for pos in dim if m.get(pos, 0) > light.get(pos, 0))
             if penalty:
@@ -802,27 +942,31 @@ def greedy_light(v, cands, bounds, penalty=None, target=LIGHT_TARGET):
 
 def autolight(v, geo, H, roof=False):
     """Pone las farolas que falten en una pieza de edificio para que toda celda andable llegue a LIGHT_TARGET."""
-    greedy_light(v, light_candidates(v, geo, H, roof), ((0, 15), (0, H - 1), (0, 15)))
+    # la acera (delante del edificio) solo necesita el minimo (8): las farolas altas ya la alumbran y no se llena la barandilla
+    greedy_light(v, light_candidates(v, geo, H, roof), ((0, 15), (0, H - 1), (0, 15)), relaxed=lambda pos: pos[2] < geo.zf)
 
 
 def patio_lights(can, size, height):
     """Faroles bajos (poste de valla + farol) sobre el suelo libre del patio hasta que no quede celda oscura."""
     v = Vox(size, height, size)
     for (x, y, z), b in can.items():
-        if b and y < height:
+        if b and y < height and not (y == 1 and b.split("[")[0] in PATIO_FLORA + ["wildflowers"]):  # las flores ceden el sitio
             v.set(x, y, z, b)
     cands = []
-    for x in range(size):
-        for z in range(size):
+    inb = lambda x, z: 0 <= x < size and 0 <= z < size  # noqa: E731
+    for x in range(3, size - 3):  # lejos de los muros (las ventanas de los edificios dan al patio)
+        for z in range(3, size - 3):
             floor = v.b.get((x, 0, z))
-            if floor and floor[0] != "water" and (x, 1, z) not in v.b and (x, 2, z) not in v.b:
-                cands.append(((x, 2, z), [((x, 1, z), "spruce_fence"), ((x, 2, z), "lantern[hanging=false]")]))
+            if floor and floor[0] != "water" and all((x, y, z) not in v.b for y in (1, 2, 3, 4)):
+                parts = lamp_parts(v, x, z, 1, inb)
+                if parts:
+                    cands.append(((x, 3, z), parts))
     placed = greedy_light(v, cands, ((0, size - 1), (0, height - 1), (0, size - 1)),
                           penalty=lambda key: 0.5 if v.b.get((key[0], 0, key[2]), ("",))[0] == "stone_bricks" else 0.0,
                           target=cl.MIN_LOOK)
     for (x, y, z), spec in placed:
         can[(x, y, z)] = spec
-    return len(placed) // 2
+    return len(placed)
 
 
 # ----------------------------------------------------------------------------------------------------------- piezas
@@ -860,6 +1004,7 @@ def make_bajo(fam, variant, vi, corner=False, left_shop=None, right_shop=None, p
         passage(v, geo)
     autolight(v, geo, H_BAJO)
     v.write(name)
+    flush_cush(name)
     for c in vill:
         add_vill(name, c[:3], 1.0, c[3] if len(c) > 3 else None)
     return name
@@ -877,6 +1022,7 @@ def make_medio(fam, variant, vi, corner=False):
         facade(v, geo, fam, l0, G_MEDIO + l0)
     autolight(v, geo, H_MEDIO)
     v.write(name)
+    flush_cush(name)
     return name
 
 
@@ -889,6 +1035,10 @@ def make_azotea(fam, variant, corner=False):
     autolight(v, geo, H_AZOTEA, roof=True)
     v.write(name)
     return name
+
+
+PATIO_FLORA = ["poppy", "dandelion", "cornflower", "azure_bluet", "bush", "wildflowers[flower_amount=3,facing=north]",
+               "golden_dandelion", "firefly_bush"]
 
 
 def make_patio():
@@ -918,7 +1068,7 @@ def make_patio():
             if inner or corner:
                 put(x, 0, z, "grass_block")
                 if (x * 7 + z * 13) % 5 == 0:
-                    put(x, 1, z, ["poppy", "dandelion", "cornflower", "azure_bluet"][(x + z) % 4])
+                    put(x, 1, z, PATIO_FLORA[(x + z) % len(PATIO_FLORA)])
     for x in range(S):
         for z in range(S):
             dx, dz = abs(x - c), abs(z - c)
@@ -937,7 +1087,7 @@ def make_patio():
             put(x, 3, z, "stone_brick_slab[type=bottom]")
     for x, z in ((15, 15), (16, 16)):
         put(x, 4, z, "lantern[hanging=false]")
-    for tx, tz in ((3, 3), (28, 3), (3, 28), (28, 28)):
+    for tx, tz in ((5, 5), (26, 5), (5, 26), (26, 26)):  # a >= 3 de los muros: las ventanas no dan a las hojas
         put(tx, 0, tz, "podzol")
         for y in (1, 2, 3, 4):
             put(tx, y, tz, "oak_log[axis=y]")
@@ -947,12 +1097,19 @@ def make_patio():
                     if max(abs(dx), abs(dz)) <= r and not (abs(dx) == r and abs(dz) == r and y != 5):
                         if (dx, dz) != (0, 0) or y >= 5:
                             put(tx + dx, y, tz + dz, "oak_leaves[persistent=true,distance=1]")
+    pcush = []
     for bx, bz, face in ((12, 0, "north"), (19, 31, "south"), (0, 12, "west"), (31, 19, "east")):
         for k in (0, 1, 2):
             xx, zz = (bx + k, bz) if face in ("south", "north") else (bx, bz + k)
             put(xx, 1, zz, f"oak_stairs[facing={face},half=bottom]" if k != 1 else "oak_slab[type=bottom]")
-    for lx, lz in ((9, 9), (22, 9), (9, 22), (22, 22), (6, 6), (25, 25), (6, 25), (25, 6)):
-        street_lamp(lambda x, y, z, s: put(x, y, z, s), lx, lz, 1, lambda x, z: 0 <= x < S and 0 <= z < S)
+            if k != 1:  # cojin en cada asiento del banco (mira al lado contrario al respaldo)
+                pcush.append((xx, 1.5, zz, ["red", "orange", "green", "blue"][len(pcush) % 4], OPPD[face]))
+    inb = lambda x, z: 0 <= x < S and 0 <= z < S  # noqa: E731
+    for lx, lz, axis, arms in ((9, 9, "x", (-1, 1)), (22, 9, "z", (-1, 1)), (9, 22, "z", (-1, 1)), (22, 22, "x", (-1, 1)),
+                               (15, 5, "x", (1,)), (16, 26, "x", (-1,))):
+        street_lamp(lambda x, y, z, s: put(x, y, z, s), lx, lz, 1, inb, axis, arms)
+    for lx, lz in ((1, 1), (30, 1), (1, 30), (30, 30), (1, 7), (30, 24)):  # esquinas del patio, junto a las columnas sin ventana
+        short_lamp(lambda x, y, z, s: put(x, y, z, s), lx, lz, 1, inb)
     print("patio: farolas extra", patio_lights(can, S, H))
     ids = {"nw": (0, 0), "ne": (16, 0), "sw": (0, 16), "se": (16, 16)}
     spots = [(8, 12), (12, 8), (23, 12), (19, 8), (8, 20), (12, 24), (24, 20), (19, 24)]
@@ -963,6 +1120,8 @@ def make_patio():
                 v.set(x - qx, y, z - qz, b)
         name = f"patio_{qn}_bajo"
         v.write(name)
+        PEND.extend([x - qx, y, z - qz, col, fc] for x, y, z, col, fc in pcush if qx <= x < qx + 16 and qz <= z < qz + 16)
+        flush_cush(name)
         for sx, sz in spots:
             if qx <= sx < qx + 16 and qz <= sz < qz + 16:
                 add_vill(name, (sx - qx, 1, sz - qz), 1.0)
@@ -971,7 +1130,23 @@ def make_patio():
 VARIANTS = [("", 0), ("_b", 1), ("_c", 2)]
 
 
+def make_street_lamps():
+    """Farolas de las calles (aceras de las calles rectas), como plantillas sueltas para StreetChunk / el editor de la ciudad:
+    city/streetlamp_double.nbt (brazo en T, 7 de ancho, poste en x=3) y city/streetlamp_single.nbt (poste con cabeza, 3 de
+    ancho, poste en x=1). Altura 7, fondo 3 (poste en z=1 para que las trampillas de la cabeza no salgan de la acera).
+    Simetricas en z: el giro de la plantilla solo cambia el eje del brazo (a lo largo de la calle) y el lado del brazo sencillo."""
+    out = os.path.abspath(os.path.join(g.OUT, ".."))
+    for name, w, px, arms in (("streetlamp_double", 7, 3, (-1, 1)), ("streetlamp_single", 3, 1, ())):
+        v = Vox(w, 7, 3)
+        street_lamp(lambda x, y, z, sp: v.set(x, y, z, sp), px, 1, 0, lambda x, z: 0 <= x < w and 0 <= z < 3, "x", arms)
+        saved = globals()["OUT"]
+        globals()["OUT"] = out
+        v.write(name)
+        globals()["OUT"] = saved
+
+
 def main():
+    make_street_lamps()
     names = []
     for fam in FAMILIES:
         for suffix, vi in VARIANTS:
@@ -991,6 +1166,9 @@ def main():
     os.makedirs(os.path.dirname(VILLAGERS), exist_ok=True)
     with open(VILLAGERS, "w") as f:
         json.dump(VILL, f, indent=1, sort_keys=True)
+        f.write("\n")
+    with open(CUSHIONS, "w") as f:
+        json.dump(CUSH, f, indent=1, sort_keys=True)
         f.write("\n")
     print("plantillas:", len(names) + 4)
 

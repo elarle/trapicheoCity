@@ -5,12 +5,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Luces empotradas (2x2) en el centro de la calzada de un cruce, a ras de suelo: las farolas de las calles no llegan hasta
- * ahí y aparecían monstruos de noche.
+ * Luz del centro de la calzada de un cruce (2x2): las farolas de las calles no llegan hasta ahí y aparecían monstruos de
+ * noche. La luz (linterna marina) va enterrada bajo una rejilla de cobre encerado a ras de calzada, como una alcantarilla
+ * iluminada, en vez de un bloque brillante suelto en el suelo.
  */
 public final class RoadLightGenerator implements ColumnOverride {
     private static final BlockState STONE = Blocks.STONE.defaultBlockState();
     private static final BlockState LIGHT = Blocks.SEA_LANTERN.defaultBlockState();
+    private static final BlockState GRATE = Blocks.COPPER_GRATE.waxed().unaffected().defaultBlockState();
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
     @Override
@@ -19,7 +21,7 @@ public final class RoadLightGenerator implements ColumnOverride {
             return null;
         }
         int road = ctx.config().cityHeight();
-        return (c, x, y, z) -> y > road ? AIR : y == road ? LIGHT : STONE;
+        return (c, x, y, z) -> y > road ? AIR : y == road ? GRATE : y == road - 1 ? LIGHT : STONE;
     }
 
     /** Las cuatro columnas centrales del chunk. */

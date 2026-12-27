@@ -64,6 +64,7 @@ public final class BuildingPlacer {
             template.placeInWorld(level, origin, origin, settings,
                     RandomSource.create(seed), Block.UPDATE_CLIENTS);
             BuildingVillagers.spawn(level, piece.templateId(), settings, origin, chunkBounds, seed);
+            BuildingCushions.spawn(level, piece.templateId(), settings, origin, chunkBounds);
         }
     }
 

@@ -151,6 +151,10 @@ public final class CityTestServer implements ModInitializer {
         views.add(new double[]{ox + 24.5, top + 4, oz + 10.5, 180, 30});               // primer piso: hacia la salida de la escalera
         views.add(new double[]{ox + 25.5, top + 4, oz + 5.5, 0, 35});                  // primer piso: llegada, hacia el hueco
         views.add(new double[]{ox + 8.5, top + 40, oz + 70, 180, 35});                 // fachada sur de lejos
+        views.add(new double[]{ox + 23.5, top + 4, oz - 7, 0, 5});                     // farola doble de la acera (slot (1,0)) de frente
+        views.add(new double[]{ox + 12.5, top + 6, oz + 0.5, -90, 6});                 // la barandilla de la acera en escorzo
+        views.add(new double[]{ox + 19.5, top + 1, oz + 3.5, 180, -30});               // farola doble desde la acera, mirando arriba
+        views.add(new double[]{ox + 31, top + 5, oz + 31, 135, 12});                   // farola exenta del patio
         int[] step = {0};
         java.util.concurrent.atomic.AtomicInteger ticks = new java.util.concurrent.atomic.AtomicInteger();
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {

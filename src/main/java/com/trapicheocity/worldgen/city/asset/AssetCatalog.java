@@ -9,14 +9,17 @@ public class AssetCatalog {
 
     public AssetCatalog() {
         this(Map.of(
-                "lamp", new AssetDefinition(TrapicheoCity.id("city/lamp"),
-                        net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.NORTH),
                 "bench", new AssetDefinition(TrapicheoCity.id("city/bench"),
                         net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.NORTH),
                 "bin", new AssetDefinition(TrapicheoCity.id("city/bin"),
                         net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.NORTH),
                 "statue", new AssetDefinition(TrapicheoCity.id("city/statue"),
-                        net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.NORTH)
+                        net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.NORTH),
+                // farolas de brazo en T apoyadas en la acera; el ancla es el poste (ver tools/city_chunks/gen_chunks.py)
+                "streetlamp_double", new AssetDefinition(TrapicheoCity.id("city/streetlamp_double"),
+                        new net.minecraft.core.BlockPos(3, 0, 1), net.minecraft.core.Direction.NORTH),
+                "streetlamp_single", new AssetDefinition(TrapicheoCity.id("city/streetlamp_single"),
+                        new net.minecraft.core.BlockPos(1, 0, 1), net.minecraft.core.Direction.NORTH)
         ));
     }
 

@@ -17,7 +17,7 @@ PISOS = os.path.join(ROOT, "src/main/resources/data/trapicheocity/structure/city
 VILL = json.load(open(os.path.join(ROOT, "src/main/resources/data/trapicheocity/city/chunks/villagers.json")))
 
 PASS = ("air", "door", "lantern", "potted_", "poppy", "dandelion", "cornflower", "azure_bluet", "carpet", "pressure_plate",
-        "trapdoor", "torch", "cake", "tulip")  # sin colision que importe (trampillas: abiertas)
+        "trapdoor", "torch", "cake", "tulip", "bush", "wildflowers")  # sin colision que importe (trampillas: abiertas)
 DIRS = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
 
 

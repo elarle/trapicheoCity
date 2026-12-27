@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.trapicheocity.TrapicheoCity;
 import com.trapicheocity.debug.SpawnAudit;
+import com.trapicheocity.worldgen.city.building.BuildingCushions;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.decoration.Cushion;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LightLayer;
@@ -30,6 +32,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
@@ -170,6 +173,49 @@ public final class CityBuildingGameTests {
             TrapicheoCity.LOGGER.info("[city-test] luz: {} pilas, {} celdas, {} fallos", stacks.size(), candidates, failures.size());
             finish(helper, failures);
         });
+    }
+
+    /**
+     * Los cojines (entidades de la 26.3) de las plantillas se colocan como lo hace BuildingPlacer, tienen apoyo en el momento y
+     * siguen ahí tras el chequeo de supervivencia del motor (cada 100 ticks una entidad sin apoyo se suelta como objeto).
+     */
+    @GameTest(maxTicks = 400)
+    public void cushionsHaveSupportAndSurvive(GameTestHelper helper) {
+        List<Stack> stacks = buildAll(helper.getLevel(), 16000);
+        List<Stack> sample = new ArrayList<>();
+        for (int i = 0; i < stacks.size(); i += 3) sample.add(stacks.get(i));
+        List<String> failures = new ArrayList<>();
+        int[] total = {0};
+        for (Stack stack : sample) {
+            ServerLevel level = stack.level();
+            StructurePlaceSettings settings = new StructurePlaceSettings().setIgnoreEntities(true);
+            for (Piece piece : stack.pieces()) {
+                BlockPos at = stack.origin().above(piece.y());
+                total[0] += BuildingCushions.spawn(level, TrapicheoCity.id("city/pisos/" + piece.name()), settings, at,
+                        new BoundingBox(at.getX(), at.getY(), at.getZ(), at.getX() + 15, at.getY() + 8, at.getZ() + 15));
+            }
+            for (Cushion cushion : cushions(stack)) {
+                if (!cushion.survives()) failures.add(stack.label() + " cojín sin apoyo en " + cushion.position());
+            }
+        }
+        if (total[0] == 0) failures.add("no se ha puesto ningún cojín");
+        helper.runAfterDelay(130, () -> {
+            for (Stack stack : sample) {
+                for (Cushion cushion : cushions(stack)) {
+                    if (cushion.isRemoved()) failures.add(stack.label() + " cojín retirado " + cushion.position());
+                }
+                int alive = cushions(stack).size();
+                if (alive == 0) failures.add(stack.label() + ": sin cojines tras el chequeo");
+                forceChunks(stack.level(), stack.origin(), false);
+            }
+            TrapicheoCity.LOGGER.info("[city-test] cojines: {} pilas, {} cojines puestos, {} fallos", sample.size(), total[0], failures.size());
+            finish(helper, failures);
+        });
+    }
+
+    private static List<Cushion> cushions(Stack stack) {
+        return stack.level().getEntitiesOfClass(Cushion.class, new AABB(stack.origin().getX(), stack.origin().getY(), stack.origin().getZ(),
+                stack.origin().getX() + 16, stack.origin().getY() + stack.roofY() + 4, stack.origin().getZ() + 16));
     }
 
     /** Las tablas de botín cargan y sus funciones ("modifier") se aplican: salen pilas de más de uno. */

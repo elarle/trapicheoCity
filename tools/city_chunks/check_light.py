@@ -21,7 +21,7 @@ TRANSPARENT_PARTS = ("air", "glass", "pane", "door", "trapdoor", "fence", "wall"
                      "carpet", "potted_", "poppy", "dandelion", "cornflower", "azure_bluet", "tulip", "orchid", "bed", "chest",
                      "cauldron", "anvil", "grindstone", "cake", "pressure_plate", "leaves", "water", "button", "sign",
                      "flower", "fern", "candle", "campfire", "end_rod", "rail", "scaffolding", "ladder", "lectern",
-                     "enchanting", "banner")
+                     "enchanting", "banner", "shelf", "bush", "wildflowers", "dandelion")
 EMITTERS = {"lantern": 15, "sea_lantern": 15, "glowstone": 15, "jack_o_lantern": 15, "shroomlight": 15, "torch": 14,
             "wall_torch": 14, "soul_lantern": 10, "end_rod": 14, "campfire": 15, "redstone_lamp": 15, "ochre_froglight": 15,
             "verdant_froglight": 15, "pearlescent_froglight": 15}

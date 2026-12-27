@@ -44,20 +44,20 @@ public record CityEditorConfig(int schemaVersion, List<StructureDef> structures,
     public static CityEditorConfig defaults() {
         CityConfig city = CityConfig.defaults();
         List<StructureDef> structures = List.of(
-                def("lamp", "city/lamp"),
+                new StructureDef("streetlamp_double", TrapicheoCity.id("city/streetlamp_double"), new BlockPos(3, 0, 1), Direction.NORTH, true),
+                new StructureDef("streetlamp_single", TrapicheoCity.id("city/streetlamp_single"), new BlockPos(1, 0, 1), Direction.NORTH, true),
                 def("bench", "city/bench"),
                 def("bin", "city/bin"),
                 def("statue", "city/statue"),
                 def("example_building", "city/buildings/example_building")
         );
         List<PlacementRule> rules = new ArrayList<>();
-        // Mirrors StreetChunk hardcoded scatters (Phase 4/5 baseline).
-        for (int u : new int[]{0, 7, 8, 15}) {
-            for (int v : new int[]{0, 15}) {
-                rules.add(new PlacementRule("street_lamp_" + u + "_" + v, ChunkTypeId.STREET, "lamp",
-                        u, v, HeightReference.ABSOLUTE, city.lampHeight(), Facing.INWARDS, true));
-            }
-        }
+        // Mirrors StreetChunk hardcoded scatters. Farolas de brazo en T sobre la acera (ya no hay bloques de lámpara flotando).
+        rules.add(new PlacementRule("street_lamp_3_1", ChunkTypeId.STREET, "streetlamp_double", 3, 1, HeightReference.GROUND, 0, Facing.INWARDS, true));
+        rules.add(new PlacementRule("street_lamp_12_1", ChunkTypeId.STREET, "streetlamp_double", 12, 1, HeightReference.GROUND, 0, Facing.INWARDS, true));
+        rules.add(new PlacementRule("street_lamp_1_14", ChunkTypeId.STREET, "streetlamp_single", 1, 14, HeightReference.GROUND, 0, Facing.INWARDS, true));
+        rules.add(new PlacementRule("street_lamp_7_14", ChunkTypeId.STREET, "streetlamp_double", 7, 14, HeightReference.GROUND, 0, Facing.INWARDS, true));
+        rules.add(new PlacementRule("street_lamp_14_14", ChunkTypeId.STREET, "streetlamp_single", 14, 14, HeightReference.GROUND, 0, Facing.OUTWARDS, true));
         rules.add(new PlacementRule("street_bench_4_1", ChunkTypeId.STREET, "bench", 4, 1, HeightReference.GROUND, 0, Facing.INWARDS, true));
         rules.add(new PlacementRule("street_bench_12_14", ChunkTypeId.STREET, "bench", 12, 14, HeightReference.GROUND, 0, Facing.INWARDS, true));
         rules.add(new PlacementRule("street_bin_2_2", ChunkTypeId.STREET, "bin", 2, 2, HeightReference.GROUND, 0, Facing.INWARDS, true));
