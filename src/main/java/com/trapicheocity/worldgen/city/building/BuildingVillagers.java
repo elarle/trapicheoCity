@@ -37,7 +37,8 @@ import java.util.Map;
  *
  * <p>Convivencia con el mod Trapicheo (sin dependencia dura en ningún sentido): la profesión de una celda es una lista
  * "a|b|c" de ids de texto y sale la primera que exista en el juego ("trapicheo:supplier_tech|minecraft:nitwit": Proveedor
- * si está Trapicheo, aldeano verde si no). Todos los vecinos llevan la etiqueta {@value #RESIDENT_TAG}, y Trapicheo, si
+ * si está Trapicheo, aldeano verde si no). Cada elemento puede ser a su vez una rueda "x,y,z": sale el que toca por el turno
+ * del edificio ({@link BuildingPlacement#turn}), y así cada ciudad tiene todos los Proveedores. Todos los vecinos llevan la etiqueta {@value #RESIDENT_TAG}, y Trapicheo, si
  * está, les da hogar a los suyos ({@code CityResidents}) y decide quiénes de los verdes son Dealers.</p>
  */
 public final class BuildingVillagers {
@@ -82,12 +83,35 @@ public final class BuildingVillagers {
     }
 
     /**
-     * @param spec ids separados por "|"
+     * @param spec ids separados por "|" (cada uno puede ser una rueda separada por ",")
+     * @param turn turno del edificio
+     * @return los ids candidatos, por orden de preferencia
+     */
+    public static List<String> candidates(String spec, int turn) {
+        List<String> ids = new ArrayList<>();
+        for (String part : spec.split("\\|")) {
+            String[] wheel = part.split(",");
+            ids.add(wheel[Math.floorMod(turn, wheel.length)].trim());
+        }
+        return ids;
+    }
+
+    /**
+     * @param spec ids separados por "|", sin ruedas
      * @return la primera profesión de la lista que está registrada; si ninguna, el aldeano verde
      */
     public static ResourceKey<VillagerProfession> resolveProfession(String spec) {
-        for (String part : spec.split("\\|")) {
-            Identifier id = Identifier.tryParse(part.trim());
+        return resolveProfession(spec, 0);
+    }
+
+    /**
+     * @param spec ids separados por "|" (cada uno puede ser una rueda separada por ",")
+     * @param turn turno del edificio
+     * @return la primera profesión de la lista que está registrada; si ninguna, el aldeano verde
+     */
+    public static ResourceKey<VillagerProfession> resolveProfession(String spec, int turn) {
+        for (String part : candidates(spec, turn)) {
+            Identifier id = Identifier.tryParse(part);
             if (id != null && BuiltInRegistries.VILLAGER_PROFESSION.containsKey(id)) {
                 return ResourceKey.create(Registries.VILLAGER_PROFESSION, id);
             }
@@ -97,11 +121,11 @@ public final class BuildingVillagers {
 
     /** Aparece, dentro del chunk actual, cada aldeano de la plantilla (con su probabilidad, determinista). */
     public static void spawn(WorldGenLevel level, Identifier templateId, StructurePlaceSettings settings, BlockPos origin,
-                      BoundingBox chunk, long seed) {
+                      BoundingBox chunk, long seed, int turn) {
         Entry entry = ENTRIES.get(templateId.getPath());
         if (entry == null) return;
         for (Cell cell : entry.cells()) {
-            ResourceKey<VillagerProfession> profession = resolveProfession(cell.profession());
+            ResourceKey<VillagerProfession> profession = resolveProfession(cell.profession(), turn);
             BlockPos pos = StructureTemplate.calculateRelativePosition(settings, new BlockPos(cell.x(), cell.y(), cell.z()))
                     .offset(origin);
             if (!chunk.isInside(pos)) continue;

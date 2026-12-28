@@ -49,9 +49,10 @@ cristal: a la altura de la ventana el mueble se corta y queda una maceta.
 `villagers.json` da, por plantilla, las celdas de aparicion y su profesion. La profesion es una lista `"a|b|c"` de ids: sale la
 primera que exista en el juego (`BuildingVillagers.resolveProfession`); sin ninguna, aldeano verde.
 
-* **Pisos**: ~12 % de las celdas de piso son un Proveedor de Trapicheo (`trapicheo:supplier`, `_mushroom`, `_nebula`, `_prisma`,
-  `_tech`, `_flavor`, `_arms`, escogido por hash de plantilla y celda en `flat_profession`) con `|minecraft:nitwit` de reserva. El
-  resto, aldeanos verdes: son los candidatos a Dealer de Trapicheo (rasgo discreto, ver su `DealerLook`; la ciudad no hace nada).
+* **Pisos**: el primer piso de cada portal (una celda por plantilla `_bajo_`, fija: quinto valor 1.0) es un Proveedor de Trapicheo
+  con `|minecraft:nitwit` de reserva. Cual es sale de una rueda separada por comas (`trapicheo:supplier`, `_mushroom`, `_nebula`,
+  `_prisma`, `_tech`, `_flavor`) por el turno del edificio (`BuildingPlacement.turn`): 12 portales, 2 de cada tipo en **cada** ciudad
+  (hace falta: salvo el de Kush, fuera de las ciudades ya no hay). El resto, aldeanos verdes: son los candidatos a Dealer de Trapicheo (rasgo discreto, ver su `DealerLook`; la ciudad no hace nada).
 * **Armeria** (`*_bajo_middle_armeria`, 4 plantillas, una por familia): `trapicheo:gunsmith|minecraft:weaponsmith`. Con Trapicheo
   es su tendero de armas (tratos de datos de Trapicheo: bate, navaja y porra siempre; con `strikearsenal`, las 52 armas de Strike
   Arsenal, todo pagado con billetes de Trapicheo y muy caro); sin el, el armero normal. El estilo `city_blocks` (`shop_weapons*`) igual.

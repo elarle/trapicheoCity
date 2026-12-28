@@ -67,7 +67,7 @@ public final class BuildingPlacer {
             if (chunkBounds.isInside(new BlockPos(bounds.minX(), bounds.minY(), bounds.minZ()))) {
                 BuildingOverhangs.place(ctx, piece.templateId(), settings, origin);
             }
-            BuildingVillagers.spawn(level, piece.templateId(), settings, origin, chunkBounds, seed);
+            BuildingVillagers.spawn(level, piece.templateId(), settings, origin, chunkBounds, seed, building.turn());
             BuildingCushions.spawn(level, piece.templateId(), settings, origin, chunkBounds);
         }
     }

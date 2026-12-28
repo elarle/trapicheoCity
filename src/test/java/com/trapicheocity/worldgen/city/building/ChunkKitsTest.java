@@ -213,13 +213,41 @@ class ChunkKitsTest {
         }
     }
 
+    /** Fuera de las ciudades solo hay Proveedor de Kush: cada ciudad tiene que traer dos de cada tipo, sea cual sea la semilla. */
     @Test
-    void villagerCellsStandOnAFloorWithRoomAboveAndPointToRealTemplates() throws Exception {
-        JsonObject root;
+    void everyCityHasEverySupplierTwice() throws Exception {
+        CityEditorConfig config = CityEditorConfig.defaults().withBuildingKits(discoverKits());
+        JsonObject root = villagers();
+        for (long seed = 1; seed <= 30; seed++) {
+            Map<String, Integer> count = new java.util.TreeMap<>();
+            for (BuildingPlacement b : BuildingResolver.resolveMesa(config, CityConfig.defaults(), seed * 7919, (int) seed * 5 - 74, 1 - (int) seed * 5, sizes())) {
+                for (BuildingPiecePlacement piece : b.pieces()) {
+                    JsonObject cells = root.getAsJsonObject(piece.templateId().getPath());
+                    if (cells == null) continue;
+                    for (JsonElement c : cells.getAsJsonArray("cells")) {
+                        JsonArray a = c.getAsJsonArray();
+                        if (a.size() < 4) continue;
+                        assertEquals(1.0, a.get(4).getAsDouble(), "un oficio no puede faltar por azar");
+                        count.merge(BuildingVillagers.candidates(a.get(3).getAsString(), b.turn()).getFirst(), 1, Integer::sum);
+                    }
+                }
+            }
+            assertEquals(Map.of("trapicheo:gunsmith", 1, "trapicheo:supplier", 2, "trapicheo:supplier_mushroom", 2,
+                    "trapicheo:supplier_nebula", 2, "trapicheo:supplier_prisma", 2, "trapicheo:supplier_tech", 2,
+                    "trapicheo:supplier_flavor", 2), count, "semilla " + seed);
+        }
+    }
+
+    private static JsonObject villagers() throws java.io.IOException {
         try (InputStream in = ChunkKitsTest.class.getResourceAsStream("/data/trapicheocity/city/chunks/villagers.json")) {
             assertNotNull(in);
-            root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         }
+    }
+
+    @Test
+    void villagerCellsStandOnAFloorWithRoomAboveAndPointToRealTemplates() throws Exception {
+        JsonObject root = villagers();
         int weaponsmiths = 0;
         for (var e : root.entrySet()) {
             String file = e.getKey().substring("city/pisos/".length()) + ".nbt";

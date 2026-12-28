@@ -37,10 +37,14 @@ public final class CityResidentsGameTests {
 
     /** Pone los aldeanos de una plantilla (como al generar) y devuelve los que han aparecido. */
     private static List<Villager> spawn(GameTestHelper helper, String template, long seed) {
+        return spawn(helper, template, seed, 0);
+    }
+
+    private static List<Villager> spawn(GameTestHelper helper, String template, long seed, int turn) {
         BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
         BoundingBox all = box(helper);
         BuildingVillagers.spawn(helper.getLevel(), Identifier.fromNamespaceAndPath("trapicheocity", template),
-                new StructurePlaceSettings(), origin, all, seed);
+                new StructurePlaceSettings(), origin, all, seed, turn);
         return helper.getLevel().getEntities(EntityTypes.VILLAGER, AABB.of(all), v -> true);
     }
 
@@ -96,8 +100,8 @@ public final class CityResidentsGameTests {
         Set<String> seen = new TreeSet<>();
         List<Villager> suppliers = new ArrayList<>();
         for (String template : BuildingVillagers.templates()) {
-            for (long seed = 0; seed < 3; seed++) {
-                for (Villager v : spawn(helper, template, seed)) {
+            for (long seed = 0; seed < 6; seed++) { // seis turnos: la rueda entera
+                for (Villager v : spawn(helper, template, seed, (int) seed)) {
                     seen.add(profession(v));
                     if (profession(v).startsWith("trapicheo:supplier")) suppliers.add(v);
                 }
@@ -112,6 +116,9 @@ public final class CityResidentsGameTests {
             return;
         }
         helper.assertTrue(!suppliers.isEmpty(), "ningun Proveedor en los pisos: " + seen);
+        for (String type : List.of("supplier", "supplier_mushroom", "supplier_nebula", "supplier_prisma", "supplier_tech", "supplier_flavor")) {
+            helper.assertTrue(seen.contains("trapicheo:" + type), "falta " + type + " en los pisos: " + seen);
+        }
         helper.assertTrue(seen.contains("minecraft:nitwit"), "ya no hay aldeanos verdes: " + seen);
         // Un Proveedor sin hogar lo vuelve aldeano normal Trapicheo al cargar: tienen que seguir siendolo pasado un rato.
         helper.runAfterDelay(40, () -> {

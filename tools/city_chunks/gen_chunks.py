@@ -26,7 +26,6 @@ motor exige aire hasta 1,95 sobre el destino de cada salto en la celda de salida
 escalon y los rellenos de los pisos altos no cuelgan sobre el descansillo. Colocar las piezas de arriba abajo (BuildingPlacer):
 los faroles del ultimo piso cuelgan de la losa de la pieza de encima, que debe existir ya.
 """
-import hashlib
 import json
 import os
 import sys
@@ -766,28 +765,20 @@ def parapet(v, geo, fam):
         v.set(x, 2, z, "lantern[hanging=false]")
 
 
-# Proveedores de Trapicheo que viven en algunos pisos (profesion "a|b": la primera que exista; sin Trapicheo, aldeano verde).
-# Fuera de las ciudades solo quedan las casas del Proveedor de Kush: los demas Proveedores (setas, nebula, prisma, tecnologia,
-# sabores) solo viven aqui, en los pisos, asi que salen todos con el mismo peso.
+# Proveedores de Trapicheo (profesion "a|b": la primera que exista; sin Trapicheo, aldeano verde). Fuera de las ciudades solo quedan
+# las casas del Proveedor de Kush, asi que aqui tienen que estar todos SIEMPRE: el primer piso de cada portal lleva uno fijo y cual
+# es sale de esta rueda ("a,b,c") por el turno del edificio (BuildingPlacement.turn): 12 portales, 2 de cada tipo por ciudad.
 SUPPLIERS = ["trapicheo:supplier", "trapicheo:supplier_mushroom", "trapicheo:supplier_nebula", "trapicheo:supplier_prisma",
              "trapicheo:supplier_tech", "trapicheo:supplier_flavor"]
-SUPPLIER_SHARE = 0.16  # parte de los pisos con un Proveedor en vez de un aldeano verde
+SUPPLIER = ",".join(SUPPLIERS) + "|minecraft:nitwit"
 GUNSMITH = "trapicheo:gunsmith|minecraft:weaponsmith"  # la armeria: tendero de armas de Trapicheo (Strike Arsenal) o armero normal
 
 
-def flat_profession(name, cell):
-    """Profesion de un aldeano de piso, determinista por plantilla y celda: casi todos verdes (None), algunos Proveedores."""
-    h = int(hashlib.md5(f"{name}:{cell[0]},{cell[1]},{cell[2]}".encode()).hexdigest(), 16)
-    if (h % 1000) / 1000.0 >= SUPPLIER_SHARE:
-        return None
-    return SUPPLIERS[(h // 1000) % len(SUPPLIERS)] + "|minecraft:nitwit"
-
-
 def add_vill(name, cell, chance=1.0, profession=None):
-    """La probabilidad es de la plantilla entera (la menor), salvo la armeria: su tendero esta siempre (quinto valor, 1.0)."""
+    """La probabilidad es de la plantilla entera (la menor), salvo los oficios (tendero y Proveedor): estan siempre (quinto valor, 1.0)."""
     ent = VILL.setdefault(f"city/pisos/{name}", {"chance": chance, "cells": []})
     ent["chance"] = min(ent["chance"], chance)
-    ent["cells"].append(list(cell) + ([profession] if profession else []) + ([1.0] if profession == GUNSMITH else []))
+    ent["cells"].append(list(cell) + ([profession] if profession else []) + ([1.0] if profession else []))
 
 
 # ----------------------------------------------------------------------------------------------------------- tiendas
@@ -1010,7 +1001,7 @@ def make_bajo(fam, variant, vi, corner=False, left_shop=None, right_shop=None, p
     entrance(v, geo, fam)
     for idx, fl in enumerate(geo.flats):  # primer piso
         cell = furnish_flat(v, geo, fam, 4, fl, pick_kind(fam, vi, 1, idx))
-        add_vill(name, cell, 0.6, flat_profession(name, cell))
+        add_vill(name, cell, 0.6, SUPPLIER if idx == 0 else None)
     facade(v, geo, fam, 4, 4)
     side_lamps(v, geo)
     if passage_on:
@@ -1019,7 +1010,7 @@ def make_bajo(fam, variant, vi, corner=False, left_shop=None, right_shop=None, p
     v.write(name)
     flush_cush(name)
     for c in vill:
-        add_vill(name, c[:3], 1.0, c[3] if len(c) > 3 else flat_profession(name, c[:3]))
+        add_vill(name, c[:3], 1.0, c[3] if len(c) > 3 else None)
     return name
 
 
@@ -1032,7 +1023,7 @@ def make_medio(fam, variant, vi, corner=False):
         hall(v, geo, l0)
         for idx, fl in enumerate(geo.flats):
             cell = furnish_flat(v, geo, fam, l0, fl, pick_kind(fam, vi, 2 + fi, idx))
-            add_vill(name, cell, 0.6, flat_profession(name, cell))
+            add_vill(name, cell, 0.6)
         facade(v, geo, fam, l0, G_MEDIO + l0)
     autolight(v, geo, H_MEDIO)
     v.write(name)
