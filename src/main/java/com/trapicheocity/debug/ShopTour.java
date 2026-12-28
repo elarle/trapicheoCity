@@ -225,8 +225,9 @@ public final class ShopTour {
             step(20, () -> { });
             step(30, () -> face((Villager) player.level().getEntity(target.getUUID()), 2.6));
             step(10, () -> CLIENT.add("shot tienda_" + n));
-            step(20, () -> ((Villager) player.level().getEntity(target.getUUID())).mobInteract(player, InteractionHand.MAIN_HAND));
-            step(10, () -> CLIENT.add("shot tienda_tratos_" + n));
+            step(20, () -> log("mobInteract -> {}", ((Villager) player.level().getEntity(target.getUUID())).mobInteract(player, InteractionHand.MAIN_HAND)));
+            step(10, () -> CLIENT.add("log"));
+            step(5, () -> CLIENT.add("shot tienda_tratos_" + n));
             step(10, () -> CLIENT.add("close"));
         }
         // los rasgos, de pie y a distancia de charla: todos en fila
@@ -236,7 +237,7 @@ public final class ShopTour {
             command("fill %d %d %d %d %d %d minecraft:white_concrete".formatted(row.getX() - 2, row.getY() - 1, row.getZ() - 1,
                     row.getX() + 12, row.getY() - 1, row.getZ() + 6));
             for (int i = 0; i < LOOKS.length; i++) {
-                command(("summon minecraft:villager %d %d %d {NoAI:1b,Rotation:[0f,0f],Tags:[\"rasgo\"],VillagerData:{type:\"minecraft:plains\","
+                command(("summon minecraft:villager %d %d %d {NoAI:1b,Rotation:[180f,0f],Tags:[\"rasgo\"],VillagerData:{type:\"minecraft:plains\","
                         + "profession:\"minecraft:nitwit\",level:1},\"fabric:attachments\":{\"trapicheo:dealer_look\":\"%s\",\"trapicheo:dealer_asked\":0L}}")
                         .formatted(row.getX() + i * 2, row.getY(), row.getZ() + 3, LOOKS[i]));
             }
