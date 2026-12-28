@@ -54,9 +54,13 @@ primera que exista en el juego (`BuildingVillagers.resolveProfession`); sin ning
   `_prisma`, `_tech`, `_flavor`) por el turno del edificio (`BuildingPlacement.turn`): 12 portales, 2 de cada tipo en **cada** ciudad
   (hace falta: salvo el de Kush, fuera de las ciudades ya no hay). El resto, aldeanos verdes: son los candidatos a Dealer de Trapicheo (rasgo discreto, ver su `DealerLook`; la ciudad no hace nada).
 * **Armeria** (`*_bajo_middle_armeria`, 4 plantillas, una por familia): `trapicheo:gunsmith|minecraft:weaponsmith`. Con Trapicheo
-  es su tendero de armas (tratos de datos de Trapicheo: bate, navaja y porra siempre; con `strikearsenal`, las 52 armas de Strike
+  es su tendero de armas (tratos de datos de Trapicheo: bate y navaja siempre (la porra no: solo la venden los policias corruptos); con `strikearsenal`, las 52 armas de Strike
   Arsenal, todo pagado con billetes de Trapicheo y muy caro); sin el, el armero normal. El estilo `city_blocks` (`shop_weapons*`) igual.
   Su celda lleva un quinto valor, la probabilidad propia (1.0): la tienda nunca se queda sin tendero (el resto usa la `chance` de la plantilla).
+* **Tiendas de ultramarinos** (`*_bajo_middle_tienda_colmado`: colmado + herbolario; `*_bajo_middle_tienda_curiosidades`: curiosidades + chuches; 8 plantillas):
+  `trapicheo:shopkeeper|minecraft:nitwit`, tendero de Trapicheo que vende ingredientes de mezcla (unos cuantos al azar, que cambian cada dos dias; sin
+  Trapicheo, aldeano verde). Como la armeria, solo salen si el plan del slot las pide (`MesaPlan`: slots (1,3) y (0,1)), asi que hay 3 tenderos por ciudad. Su
+  celda tiene probabilidad 1.0. Suelo a cuadros, toldo a rayas y mercancia a juego (`stock_colmado`, `stock_herbolario`, `stock_curiosidades`).
 * Todos los vecinos llevan la etiqueta de entidad `trapicheocity:resident` (texto plano). Trapicheo (`CityResidents`) les da hogar y
   experiencia para que sus Proveedores/tendero no se vayan ni pierdan la profesion. Ninguno de los dos mods usa clases del otro:
   `fabric.mod.json` solo los *sugiere* (`suggests`).

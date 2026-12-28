@@ -115,7 +115,7 @@ public final class BuildingResolver {
     /** Variantes que solo se usan si el slot las pide por nombre (no salen al azar). */
     private static boolean special(BuildingPieceDef piece) {
         String name = piece.variantName();
-        return name.contains("pasaje") || name.contains("armeria");
+        return name.contains("pasaje") || name.contains("armeria") || name.contains("tienda_colmado") || name.contains("tienda_curiosidades");
     }
 
     /**

@@ -45,6 +45,7 @@ public final class ShopTour {
     private final Map<UUID, String> professions = new LinkedHashMap<>();
     private final Map<UUID, Vec3> homes = new HashMap<>();
     private final ServerPlayer player;
+    private final java.util.List<Villager> shopkeepers = new java.util.ArrayList<>();
     private Villager keeper;
     private Villager supplier;
     private int wait = 100;
@@ -54,6 +55,11 @@ public final class ShopTour {
     }
 
     static void start(ServerPlayer player, BlockPos around) {
+        start(player, around, false);
+    }
+
+    /** {@code groceries}: en vez de la armería, visita las tiendas de ultramarinos y fotografía los rasgos de Dealer de pie. */
+    static void start(ServerPlayer player, BlockPos around, boolean groceries) {
         ShopTour tour = new ShopTour(player);
         for (double[] v : CityEdgeTour.views(player.level(), around)) {
             if (v[4] == 60) { // el patio de cada ciudad
@@ -61,7 +67,7 @@ public final class ShopTour {
                 tour.step(1, tour::census);
             }
         }
-        tour.step(20, tour::visit);
+        tour.step(20, groceries ? tour::visitGroceries : tour::visit);
         ServerTickEvents.END_SERVER_TICK.register(server -> tour.tick());
     }
 
@@ -107,6 +113,7 @@ public final class ShopTour {
                 professions.put(v.getUUID(), job);
                 homes.put(v.getUUID(), v.position());
             }
+            if (job.equals("trapicheo:shopkeeper")) shopkeepers.add(v);
             if (job.equals("trapicheo:gunsmith")) keeper = v;
             if (job.startsWith("trapicheo:supplier")) supplier = v;
         }
@@ -198,6 +205,49 @@ public final class ShopTour {
         step(1, () -> log("descargado: {}", player.level().getEntity(keeper.getUUID()) == null));
         step(400, () -> goTo(shop.x, shop.y + 40, shop.z, 0, 90));
         step(20, () -> check("tras descargar y volver"));
+        step(20, () -> log("fin"));
+    }
+
+    /** Tiendas de ultramarinos: cada tendero de frente (y su género), los rasgos de Dealer a la vista (de pie) y el censo de géneros. */
+    private void visitGroceries() {
+        command("gamerule minecraft:advance_time false");
+        command("time set noon");
+        log("tenderos: {}", shopkeepers.size());
+        for (Villager v : shopkeepers) {
+            log("tendero en {}: {}", v.blockPosition().toShortString(), v.getOffers().stream()
+                    .map(o -> BuiltInRegistries.ITEM.getKey(o.getResult().getItem()).getPath()).toList());
+        }
+        for (int i = 0; i < Math.min(4, shopkeepers.size()); i++) {
+            Villager target = shopkeepers.get(i);
+            int n = i;
+            Vec3 at = target.position();
+            step(60, () -> goTo(at.x, at.y, at.z, 0, 0));
+            step(20, () -> { });
+            step(30, () -> face((Villager) player.level().getEntity(target.getUUID()), 2.6));
+            step(10, () -> CLIENT.add("shot tienda_" + n));
+            step(20, () -> ((Villager) player.level().getEntity(target.getUUID())).mobInteract(player, InteractionHand.MAIN_HAND));
+            step(10, () -> CLIENT.add("shot tienda_tratos_" + n));
+            step(10, () -> CLIENT.add("close"));
+        }
+        // los rasgos, de pie y a distancia de charla: todos en fila
+        Vec3 base = shopkeepers.isEmpty() ? player.position() : shopkeepers.get(0).position();
+        BlockPos row = BlockPos.containing(base).offset(0, 60, 0);
+        step(5, () -> {
+            command("fill %d %d %d %d %d %d minecraft:white_concrete".formatted(row.getX() - 2, row.getY() - 1, row.getZ() - 1,
+                    row.getX() + 12, row.getY() - 1, row.getZ() + 6));
+            for (int i = 0; i < LOOKS.length; i++) {
+                command(("summon minecraft:villager %d %d %d {NoAI:1b,Rotation:[0f,0f],Tags:[\"rasgo\"],VillagerData:{type:\"minecraft:plains\","
+                        + "profession:\"minecraft:nitwit\",level:1},\"fabric:attachments\":{\"trapicheo:dealer_look\":\"%s\",\"trapicheo:dealer_asked\":0L}}")
+                        .formatted(row.getX() + i * 2, row.getY(), row.getZ() + 3, LOOKS[i]));
+            }
+        });
+        step(30, () -> goTo(row.getX() + 5, row.getY(), row.getZ() - 1, 0, 5));
+        step(15, () -> CLIENT.add("shot rasgos_fila_3m"));
+        step(5, () -> goTo(row.getX() + 1, row.getY(), row.getZ() + 0.5, 0, 5));
+        step(15, () -> CLIENT.add("shot rasgos_cerca_a"));
+        step(5, () -> goTo(row.getX() + 7, row.getY(), row.getZ() + 0.5, 0, 5));
+        step(15, () -> CLIENT.add("shot rasgos_cerca_b"));
+        step(5, () -> command("kill @e[tag=rasgo]"));
         step(20, () -> log("fin"));
     }
 

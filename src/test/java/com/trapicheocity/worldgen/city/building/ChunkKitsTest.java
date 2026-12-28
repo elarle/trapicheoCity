@@ -123,6 +123,8 @@ class ChunkKitsTest {
             }
             assertTrue(kit.pieces(PieceRole.BAJO).stream().anyMatch(p -> p.variantName().contains("pasaje")), family + " pasaje");
             assertTrue(kit.pieces(PieceRole.BAJO).stream().anyMatch(p -> p.variantName().contains("armeria")), family + " armeria");
+            assertTrue(kit.pieces(PieceRole.BAJO).stream().anyMatch(p -> p.variantName().contains("tienda_colmado")), family + " colmado");
+            assertTrue(kit.pieces(PieceRole.BAJO).stream().anyMatch(p -> p.variantName().contains("tienda_curiosidades")), family + " curiosidades");
         }
         for (String q : List.of("patio_nw", "patio_ne", "patio_sw", "patio_se")) {
             BuildingKitDef kit = kits.get(q);
@@ -139,6 +141,7 @@ class ChunkKitsTest {
         int courtyards = 0;
         int passages = 0;
         int weapons = 0;
+        int groceries = 0;
         Set<String> quarters = new HashSet<>();
         for (int sz = 0; sz < MesaPlan.SIZE; sz++) {
             for (int sx = 0; sx < MesaPlan.SIZE; sx++) {
@@ -154,6 +157,10 @@ class ChunkKitsTest {
                         assertTrue(!corner, "el pasaje no va en las esquinas");
                     }
                     if (slot.variant().equals("armeria")) weapons++;
+                    if (slot.variant().startsWith("tienda_")) {
+                        groceries++;
+                        assertTrue(!corner, "las tiendas no van en las esquinas");
+                    }
                 } else {
                     courtyards++;
                     assertTrue(slot.kitId().startsWith("patio_"), slot.kitId());
@@ -167,6 +174,7 @@ class ChunkKitsTest {
         assertEquals(4, quarters.size());
         assertEquals(4, passages);
         assertEquals(1, weapons);
+        assertEquals(2, groceries, "dos portales con tiendas de ultramarinos");
     }
 
     @Test
@@ -177,6 +185,7 @@ class ChunkKitsTest {
             assertEquals(16, out.size());
             int passages = 0;
             int weapons = 0;
+            int groceries = 0;
             for (BuildingPlacement b : out) {
                 int sx = b.lotIndex() % 4;
                 int sz = b.lotIndex() / 4;
@@ -204,12 +213,14 @@ class ChunkKitsTest {
                 if (corner) assertTrue(bajo.contains("_esquina"), bajo);
                 if (bajo.contains("pasaje")) passages++;
                 if (bajo.contains("armeria")) weapons++;
+                if (bajo.contains("tienda_colmado") || bajo.contains("tienda_curiosidades")) groceries++;
                 for (BuildingPiecePlacement piece : p.subList(1, p.size())) {
                     assertEquals(corner, piece.templateId().getPath().contains("_esquina"), piece.templateId().getPath());
                 }
             }
             assertEquals(4, passages);
             assertEquals(1, weapons);
+            assertEquals(2, groceries);
         }
     }
 
@@ -234,7 +245,7 @@ class ChunkKitsTest {
             }
             assertEquals(Map.of("trapicheo:gunsmith", 1, "trapicheo:supplier", 2, "trapicheo:supplier_mushroom", 2,
                     "trapicheo:supplier_nebula", 2, "trapicheo:supplier_prisma", 2, "trapicheo:supplier_tech", 2,
-                    "trapicheo:supplier_flavor", 2), count, "semilla " + seed);
+                    "trapicheo:supplier_flavor", 2, "trapicheo:shopkeeper", 3), count, "semilla " + seed);
         }
     }
 

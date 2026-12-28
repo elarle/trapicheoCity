@@ -47,13 +47,20 @@ public record MesaPlan(List<MesaSlotPlan> slots) {
                 out.add(new MesaSlotPlan("patio_" + quarter, Facing.INWARDS, 0, 0));
             } else {
                 // los doce chunks del borde son edificios con la fachada hacia fuera; cuatro llevan un pasaje escondido al patio
-                // (no en las esquinas) y uno una armería
+                // (no en las esquinas) uno una armería y dos tiendas de ultramarinos
                 String variant = "";
                 if ((sx == 1 && sz == 0) || (sx == 2 && sz == SIZE - 1) || (sx == 0 && sz == 2) || (sx == SIZE - 1 && sz == 1)) {
                     variant = "pasaje";
                 }
                 if (sx == 2 && sz == 0) {
                     variant = "armeria";
+                }
+                // dos portales con tiendas de ultramarinos (tenderos de Trapicheo: colmado + herbolario, curiosidades + chuches)
+                if (sx == 1 && sz == SIZE - 1) {
+                    variant = "tienda_colmado";
+                }
+                if (sx == 0 && sz == 1) {
+                    variant = "tienda_curiosidades";
                 }
                 out.add(new MesaSlotPlan(FAMILIES[ringIndex(sx, sz) % FAMILIES.length], Facing.OUTWARDS, 1, 3, variant));
             }

@@ -58,7 +58,9 @@ FAMILIES = {
 # colores del toldo (2) y marco del escaparate
 SHOPS = {"panaderia": ("red", "white", "brown_terracotta"), "fruteria": ("green", "white", "green_terracotta"),
          "chuches": ("pink", "white", "magenta_terracotta"), "bazar": ("orange", "yellow", "orange_terracotta"),
-         "bar": ("brown", "orange", "dark_oak_planks"), "armas": ("gray", "black", "black_concrete")}
+         "bar": ("brown", "orange", "dark_oak_planks"), "armas": ("gray", "black", "black_concrete"),
+         "colmado": ("lime", "white", "oak_planks"), "herbolario": ("green", "yellow", "spruce_planks"),
+         "curiosidades": ("purple", "white", "purple_terracotta")}
 LOOT_FLAT = "trapicheocity:chests/piso"
 LOOT_SHOP = "trapicheocity:chests/tienda"
 LOOT_ARMS = "trapicheocity:chests/armeria"
@@ -771,6 +773,8 @@ def parapet(v, geo, fam):
 SUPPLIERS = ["trapicheo:supplier", "trapicheo:supplier_mushroom", "trapicheo:supplier_nebula", "trapicheo:supplier_prisma",
              "trapicheo:supplier_tech", "trapicheo:supplier_flavor"]
 SUPPLIER = ",".join(SUPPLIERS) + "|minecraft:nitwit"
+# Tenderos de ultramarinos de Trapicheo (ingredientes de mezcla, cada uno con su genero al azar); sin Trapicheo, aldeano verde.
+SHOPKEEPER = "trapicheo:shopkeeper|minecraft:nitwit"
 GUNSMITH = "trapicheo:gunsmith|minecraft:weaponsmith"  # la armeria: tendero de armas de Trapicheo (Strike Arsenal) o armero normal
 
 
@@ -844,7 +848,36 @@ def stock_armas(c):
     first(c, lootchest(c, 0, 7, "out", LOOT_ARMS))
 
 
-STOCK = {"panaderia": stock_panaderia, "fruteria": stock_fruteria, "chuches": stock_chuches, "bazar": stock_bazar,
+def stock_colmado(c):
+    """Ultramarinos: estanterias de barriles con sacos de heno y mercancia, mostrador de composteras y una caja de cambio."""
+    first(c, [(u, 9, 1, "barrel[facing=north]" if u % 2 == 0 else "hay_block") for u in range(c.W)]
+          + [(u, 9, 2, ["potted_red_mushroom", "lantern[hanging=false]", "potted_brown_mushroom"][u % 3]) for u in range(c.W)])
+    first(c, [(c.e, w, 1, f"barrel[facing={c.wf('hall')}]") for w in (6, 7, 8)]
+          + [(c.e, w, 2, "composter") for w in (6, 8)])
+    first(c, [(u, 1, 1, "barrel[facing=up]") for u in range(1, c.W - 1)])
+    c.v.set(c.X(1), c.l0 + 2, c.Z(1), "bell[facing=north,attachment=floor]")
+
+
+def stock_herbolario(c):
+    """Herbolario: macetas y composteras, un caldero y un soporte de pociones, plantas colgando del toldo interior."""
+    first(c, [(u, 9, 1, "composter" if u % 2 == 0 else "barrel[facing=north]") for u in range(c.W)]
+          + [(u, 9, 2, ["potted_fern", "potted_poppy", "potted_cornflower", "potted_azure_bluet"][u % 4]) for u in range(c.W)])
+    first(c, [(c.e, 6, 1, "cauldron"), (c.e, 7, 1, "brewing_stand"), (c.e, 8, 1, "composter")])
+    first(c, [(u, 1, 1, "barrel[facing=up]") for u in range(1, c.W - 1)]
+          + [(u, 1, 2, ["potted_dandelion", "potted_oxeye_daisy", "potted_allium"][u % 3]) for u in range(1, c.W - 1)])
+
+
+def stock_curiosidades(c):
+    """Bazar de curiosidades: estantes de libros, un atril, linternas y una mesa de cartografia con rarezas."""
+    first(c, [(u, 9, 1, "bookshelf") for u in range(c.W)] + [(u, 9, 2, "bookshelf" if u % 2 == 0 else "lantern[hanging=false]")
+                                                             for u in range(c.W)])
+    first(c, [(c.e, 6, 1, "cartography_table"), (c.e, 7, 1, "lectern[facing=west,has_book=false]"), (c.e, 8, 1, "fletching_table")])
+    first(c, [(u, 1, 1, "barrel[facing=up]") for u in range(1, c.W - 1)]
+          + [(u, 1, 2, ["potted_wither_rose", "lantern[hanging=false]", "potted_crimson_fungus"][u % 3]) for u in range(1, c.W - 1)])
+
+
+STOCK = {"colmado": stock_colmado, "herbolario": stock_herbolario, "curiosidades": stock_curiosidades,
+         "panaderia": stock_panaderia, "fruteria": stock_fruteria, "chuches": stock_chuches, "bazar": stock_bazar,
          "bar": stock_bar, "armas": stock_armas}
 
 
@@ -976,6 +1009,9 @@ def pick_kind(fam, variant_index, floor, side):
     return (sum(map(ord, fam)) + variant_index * 3 + floor * 2 + side) % len(FLAT_TYPES)
 
 
+KEEPER = {"armas": GUNSMITH, "colmado": SHOPKEEPER, "herbolario": SHOPKEEPER, "curiosidades": SHOPKEEPER}
+
+
 def make_bajo(fam, variant, vi, corner=False, left_shop=None, right_shop=None, passage_on=False):
     geo = Geo(corner)
     name = f"{fam}_bajo_{variant}"
@@ -993,7 +1029,7 @@ def make_bajo(fam, variant, vi, corner=False, left_shop=None, right_shop=None, p
     shop_flats = []
     for idx, fl in enumerate(geo.flats):
         if idx in shops:
-            vill.append(tuple(shop(v, geo, fam, fl, shops[idx])) + ((GUNSMITH,) if shops[idx] == "armas" else ()))
+            vill.append(tuple(shop(v, geo, fam, fl, shops[idx])) + ((KEEPER[shops[idx]],) if shops[idx] in KEEPER else ()))
             shop_flats.append(fl)
         else:
             vill.append(furnish_flat(v, geo, fam, 0, fl, pick_kind(fam, vi, 0, idx)))
@@ -1156,6 +1192,9 @@ def main():
         names.append(make_bajo(fam, "middle_tienda_chuches", 1, left_shop="chuches", right_shop="bazar"))
         names.append(make_bajo(fam, "middle_tienda_bar", 2, left_shop="bar"))
         names.append(make_bajo(fam, "middle_armeria", 0, left_shop="armas"))
+        # Solo salen si el plan del slot las pide (MesaPlan): dos portales por ciudad con tenderos de ultramarinos
+        names.append(make_bajo(fam, "middle_tienda_colmado", 1, left_shop="colmado", right_shop="herbolario"))
+        names.append(make_bajo(fam, "middle_tienda_curiosidades", 2, left_shop="curiosidades", right_shop="chuches"))
         names.append(make_azotea(fam, "esquina", corner=True))
         names.append(make_azotea(fam, "middle"))
     make_patio()

@@ -16,6 +16,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -83,13 +84,49 @@ public final class CityResidentsGameTests {
             }
             max = Math.max(max, price);
         }
-        helper.assertTrue(results.size() >= 3, "el tendero casi no vende nada: " + results);
+        helper.assertTrue(results.size() >= 2, "el tendero casi no vende nada: " + results);
+        helper.assertTrue(results.contains("trapicheo:baseball_bat") && results.contains("trapicheo:knife"), "faltan bate o navaja: " + results);
+        helper.assertTrue(!results.contains("trapicheo:baton"), "la porra solo la venden los policias: " + results);
         if (STRIKE) {
             helper.assertTrue(results.contains("strikearsenal:ak47") && results.contains("strikearsenal:awp"),
                     "faltan armas de Strike Arsenal: " + results);
             helper.assertTrue(max >= 10000, "el arma mas cara deberia costar miles: " + max);
         } else {
             helper.assertTrue(results.stream().noneMatch(r -> r.startsWith("strikearsenal:")), "vende armas que no existen");
+        }
+        helper.succeed();
+    }
+
+    /** Las tiendas de ultramarinos traen tenderos de Trapicheo con ingredientes al azar (sin armas); sin el mod, aldeanos verdes. */
+    @GameTest(maxTicks = 40)
+    public void groceryShopsGetShopkeepers(GameTestHelper helper) {
+        Set<Set<String>> stocks = new HashSet<>();
+        int keepers = 0;
+        for (String template : new String[]{"city/pisos/gris_bajo_middle_tienda_colmado", "city/pisos/ladrillo_bajo_middle_tienda_curiosidades"}) {
+            for (long seed = 0; seed < 6; seed++) {
+                List<Villager> found = spawn(helper, template, seed);
+                for (Villager v : found) {
+                    if (v.getVillagerData().profession().is(net.minecraft.world.entity.npc.villager.VillagerProfession.NITWIT)) continue;
+                    if (!TRAPICHEO) continue;
+                    if (profession(v).equals("trapicheo:shopkeeper")) {
+                        keepers++;
+                        Set<String> items = new TreeSet<>();
+                        for (MerchantOffer offer : v.getOffers()) {
+                            String id = BuiltInRegistries.ITEM.getKey(offer.getResult().getItem()).toString();
+                            helper.assertTrue(!id.equals("minecraft:air") && !id.startsWith("strikearsenal:") && !id.equals("trapicheo:baton")
+                                    && !id.equals("trapicheo:flavoring"), "el tendero vende algo raro: " + id);
+                            items.add(id);
+                        }
+                        helper.assertTrue(items.size() >= 4, "genero escaso: " + items);
+                        stocks.add(items);
+                    }
+                }
+                helper.getLevel().getEntities(EntityTypes.VILLAGER, AABB.of(box(helper)), v -> true).forEach(Villager::discard);
+            }
+        }
+        if (TRAPICHEO) {
+            helper.assertTrue(keepers >= 12, "tenderos de ultramarinos: " + keepers);
+            helper.assertTrue(stocks.size() >= 6, "los tenderos tienen casi el mismo genero: " + stocks.size());
         }
         helper.succeed();
     }
