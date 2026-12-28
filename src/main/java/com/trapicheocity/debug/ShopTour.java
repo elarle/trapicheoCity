@@ -218,17 +218,9 @@ public final class ShopTour {
                     .map(o -> BuiltInRegistries.ITEM.getKey(o.getResult().getItem()).getPath()).toList());
         }
         for (int i = 0; i < Math.min(4, shopkeepers.size()); i++) {
-            Villager target = shopkeepers.get(i);
-            int n = i;
-            Vec3 at = target.position();
-            step(60, () -> goTo(at.x, at.y, at.z, 0, 0));
-            step(20, () -> { });
-            step(30, () -> face((Villager) player.level().getEntity(target.getUUID()), 2.6));
-            step(10, () -> CLIENT.add("shot tienda_" + n));
-            step(20, () -> log("mobInteract -> {}", ((Villager) player.level().getEntity(target.getUUID())).mobInteract(player, InteractionHand.MAIN_HAND)));
-            step(10, () -> CLIENT.add("log"));
-            step(5, () -> CLIENT.add("shot tienda_tratos_" + n));
-            step(10, () -> CLIENT.add("close"));
+            UUID id = shopkeepers.get(i).getUUID();
+            enter(shopkeepers.get(i));
+            click(id, "tienda_" + i);
         }
         // los rasgos, de pie y a distancia de charla: todos en fila
         Vec3 base = shopkeepers.isEmpty() ? player.position() : shopkeepers.get(0).position();
@@ -244,12 +236,66 @@ public final class ShopTour {
         });
         step(30, () -> goTo(row.getX() + 5, row.getY(), row.getZ() - 1, 0, 5));
         step(15, () -> CLIENT.add("shot rasgos_fila_3m"));
-        step(5, () -> goTo(row.getX() + 1, row.getY(), row.getZ() + 0.5, 0, 5));
-        step(15, () -> CLIENT.add("shot rasgos_cerca_a"));
-        step(5, () -> goTo(row.getX() + 7, row.getY(), row.getZ() + 0.5, 0, 5));
-        step(15, () -> CLIENT.add("shot rasgos_cerca_b"));
+        for (int i = 0; i < LOOKS.length; i++) {
+            int n = i;
+            step(8, () -> goTo(row.getX() + n * 2 + 0.5, row.getY(), row.getZ() + 1.6, 0, 8));
+            step(4, () -> CLIENT.add("shot rasgo_de_pie_" + LOOKS[n]));
+        }
         step(5, () -> command("kill @e[tag=rasgo]"));
+        if (!shopkeepers.isEmpty()) {
+            recruit(shopkeepers.getFirst());
+        }
         step(20, () -> log("fin"));
+    }
+
+    private Villager villager(UUID id) {
+        return (Villager) player.level().getEntity(id);
+    }
+
+    /** Va a la tienda y espera a que esté cargada (el jugador, sin gravedad, donde el tendero). */
+    private void enter(Villager target) {
+        Vec3 at = target.position();
+        step(80, () -> goTo(at.x, at.y, at.z, 0, 0));
+    }
+
+    /** Se pone delante del aldeano y hace clic derecho de verdad (la tecla de usar del cliente); captura antes y después. */
+    private void click(UUID id, String shot) {
+        step(6, () -> face(villager(id), 1.8));
+        step(2, () -> CLIENT.add("shot " + shot));
+        step(6, () -> face(villager(id), 1.8));
+        step(2, () -> CLIENT.add("use on"));
+        step(15, () -> CLIENT.add("use off"));
+        step(1, () -> log("{}: menu del servidor {}, comerciando {}", shot, player.containerMenu.getClass().getSimpleName(), villager(id).isTrading()));
+        step(5, () -> CLIENT.add("log"));
+        step(5, () -> CLIENT.add("shot " + shot + "_clic"));
+        step(10, () -> CLIENT.add("close"));
+    }
+
+    /** Contrata a un tendero con el contrato de Dealer y comprueba que abre su menú, sigue vendiendo (agachado) y no sale de la tienda. */
+    private void recruit(Villager target) {
+        UUID id = target.getUUID();
+        enter(target);
+        step(5, () -> command("data merge entity " + id + " {\"fabric:attachments\":{\"trapicheo:dealer_look\":\"earring\"}}"));
+        step(5, () -> command("item replace entity @a hotbar.0 with trapicheo:dealer_contract[trapicheo:dealer_cut=60]"));
+        step(5, () -> CLIENT.add("slot 0"));
+        click(id, "contrato");
+        step(5, () -> command("clear @a"));
+        click(id, "dealer");
+        step(5, () -> CLIENT.add("sneak on"));
+        click(id, "dealer_agachado");
+        step(5, () -> CLIENT.add("sneak off"));
+        Vec3 shop = target.position();
+        step(20, () -> goTo(shop.x, shop.y + 40, shop.z, 0, 90));
+        step(1, () -> command("gamerule minecraft:advance_time true"));
+        step(14100, () -> command("tick sprint 14000"));
+        step(5, () -> check("de noche"));
+        step(5, () -> log("contratado: {} a {} bloques de su sitio, {} tratos", profession(villager(id)),
+                villager(id).position().distanceTo(homes.get(id)), villager(id).getOffers().size()));
+        step(5, () -> command("gamerule minecraft:advance_time false"));
+        step(20, () -> command("time set noon"));
+        enter(target);
+        step(6, () -> face(villager(id), 1.8));
+        step(10, () -> CLIENT.add("shot dealer_despues"));
     }
 
     /** Compra como un jugador: pone los billetes con el botón del trato y recoge el resultado. */

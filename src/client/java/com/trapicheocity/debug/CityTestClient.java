@@ -85,6 +85,7 @@ public final class CityTestClient implements ClientModInitializer {
                 }
             }
             case "fire" -> client.options.keyAttack.setDown(parts[1].equals("on"));
+            case "use" -> client.options.keyUse.setDown(parts[1].equals("on"));
             case "log" -> TrapicheoCity.LOGGER.info("[armeria] pantalla del cliente: {}", client.gui.screen());
             case "shot" -> Screenshot.grab(client.gameDirectory, "armeria_" + parts[1] + ".png", client.gameRenderer.mainRenderTarget(), 1, text -> { });
             case "sneak" -> client.options.keyShift.setDown(parts[1].equals("on"));

@@ -60,7 +60,7 @@ primera que exista en el juego (`BuildingVillagers.resolveProfession`); sin ning
 * **Tiendas de ultramarinos** (`*_bajo_middle_tienda_colmado`: colmado + herbolario; `*_bajo_middle_tienda_curiosidades`: curiosidades + chuches; 8 plantillas):
   `trapicheo:shopkeeper|minecraft:nitwit`, tendero de Trapicheo que vende ingredientes de mezcla (unos cuantos al azar, que cambian cada dos dias; sin
   Trapicheo, aldeano verde). Como la armeria, solo salen si el plan del slot las pide (`MesaPlan`: slots (1,3) y (0,1)), asi que hay 3 tenderos por ciudad. Su
-  celda tiene probabilidad 1.0. Suelo a cuadros, toldo a rayas y mercancia a juego (`stock_colmado`, `stock_herbolario`, `stock_curiosidades`).
+  celda tiene probabilidad 1.0. Recorrido con ventana (tratos, rasgos, contratar a un tendero y una noche): `./gradlew runCity -Dtour=tiendas -Pdevmods=...`. Suelo a cuadros, toldo a rayas y mercancia a juego (`stock_colmado`, `stock_herbolario`, `stock_curiosidades`).
 * Todos los vecinos llevan la etiqueta de entidad `trapicheocity:resident` (texto plano). Trapicheo (`CityResidents`) les da hogar y
   experiencia para que sus Proveedores/tendero no se vayan ni pierdan la profesion. Ninguno de los dos mods usa clases del otro:
   `fabric.mod.json` solo los *sugiere* (`suggests`).

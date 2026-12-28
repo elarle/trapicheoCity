@@ -10,9 +10,9 @@ public class TrapicheoCityClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		// Solo desarrollo (-Dtrapicheo.tour=true): el servidor del recorrido teletransporta al jugador a puntos fijos
 		// cada 160 ticks; aquí se sacan capturas (carpeta run-city/screenshots) sin menús ni interfaz de por medio.
-		// El de la armería (-Dtour=armeria) no pasa por aquí: enseña menús y pide él las capturas (CityTestClient).
+		// Los de las tiendas (-Dtour=armeria, -Dtour=tiendas) no pasan por aquí: enseñan menús y piden ellos las capturas (CityTestClient).
 		String tour = System.getProperty("trapicheo.tour", "false");
-		if (!"false".equals(tour) && !"armeria".equals(tour)) {
+		if (!java.util.Set.of("false", "armeria", "tiendas").contains(tour)) {
 			int[] ticks = {0};
 			ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 				if (mc.level == null || mc.player == null) {
