@@ -767,9 +767,11 @@ def parapet(v, geo, fam):
 
 
 # Proveedores de Trapicheo que viven en algunos pisos (profesion "a|b": la primera que exista; sin Trapicheo, aldeano verde).
-SUPPLIERS = ["trapicheo:supplier"] * 3 + ["trapicheo:supplier_mushroom", "trapicheo:supplier_nebula", "trapicheo:supplier_prisma",
-                                          "trapicheo:supplier_tech", "trapicheo:supplier_flavor", "trapicheo:supplier_arms"]
-SUPPLIER_SHARE = 0.12  # parte de los pisos con un Proveedor en vez de un aldeano verde
+# Fuera de las ciudades solo quedan las casas del Proveedor de Kush: los demas Proveedores (setas, nebula, prisma, tecnologia,
+# sabores) solo viven aqui, en los pisos, asi que salen todos con el mismo peso.
+SUPPLIERS = ["trapicheo:supplier", "trapicheo:supplier_mushroom", "trapicheo:supplier_nebula", "trapicheo:supplier_prisma",
+             "trapicheo:supplier_tech", "trapicheo:supplier_flavor"]
+SUPPLIER_SHARE = 0.16  # parte de los pisos con un Proveedor en vez de un aldeano verde
 GUNSMITH = "trapicheo:gunsmith|minecraft:weaponsmith"  # la armeria: tendero de armas de Trapicheo (Strike Arsenal) o armero normal
 
 
