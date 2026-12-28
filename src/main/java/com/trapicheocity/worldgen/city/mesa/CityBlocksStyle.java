@@ -70,7 +70,7 @@ public final class CityBlocksStyle implements MesaDistrictStyle {
 
     @Override
     public String professionOf(String pieceId) {
-        return pieceId.startsWith(WEAPONS_SHOP_PREFIX) ? "minecraft:weaponsmith" : null;
+        return pieceId.startsWith(WEAPONS_SHOP_PREFIX) ? "trapicheo:gunsmith|minecraft:weaponsmith" : null;
     }
 
     @Override

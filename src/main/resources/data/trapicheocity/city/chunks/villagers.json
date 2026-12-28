@@ -60,7 +60,7 @@
     4,
     1,
     12,
-    "minecraft:weaponsmith"
+    "trapicheo:gunsmith|minecraft:weaponsmith"
    ],
    [
     12,
@@ -110,7 +110,8 @@
    [
     4,
     1,
-    8
+    8,
+    "trapicheo:supplier|minecraft:nitwit"
    ],
    [
     12,
@@ -205,12 +206,14 @@
    [
     12,
     5,
-    7
+    7,
+    "trapicheo:supplier|minecraft:nitwit"
    ],
    [
     4,
     1,
-    12
+    12,
+    "trapicheo:supplier_tech|minecraft:nitwit"
    ],
    [
     12,
@@ -325,12 +328,14 @@
    [
     12,
     1,
-    8
+    8,
+    "trapicheo:supplier|minecraft:nitwit"
    ],
    [
     3,
     5,
-    7
+    7,
+    "trapicheo:supplier_prisma|minecraft:nitwit"
    ],
    [
     12,
@@ -401,7 +406,7 @@
     4,
     1,
     12,
-    "minecraft:weaponsmith"
+    "trapicheo:gunsmith|minecraft:weaponsmith"
    ],
    [
     12,
@@ -451,7 +456,8 @@
    [
     4,
     1,
-    12
+    12,
+    "trapicheo:supplier_flavor|minecraft:nitwit"
    ],
    [
     12,
@@ -466,7 +472,8 @@
    [
     4,
     5,
-    12
+    12,
+    "trapicheo:supplier_flavor|minecraft:nitwit"
    ],
    [
     12,
@@ -501,7 +508,8 @@
    [
     4,
     1,
-    12
+    12,
+    "trapicheo:supplier|minecraft:nitwit"
    ],
    [
     12,
@@ -521,7 +529,8 @@
    [
     12,
     5,
-    8
+    8,
+    "trapicheo:supplier_arms|minecraft:nitwit"
    ],
    [
     4,
@@ -541,7 +550,8 @@
    [
     4,
     5,
-    8
+    8,
+    "trapicheo:supplier_nebula|minecraft:nitwit"
    ],
    [
     13,
@@ -551,7 +561,8 @@
    [
     4,
     1,
-    12
+    12,
+    "trapicheo:supplier|minecraft:nitwit"
    ],
    [
     12,
@@ -581,7 +592,8 @@
    [
     9,
     1,
-    8
+    8,
+    "trapicheo:supplier_flavor|minecraft:nitwit"
    ],
    [
     9,
@@ -721,7 +733,8 @@
    [
     9,
     1,
-    12
+    12,
+    "trapicheo:supplier_flavor|minecraft:nitwit"
    ]
   ],
   "chance": 0.6
@@ -742,7 +755,7 @@
     4,
     1,
     12,
-    "minecraft:weaponsmith"
+    "trapicheo:gunsmith|minecraft:weaponsmith"
    ],
    [
     12,
@@ -762,7 +775,8 @@
    [
     13,
     5,
-    7
+    7,
+    "trapicheo:supplier_prisma|minecraft:nitwit"
    ],
    [
     4,
@@ -892,7 +906,8 @@
    [
     4,
     1,
-    12
+    12,
+    "trapicheo:supplier_tech|minecraft:nitwit"
    ],
    [
     12,
@@ -922,7 +937,8 @@
    [
     9,
     1,
-    8
+    8,
+    "trapicheo:supplier_tech|minecraft:nitwit"
    ],
    [
     8,
@@ -952,12 +968,14 @@
    [
     3,
     1,
-    7
+    7,
+    "trapicheo:supplier_nebula|minecraft:nitwit"
    ],
    [
     12,
     1,
-    7
+    7,
+    "trapicheo:supplier|minecraft:nitwit"
    ],
    [
     4,
@@ -982,7 +1000,8 @@
    [
     12,
     1,
-    8
+    8,
+    "trapicheo:supplier_nebula|minecraft:nitwit"
    ],
    [
     3,
@@ -1027,7 +1046,8 @@
    [
     9,
     5,
-    12
+    12,
+    "trapicheo:supplier_nebula|minecraft:nitwit"
    ],
    [
     8,
@@ -1083,7 +1103,7 @@
     4,
     1,
     12,
-    "minecraft:weaponsmith"
+    "trapicheo:gunsmith|minecraft:weaponsmith"
    ],
    [
     12,
@@ -1128,7 +1148,8 @@
    [
     12,
     5,
-    8
+    8,
+    "trapicheo:supplier|minecraft:nitwit"
    ],
    [
     3,
@@ -1158,7 +1179,8 @@
    [
     4,
     1,
-    8
+    8,
+    "trapicheo:supplier_mushroom|minecraft:nitwit"
    ],
    [
     12,
@@ -1233,7 +1255,8 @@
    [
     4,
     1,
-    12
+    12,
+    "trapicheo:supplier_prisma|minecraft:nitwit"
    ],
    [
     12,
@@ -1268,7 +1291,8 @@
    [
     9,
     5,
-    8
+    8,
+    "trapicheo:supplier_nebula|minecraft:nitwit"
    ]
   ],
   "chance": 0.6
@@ -1323,7 +1347,8 @@
    [
     12,
     1,
-    8
+    8,
+    "trapicheo:supplier_prisma|minecraft:nitwit"
    ],
    [
     4,

@@ -110,7 +110,7 @@ class CityBlocksStyleTest {
         for (MesaPlan plan : plans()) {
             long weapons = plan.pieces().stream().filter(p -> p.spec().id().startsWith("shop_weapons")).count();
             assertEquals(1, weapons, "una armería por meseta");
-            assertEquals("minecraft:weaponsmith", STYLE.professionOf("shop_weapons_w8_f3_brick"));
+            assertEquals("trapicheo:gunsmith|minecraft:weaponsmith", STYLE.professionOf("shop_weapons_w8_f3_brick"));
             assertTrue(plan.pieces().stream().filter(p -> p.spec().id().startsWith("shop_")).count() >= 5, "comercios de barrio");
         }
     }

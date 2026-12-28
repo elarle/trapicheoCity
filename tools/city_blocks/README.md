@@ -28,4 +28,4 @@ Cada manzana de 26x26 es un bloque de pisos: anillo de edificios de 9 de fondo (
 patio interior de 8x8 sin acceso desde la calle. Cada edificio tiene portal con escalera en U hasta la azotea y una vivienda
 por planta; los `*_patio` tienen el pasillo del portal de punta a punta con puerta al patio. Comercios de barrio
 (`shop_<tipo>_w{8,10}_f{3..5}_{brick,sand}`: panadería, frutería, chuches, bazar, bar) y una armería (`shop_weapons_*`) por meseta,
-cuyo tendero es `minecraft:weaponsmith`. Piezas decorativas: `fountain`, `bush`, `bench`, `planter`, `street_lamp`.
+cuyo tendero es `trapicheo:gunsmith|minecraft:weaponsmith` (el de Trapicheo si está; si no, el armero normal). Piezas decorativas: `fountain`, `bush`, `bench`, `planter`, `street_lamp`.

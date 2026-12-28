@@ -241,7 +241,7 @@ class ChunkKitsTest {
                 assertTrue(solid.contains(x + "," + (y - 1) + "," + z), file + " sin suelo bajo " + x + "," + y + "," + z);
                 assertTrue(!solid.contains(x + "," + y + "," + z) && !solid.contains(x + "," + (y + 1) + "," + z),
                         file + " aldeano atrapado en " + x + "," + y + "," + z);
-                if (a.size() > 3 && a.get(3).getAsString().equals("minecraft:weaponsmith")) weaponsmiths++;
+                if (a.size() > 3 && a.get(3).getAsString().startsWith("trapicheo:gunsmith|")) weaponsmiths++;
             }
         }
         assertEquals(4, weaponsmiths, "un armero por familia de edificio");

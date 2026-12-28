@@ -161,10 +161,11 @@ public final class MesaDistrictDecorator implements ChunkDecorator {
             // pazguatos (aldeano verde) por defecto, que no reclaman puestos de trabajo ni cambian de oficio.
             String own = style.professionOf(spawn.pieceId());
             ResourceKey<VillagerProfession> chosen = own == null ? profession
-                    : ResourceKey.create(Registries.VILLAGER_PROFESSION, Identifier.parse(own));
+                    : com.trapicheocity.worldgen.city.building.BuildingVillagers.resolveProfession(own);
             villager.setVillagerData(villager.getVillagerData()
                     .withType(level.registryAccess(), style.plainsVillagers() ? VillagerType.PLAINS : VillagerType.TAIGA)
                     .withProfession(level.registryAccess(), chosen));
+            villager.addTag(com.trapicheocity.worldgen.city.building.BuildingVillagers.RESIDENT_TAG);
             villager.setPersistenceRequired();
             level.addFreshEntityWithPassengers(villager);
         }

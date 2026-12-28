@@ -44,3 +44,20 @@ cristal: a la altura de la ventana el mueble se corta y queda una maceta.
   del patio. `./gradlew runGameTest` (`cushionsHaveSupportAndSurvive`) comprueba que tienen apoyo y sobreviven al chequeo del motor.
 * Sofas con losas de lana de colores (`<color>_wool_slab`), estantes de pared con objetos (`<madera>_shelf`) sobre los muebles de la
   pared exterior, y en el patio `bush`, `wildflowers`, `golden_dandelion` y `firefly_bush`.
+
+## Aldeanos y convivencia con Trapicheo / Strike Arsenal
+`villagers.json` da, por plantilla, las celdas de aparicion y su profesion. La profesion es una lista `"a|b|c"` de ids: sale la
+primera que exista en el juego (`BuildingVillagers.resolveProfession`); sin ninguna, aldeano verde.
+
+* **Pisos**: ~12 % de las celdas de piso son un Proveedor de Trapicheo (`trapicheo:supplier`, `_mushroom`, `_nebula`, `_prisma`,
+  `_tech`, `_flavor`, `_arms`, escogido por hash de plantilla y celda en `flat_profession`) con `|minecraft:nitwit` de reserva. El
+  resto, aldeanos verdes: son los candidatos a Dealer de Trapicheo (rasgo discreto, ver su `DealerLook`; la ciudad no hace nada).
+* **Armeria** (`*_bajo_middle_armeria`, 4 plantillas, una por familia): `trapicheo:gunsmith|minecraft:weaponsmith`. Con Trapicheo
+  es su tendero de armas (tratos de datos de Trapicheo: bate, navaja y porra siempre; con `strikearsenal`, las 52 armas de Strike
+  Arsenal, todo pagado con billetes de Trapicheo y muy caro); sin el, el armero normal. El estilo `city_blocks` (`shop_weapons*`) igual.
+* Todos los vecinos llevan la etiqueta de entidad `trapicheocity:resident` (texto plano). Trapicheo (`CityResidents`) les da hogar y
+  experiencia para que sus Proveedores/tendero no se vayan ni pierdan la profesion. Ninguno de los dos mods usa clases del otro:
+  `fabric.mod.json` solo los *sugiere* (`suggests`).
+* Pruebas (`CityResidentsGameTests`, se ejecutan con y sin los otros mods):
+  `./gradlew runGameTest` (solo la ciudad) y `./gradlew runGameTest -Pdevmods=/ruta/trapicheo.jar,/ruta/strikearsenal.jar`
+  (tambien `runCity`). Strike Arsenal es All Rights Reserved: **no** se incluye, ni se sube, ni se guarda en el repositorio.

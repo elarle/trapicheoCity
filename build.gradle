@@ -86,6 +86,15 @@ loom {
 	}
 }
 
+// Mods opcionales para probar la convivencia (sin dependencia dura): Trapicheo y Strike Arsenal (este, de licencia All Rights
+// Reserved: no se incluye ni se sube). Se pasan como jars sueltos en las pruebas y en la ventana de pruebas:
+//   ./gradlew runGameTest -Pdevmods=/ruta/trapicheo.jar,/ruta/strikearsenal.jar     (también en runCity)
+// Sin -Pdevmods el mod va solo, como cuando el jugador no tiene los otros.
+def devMods = ((project.findProperty("devmods") ?: "") as String).split(",").findAll { it }.collect { file(it) }
+tasks.matching { it.name == "runGameTest" || it.name == "runCity" }.configureEach {
+    classpath(files(devMods))
+}
+
 // Mundo nuevo en cada ejecución: si no, se arrastran bloques, aldeanos y miles de chunks forzados de la anterior.
 tasks.matching { it.name == "runGameTest" }.configureEach {
 	def world = file("build/run/gameTest/world")

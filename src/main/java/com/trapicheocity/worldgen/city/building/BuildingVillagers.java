@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.trapicheocity.worldgen.city.asset.ScatterRandom;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -33,10 +34,17 @@ import java.util.Map;
  * profesión están en {@code data/trapicheocity/city/chunks/villagers.json} (generado por tools/city_chunks), indexadas por
  * plantilla (celdas en coordenadas de la plantilla, antes de girar). Por defecto son aldeanos verdes (pazguatos), los
  * candidatos a dealer del mod principal; sin nombre ni etiqueta.
+ *
+ * <p>Convivencia con el mod Trapicheo (sin dependencia dura en ningún sentido): la profesión de una celda es una lista
+ * "a|b|c" de ids de texto y sale la primera que exista en el juego ("trapicheo:supplier_tech|minecraft:nitwit": Proveedor
+ * si está Trapicheo, aldeano verde si no). Todos los vecinos llevan la etiqueta {@value #RESIDENT_TAG}, y Trapicheo, si
+ * está, les da hogar a los suyos ({@code CityResidents}) y decide quiénes de los verdes son Dealers.</p>
  */
 public final class BuildingVillagers {
     private static final String RESOURCE = "/data/trapicheocity/city/chunks/villagers.json";
     private static final String DEFAULT_PROFESSION = "minecraft:nitwit";
+    /** Etiqueta de entidad (texto plano) de los vecinos de la ciudad; la lee Trapicheo si está. */
+    public static final String RESIDENT_TAG = "trapicheocity:resident";
     private static final Map<String, Entry> ENTRIES = load();
 
     private record Cell(int x, int y, int z, String profession) {}
@@ -44,6 +52,11 @@ public final class BuildingVillagers {
     private record Entry(double chance, List<Cell> cells) {}
 
     private BuildingVillagers() {}
+
+    /** @return las plantillas que llevan aldeanos (ids de la forma {@code city/pisos/<nombre>}) */
+    public static java.util.Set<String> templates() {
+        return ENTRIES.keySet();
+    }
 
     private static Map<String, Entry> load() {
         Map<String, Entry> map = new HashMap<>();
@@ -66,14 +79,27 @@ public final class BuildingVillagers {
         return Map.copyOf(map);
     }
 
+    /**
+     * @param spec ids separados por "|"
+     * @return la primera profesión de la lista que está registrada; si ninguna, el aldeano verde
+     */
+    public static ResourceKey<VillagerProfession> resolveProfession(String spec) {
+        for (String part : spec.split("\\|")) {
+            Identifier id = Identifier.tryParse(part.trim());
+            if (id != null && BuiltInRegistries.VILLAGER_PROFESSION.containsKey(id)) {
+                return ResourceKey.create(Registries.VILLAGER_PROFESSION, id);
+            }
+        }
+        return ResourceKey.create(Registries.VILLAGER_PROFESSION, Identifier.parse(DEFAULT_PROFESSION));
+    }
+
     /** Aparece, dentro del chunk actual, cada aldeano de la plantilla (con su probabilidad, determinista). */
-    static void spawn(WorldGenLevel level, Identifier templateId, StructurePlaceSettings settings, BlockPos origin,
+    public static void spawn(WorldGenLevel level, Identifier templateId, StructurePlaceSettings settings, BlockPos origin,
                       BoundingBox chunk, long seed) {
         Entry entry = ENTRIES.get(templateId.getPath());
         if (entry == null) return;
         for (Cell cell : entry.cells()) {
-            ResourceKey<VillagerProfession> profession = ResourceKey.create(Registries.VILLAGER_PROFESSION,
-                    Identifier.parse(cell.profession()));
+            ResourceKey<VillagerProfession> profession = resolveProfession(cell.profession());
             BlockPos pos = StructureTemplate.calculateRelativePosition(settings, new BlockPos(cell.x(), cell.y(), cell.z()))
                     .offset(origin);
             if (!chunk.isInside(pos)) continue;
@@ -87,6 +113,7 @@ public final class BuildingVillagers {
             villager.setVillagerData(villager.getVillagerData()
                     .withType(level.registryAccess(), VillagerType.PLAINS)
                     .withProfession(level.registryAccess(), profession));
+            villager.addTag(RESIDENT_TAG);
             villager.setPersistenceRequired();
             level.addFreshEntityWithPassengers(villager);
         }

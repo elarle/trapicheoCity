@@ -26,6 +26,7 @@ motor exige aire hasta 1,95 sobre el destino de cada salto en la celda de salida
 escalon y los rellenos de los pisos altos no cuelgan sobre el descansillo. Colocar las piezas de arriba abajo (BuildingPlacer):
 los faroles del ultimo piso cuelgan de la losa de la pieza de encima, que debe existir ya.
 """
+import hashlib
 import json
 import os
 import sys
@@ -765,6 +766,21 @@ def parapet(v, geo, fam):
         v.set(x, 2, z, "lantern[hanging=false]")
 
 
+# Proveedores de Trapicheo que viven en algunos pisos (profesion "a|b": la primera que exista; sin Trapicheo, aldeano verde).
+SUPPLIERS = ["trapicheo:supplier"] * 3 + ["trapicheo:supplier_mushroom", "trapicheo:supplier_nebula", "trapicheo:supplier_prisma",
+                                          "trapicheo:supplier_tech", "trapicheo:supplier_flavor", "trapicheo:supplier_arms"]
+SUPPLIER_SHARE = 0.12  # parte de los pisos con un Proveedor en vez de un aldeano verde
+GUNSMITH = "trapicheo:gunsmith|minecraft:weaponsmith"  # la armeria: tendero de armas de Trapicheo (Strike Arsenal) o armero normal
+
+
+def flat_profession(name, cell):
+    """Profesion de un aldeano de piso, determinista por plantilla y celda: casi todos verdes (None), algunos Proveedores."""
+    h = int(hashlib.md5(f"{name}:{cell[0]},{cell[1]},{cell[2]}".encode()).hexdigest(), 16)
+    if (h % 1000) / 1000.0 >= SUPPLIER_SHARE:
+        return None
+    return SUPPLIERS[(h // 1000) % len(SUPPLIERS)] + "|minecraft:nitwit"
+
+
 def add_vill(name, cell, chance=1.0, profession=None):
     ent = VILL.setdefault(f"city/pisos/{name}", {"chance": chance, "cells": []})
     ent["chance"] = min(ent["chance"], chance)
@@ -983,14 +999,15 @@ def make_bajo(fam, variant, vi, corner=False, left_shop=None, right_shop=None, p
     shop_flats = []
     for idx, fl in enumerate(geo.flats):
         if idx in shops:
-            vill.append(tuple(shop(v, geo, fam, fl, shops[idx])) + (("minecraft:weaponsmith",) if shops[idx] == "armas" else ()))
+            vill.append(tuple(shop(v, geo, fam, fl, shops[idx])) + ((GUNSMITH,) if shops[idx] == "armas" else ()))
             shop_flats.append(fl)
         else:
             vill.append(furnish_flat(v, geo, fam, 0, fl, pick_kind(fam, vi, 0, idx)))
     facade(v, geo, fam, 0, 0, shop_flats)
     entrance(v, geo, fam)
     for idx, fl in enumerate(geo.flats):  # primer piso
-        add_vill(name, furnish_flat(v, geo, fam, 4, fl, pick_kind(fam, vi, 1, idx)), 0.6)
+        cell = furnish_flat(v, geo, fam, 4, fl, pick_kind(fam, vi, 1, idx))
+        add_vill(name, cell, 0.6, flat_profession(name, cell))
     facade(v, geo, fam, 4, 4)
     side_lamps(v, geo)
     if passage_on:
@@ -999,7 +1016,7 @@ def make_bajo(fam, variant, vi, corner=False, left_shop=None, right_shop=None, p
     v.write(name)
     flush_cush(name)
     for c in vill:
-        add_vill(name, c[:3], 1.0, c[3] if len(c) > 3 else None)
+        add_vill(name, c[:3], 1.0, c[3] if len(c) > 3 else flat_profession(name, c[:3]))
     return name
 
 
@@ -1011,7 +1028,8 @@ def make_medio(fam, variant, vi, corner=False):
     for fi, l0 in enumerate((0, 4)):
         hall(v, geo, l0)
         for idx, fl in enumerate(geo.flats):
-            add_vill(name, furnish_flat(v, geo, fam, l0, fl, pick_kind(fam, vi, 2 + fi, idx)), 0.6)
+            cell = furnish_flat(v, geo, fam, l0, fl, pick_kind(fam, vi, 2 + fi, idx))
+            add_vill(name, cell, 0.6, flat_profession(name, cell))
         facade(v, geo, fam, l0, G_MEDIO + l0)
     autolight(v, geo, H_MEDIO)
     v.write(name)
