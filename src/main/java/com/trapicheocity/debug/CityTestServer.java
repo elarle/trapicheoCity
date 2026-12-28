@@ -82,6 +82,7 @@ public final class CityTestServer implements ModInitializer {
 
         switch (System.getProperty("trapicheo.tour", "false")) {
             case "true" -> startTour(player, pos);
+            case "armeria" -> ShopTour.start(player, pos);
             case "bordes" -> play(player, CityEdgeTour.views(level, pos), () -> {});
             default -> { }
         }

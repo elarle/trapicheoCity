@@ -55,9 +55,11 @@ primera que exista en el juego (`BuildingVillagers.resolveProfession`); sin ning
 * **Armeria** (`*_bajo_middle_armeria`, 4 plantillas, una por familia): `trapicheo:gunsmith|minecraft:weaponsmith`. Con Trapicheo
   es su tendero de armas (tratos de datos de Trapicheo: bate, navaja y porra siempre; con `strikearsenal`, las 52 armas de Strike
   Arsenal, todo pagado con billetes de Trapicheo y muy caro); sin el, el armero normal. El estilo `city_blocks` (`shop_weapons*`) igual.
+  Su celda lleva un quinto valor, la probabilidad propia (1.0): la tienda nunca se queda sin tendero (el resto usa la `chance` de la plantilla).
 * Todos los vecinos llevan la etiqueta de entidad `trapicheocity:resident` (texto plano). Trapicheo (`CityResidents`) les da hogar y
   experiencia para que sus Proveedores/tendero no se vayan ni pierdan la profesion. Ninguno de los dos mods usa clases del otro:
   `fabric.mod.json` solo los *sugiere* (`suggests`).
 * Pruebas (`CityResidentsGameTests`, se ejecutan con y sin los otros mods):
   `./gradlew runGameTest` (solo la ciudad) y `./gradlew runGameTest -Pdevmods=/ruta/trapicheo.jar,/ruta/strikearsenal.jar`
-  (tambien `runCity`). Strike Arsenal es All Rights Reserved: **no** se incluye, ni se sube, ni se guarda en el repositorio.
+  (tambien `runCity`). Con ventana, `./gradlew -Dtour=armeria runCity -Pdevmods=...` hace el censo, visita la armeria, compra, fotografia los rasgos
+  de Dealer y comprueba tras un dia de juego y una descarga de chunks que nadie pierde el oficio (`ShopTour`, registro `[armeria]`). Strike Arsenal es All Rights Reserved: **no** se incluye, ni se sube, ni se guarda en el repositorio.

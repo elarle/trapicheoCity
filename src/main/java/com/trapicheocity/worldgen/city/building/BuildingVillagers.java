@@ -47,9 +47,9 @@ public final class BuildingVillagers {
     public static final String RESIDENT_TAG = "trapicheocity:resident";
     private static final Map<String, Entry> ENTRIES = load();
 
-    private record Cell(int x, int y, int z, String profession) {}
+    private record Cell(int x, int y, int z, String profession, double chance) {}
 
-    private record Entry(double chance, List<Cell> cells) {}
+    private record Entry(List<Cell> cells) {}
 
     private BuildingVillagers() {}
 
@@ -65,13 +65,15 @@ public final class BuildingVillagers {
             JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
             for (Map.Entry<String, JsonElement> e : root.entrySet()) {
                 JsonObject o = e.getValue().getAsJsonObject();
+                double chance = o.has("chance") ? o.get("chance").getAsDouble() : 1.0; // la de la plantilla; una celda puede llevar la suya
                 List<Cell> cells = new ArrayList<>();
                 for (JsonElement c : o.getAsJsonArray("cells")) {
                     JsonArray a = c.getAsJsonArray();
                     cells.add(new Cell(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(),
-                            a.size() > 3 ? a.get(3).getAsString() : DEFAULT_PROFESSION));
+                            a.size() > 3 ? a.get(3).getAsString() : DEFAULT_PROFESSION,
+                            a.size() > 4 ? a.get(4).getAsDouble() : chance));
                 }
-                map.put(e.getKey(), new Entry(o.has("chance") ? o.get("chance").getAsDouble() : 1.0, List.copyOf(cells)));
+                map.put(e.getKey(), new Entry(List.copyOf(cells)));
             }
         } catch (IOException ex) {
             throw new IllegalStateException("Cannot read " + RESOURCE, ex);
@@ -104,7 +106,7 @@ public final class BuildingVillagers {
                     .offset(origin);
             if (!chunk.isInside(pos)) continue;
             long h = ScatterRandom.mix64(seed ^ ScatterRandom.mix64(pos.asLong()));
-            if (entry.chance() < 1.0 && ((h >>> 11) * 0x1.0p-53) >= entry.chance()) continue;
+            if (cell.chance() < 1.0 && ((h >>> 11) * 0x1.0p-53) >= cell.chance()) continue;
             Villager villager = EntityTypes.VILLAGER.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
             if (villager == null) continue;
             villager.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);

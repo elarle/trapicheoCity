@@ -782,9 +782,10 @@ def flat_profession(name, cell):
 
 
 def add_vill(name, cell, chance=1.0, profession=None):
+    """La probabilidad es de la plantilla entera (la menor), salvo la armeria: su tendero esta siempre (quinto valor, 1.0)."""
     ent = VILL.setdefault(f"city/pisos/{name}", {"chance": chance, "cells": []})
     ent["chance"] = min(ent["chance"], chance)
-    ent["cells"].append(list(cell) + ([profession] if profession else []))
+    ent["cells"].append(list(cell) + ([profession] if profession else []) + ([1.0] if profession == GUNSMITH else []))
 
 
 # ----------------------------------------------------------------------------------------------------------- tiendas
