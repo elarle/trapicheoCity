@@ -248,6 +248,147 @@ public final class ShopTour {
         step(20, () -> log("fin"));
     }
 
+    /** {@code -Dtour=camello}: menú del Dealer (panel de armas), arma a la espalda y en la mano, tiros a un monstruo y policía que acude. */
+    static void startDealer(ServerPlayer player) {
+        ShopTour tour = new ShopTour(player);
+        tour.step(100, () -> { });
+        tour.step(1, tour::visitDealer);
+        ServerTickEvents.END_SERVER_TICK.register(server -> tour.tick());
+    }
+
+    private void visitDealer() {
+        BlockPos o = BlockPos.containing(player.getX(), Math.min(250, player.getY() + 80), player.getZ());
+        Vec3 spot = Vec3.atBottomCenterOf(o);
+        command("gamerule minecraft:advance_time false");
+        command("gamerule minecraft:spawn_mobs false");
+        command("time set noon");
+        command("fill %d %d %d %d %d %d minecraft:smooth_stone".formatted(o.getX() - 6, o.getY() - 1, o.getZ() - 8, o.getX() + 40, o.getY() - 1, o.getZ() + 8));
+        UUID[] dealer = new UUID[1];
+        UUID[] officer = new UUID[1];
+        step(30, () -> goTo(spot.x + 2, spot.y, spot.z, 90, 0));
+        step(20, () -> {
+            command(("summon minecraft:villager %d %d %d {NoAI:1b,Rotation:[-90f,0f],Tags:[\"camello\"],VillagerData:{type:\"minecraft:plains\","
+                    + "profession:\"minecraft:nitwit\",level:1},\"fabric:attachments\":{\"trapicheo:dealer_look\":\"chain\",\"trapicheo:dealer_asked\":0L}}")
+                    .formatted(o.getX(), o.getY(), o.getZ()));
+            command(("summon minecraft:villager %d %d %d {Tags:[\"poli\"],PersistenceRequired:1b,VillagerData:{type:\"minecraft:plains\","
+                    + "profession:\"trapicheo:police\",level:1},Xp:1}").formatted(o.getX() + 36, o.getY(), o.getZ()));
+            command("item replace entity @a hotbar.0 with trapicheo:dealer_contract[trapicheo:dealer_cut=60]");
+            CLIENT.add("slot 0");
+        });
+        step(5, () -> {
+            dealer[0] = tagged("camello");
+            officer[0] = tagged("poli");
+            log("camello {} policia {}", dealer[0], officer[0]);
+        });
+        step(1, () -> clickDealer(dealer, "camello_contrato", () -> { }));
+        // Los clics se encolan delante de lo que queda por hacer: cada uno añade sus pasos al vuelo.
+        step(80, () -> command("clear @a"));
+        step(1, () -> clickDealer(dealer, "camello_menu", () -> { }));
+        step(80, () -> command("item replace entity @a hotbar.1 with trapicheo:knife"));
+        step(1, () -> clickDealer(dealer, "camello_navaja", () -> shift("trapicheo:knife")));
+        step(100, () -> CLIENT.add("slot 5"));
+        step(1, () -> behind(dealer, "camello_espalda_navaja"));
+        step(40, () -> command("item replace entity @a hotbar.1 with strikearsenal:ak47"));
+        step(1, () -> clickDealer(dealer, "camello_ak", () -> {
+            player.containerMenu.quickMoveStack(player, es());
+            shift("strikearsenal:ak47");
+        }));
+        step(100, () -> log("inventario: {}", items()));
+        step(1, () -> behind(dealer, "camello_espalda_ak"));
+        step(40, () -> command("clear @a"));
+        step(5, () -> goTo(spot.x + 1.5, spot.y, spot.z - 2.8, 20, 5));
+        step(5, () -> command("data merge entity @e[tag=camello,limit=1] {NoAI:0b}"));
+        step(5, () -> command("summon minecraft:husk %d %d %d {Tags:[\"monstruo\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:120.0}],Health:120f}"
+                .formatted(o.getX() + 12, o.getY(), o.getZ())));
+        for (int i = 0; i < 12; i++) {
+            int n = i;
+            step(n < 6 ? 4 : 20, () -> {
+                if (n % 2 == 0) CLIENT.add("shot camello_dispara_" + n);
+                report(n, dealer, officer);
+            });
+        }
+        step(5, () -> CLIENT.add("shot camello_policia"));
+        // El jugador dispara: la policía, devuelta lejos, vuelve a acudir.
+        step(5, () -> command("kill @e[tag=monstruo]"));
+        step(140, () -> command("tp @e[tag=poli] %d %d %d".formatted(o.getX() + 36, o.getY(), o.getZ())));
+        step(5, () -> command("tp @e[tag=poli] %d %d %d".formatted(o.getX() + 36, o.getY(), o.getZ())));
+        step(10, () -> command("item replace entity @a hotbar.1 with strikearsenal:ak47"));
+        step(30, () -> CLIENT.add("slot 1"));
+        step(5, () -> goTo(spot.x + 3, spot.y, spot.z - 5, 180, 0));
+        step(10, () -> CLIENT.add("fire on"));
+        step(5, () -> CLIENT.add("fire off"));
+        for (int i = 20; i < 28; i++) {
+            int n = i;
+            step(20, () -> report(n, dealer, officer));
+        }
+        step(20, () -> log("fin"));
+    }
+
+    private UUID tagged(String tag) {
+        for (Entity e : player.level().getAllEntities()) {
+            if (e.entityTags().contains(tag)) return e.getUUID();
+        }
+        return null;
+    }
+
+    private String items() {
+        StringBuilder all = new StringBuilder();
+        for (ItemStack stack : player.getInventory()) {
+            if (!stack.isEmpty()) all.append(stack).append(' ');
+        }
+        return all.toString();
+    }
+
+    private void report(int n, UUID[] dealer, UUID[] officer) {
+        Entity monster = null;
+        for (Entity e : player.level().getAllEntities()) {
+            if (e.entityTags().contains("monstruo")) monster = e;
+        }
+        Villager d = villager(dealer[0]);
+        Villager p = villager(officer[0]);
+        log("{}: camello {} lleva {} | monstruo {} | policia a {} del camello", n, d == null ? "muerto" : d.blockPosition().toShortString(),
+                d == null ? "-" : d.getMainHandItem() + " daño=" + d.getMainHandItem().getDamageValue(),
+                monster instanceof net.minecraft.world.entity.LivingEntity l ? l.getHealth() : "no hay",
+                d == null || p == null ? "?" : String.format("%.1f", p.distanceTo(d)));
+    }
+
+    /** Hueco del arma en el menú del Dealer: el último antes del inventario del jugador. */
+    private int es() {
+        return player.containerMenu.slots.size() - 37;
+    }
+
+    private void shift(String id) {
+        for (int i = es() + 1; i < player.containerMenu.slots.size(); i++) {
+            if (BuiltInRegistries.ITEM.getKey(player.containerMenu.getSlot(i).getItem().getItem()).toString().equals(id)) {
+                player.containerMenu.quickMoveStack(player, i);
+            }
+        }
+        player.containerMenu.broadcastChanges();
+    }
+
+    private void now(Step... first) {
+        for (int i = first.length - 1; i >= 0; i--) {
+            steps.addFirst(first[i]);
+        }
+    }
+
+    private void clickDealer(UUID[] id, String shot, Runnable inMenu) {
+        now(new Step(6, () -> face(villager(id[0]), 1.8)),
+                new Step(4, () -> CLIENT.add("use on")),
+                new Step(12, () -> CLIENT.add("use off")),
+                new Step(12, () -> {
+                    log("{}: menu {}", shot, player.containerMenu.getClass().getSimpleName());
+                    inMenu.run();
+                }),
+                new Step(8, () -> CLIENT.add("shot " + shot)),
+                new Step(10, () -> CLIENT.add("close")));
+    }
+
+    private void behind(UUID[] id, String shot) {
+        Vec3 at = villager(id[0]).position();
+        now(new Step(12, () -> goTo(at.x - 2, at.y, at.z + 0.6, -105, 10)), new Step(8, () -> CLIENT.add("shot " + shot)));
+    }
+
     private Villager villager(UUID id) {
         return (Villager) player.level().getEntity(id);
     }
