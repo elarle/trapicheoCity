@@ -275,6 +275,52 @@ final class CityAudit {
         }
     }
 
+    /** Mapa de la region y de las celdas (para tools/city_map): region.txt-like grid, cells.csv-like verdicts, biomas vanilla. */
+    void mapWorld(long seed, int radius, java.io.File dir) throws java.io.IOException {
+        int period = config.periodBlocks();
+        int lim = Math.floorDiv(radius, period);
+        int step = 20;
+        var source = level.getChunkSource().getGenerator().getBiomeSource();
+        var sampler = level.getChunkSource().randomState().createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED);
+        var resolver = source.createResolver(sampler);
+        Map<String, Character> glyphs = new LinkedHashMap<>();
+        try (var cells = new java.io.PrintWriter(new java.io.File(dir, "cells_" + seed + ".csv"));
+             var grid = new java.io.PrintWriter(new java.io.File(dir, "grid_" + seed + ".txt"))) {
+            cells.println("ix,iz,verdict,selected,samples,dmin,dmax,wetReal,hmin,hmax");
+            for (int ix = -lim; ix <= lim; ix++) {
+                for (int iz = -lim; iz <= lim; iz++) {
+                    double[] st = sites.stats(ix, iz);
+                    int wet = 0, hmin = 999, hmax = -999;
+                    if (sites.regionAt(ix * period + 48, iz * period + 48) && "WET".equals(sites.verdict(ix, iz).name())) {
+                        for (int a = 0; a < 5; a++) {
+                            for (int b = 0; b < 5; b++) {
+                                int h = natural(ix * period - 32 + a * 40, iz * period - 32 + b * 40);
+                                if (h < 62) wet++;
+                                hmin = Math.min(hmin, h);
+                                hmax = Math.max(hmax, h);
+                            }
+                        }
+                    }
+                    cells.printf(java.util.Locale.ROOT, "%d,%d,%s,%d,%d,%.3f,%.3f,%d,%d,%d%n", ix, iz, sites.verdict(ix, iz), sites.selected(ix, iz) ? 1 : 0, (int) st[0], st[1], st[2], wet, hmin, hmax);
+                }
+            }
+            // rejilla de muestras cada 20 bloques: C = region city de la climatica, '.' sin region; los demas, letra por bioma
+            for (int z = -radius; z < radius; z += step) {
+                StringBuilder row = new StringBuilder();
+                for (int x = -radius; x < radius; x += step) {
+                    if (sites.regionAt(x, z)) {
+                        row.append(sites.selected(Math.floorDiv(x, period), Math.floorDiv(z, period)) ? 'S' : 'C');
+                        continue;
+                    }
+                    String name = resolver.getNoiseBiome(x >> 2, 16, z >> 2).unwrapKey().map(k -> k.identifier().getPath()).orElse("?");
+                    row.append(glyphs.computeIfAbsent(name, n -> "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".charAt(glyphs.size() % 62)));
+                }
+                grid.println(row);
+            }
+            glyphs.forEach((n, c) -> System.out.println("MAPLEGEND " + seed + " " + c + "=" + n));
+        }
+    }
+
     /** Alturas del suelo del margen generando los chunks de la celda en un orden u otro (tiene que salir lo mismo). */
     java.util.Map<Long, Integer> skirtHeights(int ix, int iz, boolean reversed) {
         int r = config.mesaRange();

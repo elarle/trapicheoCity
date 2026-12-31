@@ -36,6 +36,18 @@ public final class CityNaturalTests {
         helper.succeed();
     }
 
+    /** Mapa de region y veredicto por celda (tools/city_map/analyze.py): -Dtrapicheo.map=dir -Dtrapicheo.radius=3000. */
+    @GameTest(maxTicks = 20)
+    public void mapSites(GameTestHelper helper) throws java.io.IOException {
+        String dir = System.getProperty("trapicheo.map", "");
+        if (!dir.isEmpty()) {
+            for (long seed : SEEDS) {
+                new CityAudit(NaturalWorld.get(helper.getLevel().getServer(), seed)).mapWorld(seed, Integer.getInteger("trapicheo.radius", 3000), new java.io.File(dir));
+            }
+        }
+        helper.succeed();
+    }
+
     /** Mismo mundo dos veces, con los chunks en orden contrario: mismas ciudades y mismo empalme con el terreno. */
     @GameTest(maxTicks = 20)
     public void skirtDoesNotDependOnChunkOrder(GameTestHelper helper) {

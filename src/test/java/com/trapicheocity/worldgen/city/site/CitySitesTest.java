@@ -44,8 +44,8 @@ class CitySitesTest {
 
     @Test
     void hillyOrWrongLevelTerrainIsRejected() {
-        assertFalse(sites(-1000, -1000, 1000, 1000, 0.3).selected(0, 0));
-        assertFalse(sites(-1000, -1000, 1000, 1000, -0.3).selected(0, 0));
+        assertFalse(sites(-1000, -1000, 1000, 1000, 0.5).selected(0, 0));
+        assertFalse(sites(-1000, -1000, 1000, 1000, -0.5).selected(0, 0));
         CitySites bumpy = new CitySites(CONFIG, new CitySites.Probe() {
             @Override
             public boolean cityRegion(int x, int z) {
@@ -54,7 +54,7 @@ class CitySitesTest {
 
             @Override
             public double depth(int x, int z) {
-                return x < 48 ? -0.1 : 0.0;
+                return x < 48 ? -0.3 : 0.4;
             }
         });
         assertFalse(bumpy.selected(0, 0));
@@ -94,7 +94,7 @@ class CitySitesTest {
         CitySites cliff = new CitySites(CONFIG, new CitySites.Probe() {
             @Override
             public boolean cityRegion(int x, int z) {
-                return true;
+                return x >= -10; // la ciudad grande empieza en la celda 0: ahí está su borde oeste
             }
 
             @Override
@@ -104,11 +104,28 @@ class CitySitesTest {
 
             @Override
             public boolean solid(int x, int y, int z) {
-                return x < 0 && y < 110; // risco al oeste de la celda 0
+                return x < 0 && y < 150; // risco al oeste de la celda 0
             }
         });
         assertFalse(cliff.selected(0, 0));
         assertTrue(cliff.selected(2, 0));
+    }
+
+    @Test
+    void interiorCellsKeepTheirCityOnHillyTerrainButTheEdgeDoesNot() {
+        // región city grande, colinas por todas partes: el interior se aplana entero, el borde necesita un margen razonable
+        CitySites hills = new CitySites(CONFIG, new CitySites.Probe() {
+            @Override
+            public boolean cityRegion(int x, int z) {
+                return x >= 0 && x < 800 && z >= 0 && z < 800;
+            }
+
+            @Override
+            public double depth(int x, int z) {
+                return ((x / 40 + z / 40) & 1) == 0 ? -0.1 : 0.2; // relieve de 0,3 en cada núcleo
+            }
+        });
+        assertTrue(hills.selected(5, 5));
     }
 
     @Test

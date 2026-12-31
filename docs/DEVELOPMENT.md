@@ -53,7 +53,7 @@ Useful docs:
 
 El bioma city ya no sale recortado de la climática (cortaba mesetas, patios y calles por la mitad y dejaba muros de tierra):
 
-* `CitySites` decide por celda (80 x 80, núcleo de 96 x 96 con las calles este y sur) si es ciudad: al menos 6 de 9 muestras del
+* `CitySites` decide por celda (80 x 80, núcleo de 96 x 96 con las calles este y sur) si es ciudad (apta: región city y nivel muy holgado; el interior de una zona de celdas aptas se acepta sin mirar el relieve, el borde pide margen). Antes: al menos 6 de 9 muestras del
   núcleo en la región city de TerraBlender, terreno parejo y a su nivel (profundidad climática), poca agua alrededor y ningún risco
   a más de 24 bloques sobre la calle en el borde del margen (densidad real del terreno). Todo o nada. Es función pura de la semilla y
   hay una por mundo (`RandomStateMixin`), compartida por los hilos de generación: no lee chunks.

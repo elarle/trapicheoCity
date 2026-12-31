@@ -69,11 +69,14 @@ Se crea solo al primer arranque (también en servidor dedicado). Se lee antes de
 
 | Clave | Rango | Por defecto | Efecto |
 |---|---|---|---|
-| `biome_extent` | 1..5 | 1 | Ensancha los rangos de clima del bioma `trapicheocity:city`. 1 = el de siempre; 2 = erosión 1..3; 3 = + `NEAR_INLAND` y más variantes de weirdness; 4 = erosión 1..4; 5 = weirdness casi completa. A más nivel, zonas de ciudad más grandes y más frecuentes. |
-| `region_weight` | 1..10 | 2 | Peso de la región en TerraBlender (frecuencia general). |
+| `biome_extent` | 1..5 | 3 | Ensancha los rangos de clima del bioma `trapicheocity:city`. 1 = el estrecho de antes; 2 = erosión 1..3; 3 = + `NEAR_INLAND` y más variantes de weirdness; 4 = erosión 1..4; 5 = weirdness casi completa. A más nivel, zonas de ciudad más grandes y más frecuentes. |
+| `region_weight` | 1..10 | 4 | Peso de la región en TerraBlender (frecuencia general). |
 
-Valores fuera de rango se acotan; un JSON roto usa los valores por defecto. Con los valores por defecto la generación es idéntica a la de antes.
-**Solo afecta a chunks nuevos**: lo ya generado no cambia. Además, cambiar el ajuste cambia el mapa de biomas, así que la misma semilla no da el mismo mundo con ajustes distintos (el servidor y los jugadores que se conecten deben usar los mismos). Los umbrales de terreno llano de las ciudades no se tocan: una zona mayor da más sitios candidatos, no ciudades en terreno accidentado.
+Valores fuera de rango se acotan; un JSON roto usa los valores por defecto. Un archivo antiguo (sin `settings_version`) con 1 / 2 se pasa solo a los nuevos valores por defecto 3 / 4.
+**Solo afecta a chunks nuevos**: lo ya generado no cambia. Además, cambiar el ajuste cambia el mapa de biomas, así que la misma semilla no da el mismo mundo con ajustes distintos (el servidor y los jugadores que se conecten deben usar los mismos).
+
+**Ciudad grande y continua.** El núcleo de cada celda se reconstruye entero (se aplana lo que haya), así que dentro de una zona de ciudad el relieve ya no descarta celdas: una celda es ciudad si su núcleo cae en la región city y no está bajo el mar o un lago (el agua se queda). Las celdas del borde exterior de la zona sí necesitan un margen razonable (talud de hasta 60 bloques, poca agua). Con los valores por defecto, el ~89 % de las celdas de tierra firme dentro de la región son ciudad (antes ~6 %), en manchas de unos 500-700 bloques de ancho, como un bioma normal.
+Para medirlo: `tools/city_map/analyze.py` (ver su cabecera; el volcado lo hace la prueba `mapSites`).
 
 ## License
 

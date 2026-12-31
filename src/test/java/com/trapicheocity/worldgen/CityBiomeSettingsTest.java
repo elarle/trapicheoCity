@@ -11,12 +11,25 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CityBiomeSettingsTest {
 	@Test
-	void defaultsKeepOldBehaviour() {
+	void defaultsAreTheWideBiome() {
 		CityBiomeSettings d = CityBiomeSettings.defaults();
-		assertEquals(1, d.biomeExtent());
-		assertEquals(2, d.regionWeight());
+		assertEquals(3, d.biomeExtent());
+		assertEquals(4, d.regionWeight());
+		assertEquals(new CityBiomeSettings.Ranges(1, 3, "NEAR_INLAND", "FAR_INLAND",
+			"MID_SLICE_NORMAL_ASCENDING", "LOW_SLICE_NORMAL_DESCENDING"), CityBiomeSettings.rangesFor(d.biomeExtent()));
 		assertEquals(new CityBiomeSettings.Ranges(2, 2, "MID_INLAND", "FAR_INLAND",
-			"MID_SLICE_NORMAL_ASCENDING", "MID_SLICE_NORMAL_DESCENDING"), CityBiomeSettings.rangesFor(d.biomeExtent()));
+			"MID_SLICE_NORMAL_ASCENDING", "MID_SLICE_NORMAL_DESCENDING"), CityBiomeSettings.rangesFor(1));
+	}
+
+	@Test
+	void legacyFileWithOldDefaultsIsUpgraded(@TempDir Path dir) throws Exception {
+		Path f = dir.resolve("trapicheocity.json");
+		Files.writeString(f, "{\"biome_extent\":1,\"region_weight\":2}");
+		assertEquals(CityBiomeSettings.defaults(), CityBiomeSettings.loadOrCreate(f));
+		assertTrue(Files.readString(f).contains("settings_version"));
+		// ya con versión, el 1 / 2 es una elección del usuario
+		Files.writeString(f, "{\"settings_version\":2,\"biome_extent\":1,\"region_weight\":2}");
+		assertEquals(new CityBiomeSettings(1, 2), CityBiomeSettings.loadOrCreate(f));
 	}
 
 	@Test

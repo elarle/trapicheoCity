@@ -25,17 +25,17 @@ public final class CitySites {
     /** Muestras (de 9 por núcleo) que tienen que ser de región city. */
     static final int MIN_CITY_SAMPLES = 6;
     /** Diferencia máxima de «profundidad» climática entre las muestras (0,07 son unos 9 bloques de relieve). */
-    static final double MAX_DEPTH_RANGE = 0.07;
+    static final double MAX_DEPTH_RANGE = 0.60;
     /** Profundidad climática media aceptada: calibrada con mundos reales, -0,10 es terreno a y 62 y 0,0 a y 70 (la ciudad está a 64 a 72). */
-    static final double MIN_DEPTH = -0.105;
-    static final double MAX_DEPTH = 0.0;
+    static final double MIN_DEPTH = -0.30;
+    static final double MAX_DEPTH = 0.38;
 
     /** Profundidad máxima en el anillo exterior del margen: por encima (unos 20 bloques sobre la calle) el talud sería un muro. */
-    static final double MAX_RING_DEPTH = 0.08;
+    static final double MAX_RING_DEPTH = 0.45;
     /** Por debajo, la columna queda bajo el mar; con más de {@link #MAX_WET} (de 17 muestras) la ciudad sería una isla artificial. */
     static final double WET_DEPTH = -0.12;
-    static final int MAX_WET = 5;
-    static final int MAX_RISE = 24; // bloques sobre la calle
+    static final int MAX_WET = 13;
+    static final int MAX_RISE = 60; // bloques sobre la calle
 
     /** El mundo sin recortar: región city de la climática y profundidad climática en una columna. */
     public interface Probe {
@@ -130,14 +130,64 @@ public final class CitySites {
         return false;
     }
 
+    /** Por qué una celda no es ciudad (o {@link #OK}); para los mapas de calibración. */
+    public enum Verdict { OK, NO_REGION, FEW_SAMPLES, ROUGH, TOO_LOW, TOO_HIGH, RING_HIGH, WET, CLIFF }
+
     private boolean evaluate(int ix, int iz) {
+        return verdict(ix, iz) == Verdict.OK;
+    }
+
+    /** ¿Es la columna región city de la climática (sin recortar)? */
+    public boolean regionAt(int x, int z) {
+        return probe.cityRegion(x, z);
+    }
+
+    public Verdict verdict(int ix, int iz) {
+        Verdict own = eligible(ix, iz);
+        if (own != Verdict.OK) return own;
+        // Una celda rodeada de celdas aptas es el interior de una ciudad grande: el núcleo se reconstruye entero (se aplana lo que
+        // haya, río o colina), así que ni el relieve ni el agua del anillo importan, porque no tiene talud hacia fuera. Solo las
+        // celdas del borde necesitan un margen que empalme con el terreno natural.
+        if (interior(ix, iz)) return Verdict.OK;
+        double[] ring = ring(ix, iz);
+        if (ring[0] > MAX_RING_DEPTH) return Verdict.RING_HIGH;
+        if (ring[1] > MAX_WET) return Verdict.WET;
+        return cliff(ix, iz) ? Verdict.CLIFF : Verdict.OK;
+    }
+
+    /** ¿Están las ocho celdas vecinas aptas? */
+    private boolean interior(int ix, int iz) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if ((dx != 0 || dz != 0) && eligible(ix + dx, iz + dz) != Verdict.OK) return false;
+            }
+        }
+        return true;
+    }
+
+    private final Map<Long, Verdict> eligibleCache = new ConcurrentHashMap<>();
+
+    /** Criterio del propio núcleo (región city, nivel del terreno), sin mirar el margen ni a los vecinos. */
+    Verdict eligible(int ix, int iz) {
+        long key = ((long) ix << 32) ^ (iz & 0xffffffffL);
+        Verdict known = eligibleCache.get(key);
+        if (known == null) {
+            known = computeEligible(ix, iz);
+            eligibleCache.put(key, known);
+        }
+        return known;
+    }
+
+    private Verdict computeEligible(int ix, int iz) {
         // el centro primero: descarta casi todas las celdas con una sola muestra
-        if (!probe.cityRegion(ix * period + core / 2, iz * period + core / 2)) return false;
+        if (!probe.cityRegion(ix * period + core / 2, iz * period + core / 2)) return Verdict.NO_REGION;
         double[] st = stats(ix, iz);
         double mean = (st[1] + st[2]) / 2;
-        if (st[3] != 1 || st[0] < MIN_CITY_SAMPLES || st[2] - st[1] > MAX_DEPTH_RANGE || mean < MIN_DEPTH || mean > MAX_DEPTH) return false;
-        double[] ring = ring(ix, iz);
-        return ring[0] <= MAX_RING_DEPTH && ring[1] <= MAX_WET && !cliff(ix, iz);
+        if (st[3] != 1 || st[0] < MIN_CITY_SAMPLES) return Verdict.FEW_SAMPLES;
+        if (st[2] - st[1] > MAX_DEPTH_RANGE) return Verdict.ROUGH;
+        if (mean < MIN_DEPTH) return Verdict.TOO_LOW;
+        if (mean > MAX_DEPTH) return Verdict.TOO_HIGH;
+        return Verdict.OK;
     }
 
     /** ¿Lleva la columna el bioma city? Núcleo y {@link #BIOME_BAND} bloques; más allá, el bioma natural llega hasta la ciudad. */
