@@ -63,6 +63,18 @@ The built jar will be in `build/libs/` (use the jar without `-sources` for runni
 
 This mod is intended for world generation work. See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) for the recommended workflow and Fabric worldgen reference points.
 
+### Tamaño de las zonas de ciudad (`config/trapicheocity.json`)
+
+Se crea solo al primer arranque (también en servidor dedicado). Se lee antes de registrar el bioma, así que hay que reiniciar para cambiarlo.
+
+| Clave | Rango | Por defecto | Efecto |
+|---|---|---|---|
+| `biome_extent` | 1..5 | 1 | Ensancha los rangos de clima del bioma `trapicheocity:city`. 1 = el de siempre; 2 = erosión 1..3; 3 = + `NEAR_INLAND` y más variantes de weirdness; 4 = erosión 1..4; 5 = weirdness casi completa. A más nivel, zonas de ciudad más grandes y más frecuentes. |
+| `region_weight` | 1..10 | 2 | Peso de la región en TerraBlender (frecuencia general). |
+
+Valores fuera de rango se acotan; un JSON roto usa los valores por defecto. Con los valores por defecto la generación es idéntica a la de antes.
+**Solo afecta a chunks nuevos**: lo ya generado no cambia. Además, cambiar el ajuste cambia el mapa de biomas, así que la misma semilla no da el mismo mundo con ajustes distintos (el servidor y los jugadores que se conecten deben usar los mismos). Los umbrales de terreno llano de las ciudades no se tocan: una zona mayor da más sitios candidatos, no ciudades en terreno accidentado.
+
 ## License
 
 Template/configuration files are based on the Fabric example mod (CC0-1.0). See `LICENSE`.

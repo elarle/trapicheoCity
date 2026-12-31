@@ -18,8 +18,15 @@ import java.util.function.Consumer;
  * Uses inland/flat-ish climate points so terrain reads as leveled terraces, not tall mountains.
  */
 public class ModOverworldRegion extends Region {
+	private final CityBiomeSettings.Ranges ranges;
+
 	public ModOverworldRegion() {
-		super(TrapicheoCity.id("overworld"), RegionType.OVERWORLD, 2);
+		this(CityBiomeSettings.load());
+	}
+
+	public ModOverworldRegion(CityBiomeSettings settings) {
+		super(TrapicheoCity.id("overworld"), RegionType.OVERWORLD, settings.regionWeight());
+		this.ranges = CityBiomeSettings.rangesFor(settings.biomeExtent());
 	}
 
 	@Override
@@ -29,12 +36,16 @@ public class ModOverworldRegion extends Region {
 		new ParameterUtils.ParameterPointListBuilder()
 			.temperature(ParameterUtils.Temperature.span(ParameterUtils.Temperature.COOL, ParameterUtils.Temperature.HOT))
 			.humidity(ParameterUtils.Humidity.span(ParameterUtils.Humidity.DRY, ParameterUtils.Humidity.WET))
-			.continentalness(ParameterUtils.Continentalness.MID_INLAND, ParameterUtils.Continentalness.FAR_INLAND) // inland, avoids coasts
-			.erosion(ParameterUtils.Erosion.span(ParameterUtils.Erosion.EROSION_2, ParameterUtils.Erosion.EROSION_2)) // flatter terrain
+			.continentalness(ParameterUtils.Continentalness.valueOf(ranges.continentalnessMin()), ParameterUtils.Continentalness.valueOf(ranges.continentalnessMax())) // inland, avoids coasts
+			.erosion(ParameterUtils.Erosion.span(erosion(ranges.erosionMin()), erosion(ranges.erosionMax()))) // flatter terrain
 			.depth(ParameterUtils.Depth.SURFACE, ParameterUtils.Depth.FLOOR)
-			.weirdness(ParameterUtils.Weirdness.span(ParameterUtils.Weirdness.MID_SLICE_NORMAL_ASCENDING, ParameterUtils.Weirdness.MID_SLICE_NORMAL_DESCENDING))
+			.weirdness(ParameterUtils.Weirdness.span(ParameterUtils.Weirdness.valueOf(ranges.weirdnessMin()), ParameterUtils.Weirdness.valueOf(ranges.weirdnessMax())))
 			.build().forEach(point -> builder.add(point, ModBiomes.CITY));
 
 		builder.build().forEach(mapper);
+	}
+
+	private static ParameterUtils.Erosion erosion(int index) {
+		return ParameterUtils.Erosion.valueOf("EROSION_" + index);
 	}
 }
