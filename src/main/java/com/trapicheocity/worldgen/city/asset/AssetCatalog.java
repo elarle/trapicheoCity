@@ -4,20 +4,25 @@ import com.trapicheocity.TrapicheoCity;
 
 import java.util.Map;
 
-public final class AssetCatalog {
+public class AssetCatalog {
     private final Map<String, AssetDefinition> definitions;
 
     public AssetCatalog() {
-        this.definitions = Map.of(
-                "lamp", new AssetDefinition(TrapicheoCity.id("city/lamp"),
-                        net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.NORTH),
+        this(Map.of(
                 "bench", new AssetDefinition(TrapicheoCity.id("city/bench"),
                         net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.NORTH),
                 "bin", new AssetDefinition(TrapicheoCity.id("city/bin"),
                         net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.NORTH),
                 "statue", new AssetDefinition(TrapicheoCity.id("city/statue"),
-                        net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.NORTH)
-        );
+                        net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.NORTH),
+                // farola de un poste; el ancla es el pie (ver tools/city_chunks/gen_chunks.py)
+                "streetlamp", new AssetDefinition(TrapicheoCity.id("city/streetlamp"),
+                        new net.minecraft.core.BlockPos(1, 0, 1), net.minecraft.core.Direction.NORTH)
+        ));
+    }
+
+    protected AssetCatalog(Map<String, AssetDefinition> definitions) {
+        this.definitions = definitions;
     }
 
     public AssetDefinition get(String assetId) {

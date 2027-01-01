@@ -1,0 +1,4141 @@
+{
+  "style": "city_blocks",
+  "villager_profession": "minecraft:nitwit",
+  "pieces": [
+    {
+      "id": "building_w8_f3_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 5,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f3_brick_patio",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 5,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f3_brick_patio",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f3_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f3_white",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 5,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f3_white_patio",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 5,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f3_white_patio",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f3_white",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f3_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 5,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f3_sand_patio",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 5,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f3_sand_patio",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f3_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f3_gray",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 5,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f3_gray_patio",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 5,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f3_gray_patio",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f3_gray",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 3,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f4_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 7,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f4_brick_patio",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 7,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f4_brick_patio",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f4_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f4_white",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 7,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f4_white_patio",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 7,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f4_white_patio",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f4_white",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f4_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 7,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f4_sand_patio",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 7,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f4_sand_patio",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f4_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f4_gray",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 7,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f4_gray_patio",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 7,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f4_gray_patio",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f4_gray",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 3,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f5_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 9,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f5_brick_patio",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 9,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f5_brick_patio",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 10,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f5_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 10,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f5_white",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 9,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f5_white_patio",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 9,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f5_white_patio",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 10,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f5_white",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 10,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f5_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 9,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f5_sand_patio",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 9,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f5_sand_patio",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 10,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f5_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 10,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f5_gray",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 9,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "building_w8_f5_gray_patio",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 9,
+      "villagers": [
+        [
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f5_gray_patio",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 10,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": true
+    },
+    {
+      "id": "building_w10_f5_gray",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 3,
+      "beds": 10,
+      "villagers": [
+        [
+          8,
+          5,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "",
+      "back": false
+    },
+    {
+      "id": "shop_bakery_w8_f3_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 4,
+      "beds": 4,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bakery",
+      "back": false
+    },
+    {
+      "id": "shop_grocer_w8_f3_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 4,
+      "beds": 4,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "grocer",
+      "back": false
+    },
+    {
+      "id": "shop_candy_w8_f3_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 4,
+      "beds": 4,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "candy",
+      "back": false
+    },
+    {
+      "id": "shop_bazaar_w8_f3_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 4,
+      "beds": 4,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bazaar",
+      "back": false
+    },
+    {
+      "id": "shop_bar_w8_f3_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 4,
+      "beds": 4,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bar",
+      "back": false
+    },
+    {
+      "id": "shop_weapons_w8_f3_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 4,
+      "beds": 4,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "weapons",
+      "back": false
+    },
+    {
+      "id": "shop_bakery_w8_f3_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 4,
+      "beds": 4,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bakery",
+      "back": false
+    },
+    {
+      "id": "shop_grocer_w8_f3_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 4,
+      "beds": 4,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "grocer",
+      "back": false
+    },
+    {
+      "id": "shop_candy_w8_f3_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 4,
+      "beds": 4,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "candy",
+      "back": false
+    },
+    {
+      "id": "shop_bazaar_w8_f3_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 4,
+      "beds": 4,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bazaar",
+      "back": false
+    },
+    {
+      "id": "shop_bar_w8_f3_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 4,
+      "beds": 4,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bar",
+      "back": false
+    },
+    {
+      "id": "shop_weapons_w8_f3_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 14,
+      "frontX": 4,
+      "beds": 4,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "weapons",
+      "back": false
+    },
+    {
+      "id": "shop_bakery_w8_f4_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 4,
+      "beds": 6,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bakery",
+      "back": false
+    },
+    {
+      "id": "shop_grocer_w8_f4_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 4,
+      "beds": 6,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "grocer",
+      "back": false
+    },
+    {
+      "id": "shop_candy_w8_f4_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 4,
+      "beds": 6,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "candy",
+      "back": false
+    },
+    {
+      "id": "shop_bazaar_w8_f4_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 4,
+      "beds": 6,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bazaar",
+      "back": false
+    },
+    {
+      "id": "shop_bar_w8_f4_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 4,
+      "beds": 6,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bar",
+      "back": false
+    },
+    {
+      "id": "shop_weapons_w8_f4_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 4,
+      "beds": 6,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "weapons",
+      "back": false
+    },
+    {
+      "id": "shop_bakery_w8_f4_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 4,
+      "beds": 6,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bakery",
+      "back": false
+    },
+    {
+      "id": "shop_grocer_w8_f4_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 4,
+      "beds": 6,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "grocer",
+      "back": false
+    },
+    {
+      "id": "shop_candy_w8_f4_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 4,
+      "beds": 6,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "candy",
+      "back": false
+    },
+    {
+      "id": "shop_bazaar_w8_f4_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 4,
+      "beds": 6,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bazaar",
+      "back": false
+    },
+    {
+      "id": "shop_bar_w8_f4_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 4,
+      "beds": 6,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bar",
+      "back": false
+    },
+    {
+      "id": "shop_weapons_w8_f4_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 18,
+      "frontX": 4,
+      "beds": 6,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "weapons",
+      "back": false
+    },
+    {
+      "id": "shop_bakery_w8_f5_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 4,
+      "beds": 8,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bakery",
+      "back": false
+    },
+    {
+      "id": "shop_grocer_w8_f5_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 4,
+      "beds": 8,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "grocer",
+      "back": false
+    },
+    {
+      "id": "shop_candy_w8_f5_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 4,
+      "beds": 8,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "candy",
+      "back": false
+    },
+    {
+      "id": "shop_bazaar_w8_f5_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 4,
+      "beds": 8,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bazaar",
+      "back": false
+    },
+    {
+      "id": "shop_bar_w8_f5_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 4,
+      "beds": 8,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bar",
+      "back": false
+    },
+    {
+      "id": "shop_weapons_w8_f5_brick",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 4,
+      "beds": 8,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "weapons",
+      "back": false
+    },
+    {
+      "id": "shop_bakery_w8_f5_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 4,
+      "beds": 8,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bakery",
+      "back": false
+    },
+    {
+      "id": "shop_grocer_w8_f5_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 4,
+      "beds": 8,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "grocer",
+      "back": false
+    },
+    {
+      "id": "shop_candy_w8_f5_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 4,
+      "beds": 8,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "candy",
+      "back": false
+    },
+    {
+      "id": "shop_bazaar_w8_f5_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 4,
+      "beds": 8,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bazaar",
+      "back": false
+    },
+    {
+      "id": "shop_bar_w8_f5_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 4,
+      "beds": 8,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bar",
+      "back": false
+    },
+    {
+      "id": "shop_weapons_w8_f5_sand",
+      "kind": "building",
+      "w": 8,
+      "d": 9,
+      "h": 22,
+      "frontX": 4,
+      "beds": 8,
+      "villagers": [
+        [
+          6,
+          3,
+          0
+        ],
+        [
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          4,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "weapons",
+      "back": false
+    },
+    {
+      "id": "shop_bakery_w10_f3_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 5,
+      "beds": 4,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bakery",
+      "back": false
+    },
+    {
+      "id": "shop_grocer_w10_f3_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 5,
+      "beds": 4,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "grocer",
+      "back": false
+    },
+    {
+      "id": "shop_candy_w10_f3_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 5,
+      "beds": 4,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "candy",
+      "back": false
+    },
+    {
+      "id": "shop_bazaar_w10_f3_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 5,
+      "beds": 4,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bazaar",
+      "back": false
+    },
+    {
+      "id": "shop_bar_w10_f3_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 5,
+      "beds": 4,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bar",
+      "back": false
+    },
+    {
+      "id": "shop_weapons_w10_f3_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 5,
+      "beds": 4,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "weapons",
+      "back": false
+    },
+    {
+      "id": "shop_bakery_w10_f3_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 5,
+      "beds": 4,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bakery",
+      "back": false
+    },
+    {
+      "id": "shop_grocer_w10_f3_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 5,
+      "beds": 4,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "grocer",
+      "back": false
+    },
+    {
+      "id": "shop_candy_w10_f3_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 5,
+      "beds": 4,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "candy",
+      "back": false
+    },
+    {
+      "id": "shop_bazaar_w10_f3_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 5,
+      "beds": 4,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bazaar",
+      "back": false
+    },
+    {
+      "id": "shop_bar_w10_f3_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 5,
+      "beds": 4,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bar",
+      "back": false
+    },
+    {
+      "id": "shop_weapons_w10_f3_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 14,
+      "frontX": 5,
+      "beds": 4,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "weapons",
+      "back": false
+    },
+    {
+      "id": "shop_bakery_w10_f4_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 5,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bakery",
+      "back": false
+    },
+    {
+      "id": "shop_grocer_w10_f4_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 5,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "grocer",
+      "back": false
+    },
+    {
+      "id": "shop_candy_w10_f4_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 5,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "candy",
+      "back": false
+    },
+    {
+      "id": "shop_bazaar_w10_f4_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 5,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bazaar",
+      "back": false
+    },
+    {
+      "id": "shop_bar_w10_f4_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 5,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bar",
+      "back": false
+    },
+    {
+      "id": "shop_weapons_w10_f4_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 5,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "weapons",
+      "back": false
+    },
+    {
+      "id": "shop_bakery_w10_f4_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 5,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bakery",
+      "back": false
+    },
+    {
+      "id": "shop_grocer_w10_f4_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 5,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "grocer",
+      "back": false
+    },
+    {
+      "id": "shop_candy_w10_f4_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 5,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "candy",
+      "back": false
+    },
+    {
+      "id": "shop_bazaar_w10_f4_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 5,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bazaar",
+      "back": false
+    },
+    {
+      "id": "shop_bar_w10_f4_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 5,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bar",
+      "back": false
+    },
+    {
+      "id": "shop_weapons_w10_f4_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 18,
+      "frontX": 5,
+      "beds": 6,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "weapons",
+      "back": false
+    },
+    {
+      "id": "shop_bakery_w10_f5_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 5,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bakery",
+      "back": false
+    },
+    {
+      "id": "shop_grocer_w10_f5_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 5,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "grocer",
+      "back": false
+    },
+    {
+      "id": "shop_candy_w10_f5_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 5,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "candy",
+      "back": false
+    },
+    {
+      "id": "shop_bazaar_w10_f5_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 5,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bazaar",
+      "back": false
+    },
+    {
+      "id": "shop_bar_w10_f5_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 5,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bar",
+      "back": false
+    },
+    {
+      "id": "shop_weapons_w10_f5_brick",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 5,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "weapons",
+      "back": false
+    },
+    {
+      "id": "shop_bakery_w10_f5_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 5,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bakery",
+      "back": false
+    },
+    {
+      "id": "shop_grocer_w10_f5_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 5,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "grocer",
+      "back": false
+    },
+    {
+      "id": "shop_candy_w10_f5_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 5,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "candy",
+      "back": false
+    },
+    {
+      "id": "shop_bazaar_w10_f5_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 5,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bazaar",
+      "back": false
+    },
+    {
+      "id": "shop_bar_w10_f5_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 5,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "bar",
+      "back": false
+    },
+    {
+      "id": "shop_weapons_w10_f5_sand",
+      "kind": "building",
+      "w": 10,
+      "d": 9,
+      "h": 22,
+      "frontX": 5,
+      "beds": 8,
+      "villagers": [
+        [
+          8,
+          3,
+          0
+        ],
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          5,
+          3,
+          8
+        ],
+        [
+          5,
+          3,
+          12
+        ],
+        [
+          5,
+          3,
+          16
+        ]
+      ],
+      "singleChunk": false,
+      "shop": "weapons",
+      "back": false
+    },
+    {
+      "id": "bench",
+      "kind": "decor",
+      "w": 3,
+      "d": 1,
+      "h": 1,
+      "frontX": null,
+      "beds": 0,
+      "villagers": [],
+      "singleChunk": false
+    },
+    {
+      "id": "planter",
+      "kind": "decor",
+      "w": 3,
+      "d": 3,
+      "h": 6,
+      "frontX": null,
+      "beds": 0,
+      "villagers": [],
+      "singleChunk": false
+    },
+    {
+      "id": "street_lamp",
+      "kind": "decor",
+      "w": 1,
+      "d": 1,
+      "h": 6,
+      "frontX": null,
+      "beds": 0,
+      "villagers": [],
+      "singleChunk": false
+    },
+    {
+      "id": "bush",
+      "kind": "decor",
+      "w": 2,
+      "d": 2,
+      "h": 4,
+      "frontX": null,
+      "beds": 0,
+      "villagers": [],
+      "singleChunk": false
+    },
+    {
+      "id": "fountain",
+      "kind": "decor",
+      "w": 4,
+      "d": 4,
+      "h": 4,
+      "frontX": null,
+      "beds": 0,
+      "villagers": [],
+      "singleChunk": false
+    }
+  ]
+}

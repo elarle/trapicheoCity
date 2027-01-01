@@ -1,0 +1,1750 @@
+{
+ "city/pisos/arena_bajo_esquina": {
+  "cells": [
+   [
+    8,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    9,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_bajo_esquina_b": {
+  "cells": [
+   [
+    9,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    9,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_bajo_esquina_c": {
+  "cells": [
+   [
+    9,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    9,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_bajo_middle_armeria": {
+  "cells": [
+   [
+    3,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12,
+    "trapicheo:gunsmith|minecraft:weaponsmith",
+    1.0
+   ],
+   [
+    12,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_bajo_middle_pasaje": {
+  "cells": [
+   [
+    3,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    12
+   ],
+   [
+    4,
+    1,
+    8
+   ],
+   [
+    13,
+    1,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_bajo_middle_plain": {
+  "cells": [
+   [
+    3,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    8
+   ],
+   [
+    12,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_bajo_middle_plain_b": {
+  "cells": [
+   [
+    4,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    3,
+    1,
+    7
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_bajo_middle_tienda_bar": {
+  "cells": [
+   [
+    3,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    12
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    13,
+    1,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_bajo_middle_tienda_chuches": {
+  "cells": [
+   [
+    4,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_bajo_middle_tienda_colmado": {
+  "cells": [
+   [
+    4,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
+    1,
+    12,
+    "trapicheo:shopkeeper|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    1,
+    12,
+    "trapicheo:shopkeeper|minecraft:nitwit",
+    1.0
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_bajo_middle_tienda_curiosidades": {
+  "cells": [
+   [
+    3,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    12
+   ],
+   [
+    4,
+    1,
+    12,
+    "trapicheo:shopkeeper|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_bajo_middle_tienda_panaderia": {
+  "cells": [
+   [
+    3,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_medio_esquina": {
+  "cells": [
+   [
+    9,
+    1,
+    12
+   ],
+   [
+    9,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_medio_esquina_b": {
+  "cells": [
+   [
+    8,
+    1,
+    7
+   ],
+   [
+    9,
+    5,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_medio_esquina_c": {
+  "cells": [
+   [
+    9,
+    1,
+    8
+   ],
+   [
+    8,
+    5,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_medio_middle": {
+  "cells": [
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    8
+   ],
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    13,
+    5,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_medio_middle_b": {
+  "cells": [
+   [
+    3,
+    1,
+    7
+   ],
+   [
+    12,
+    1,
+    7
+   ],
+   [
+    4,
+    5,
+    12
+   ],
+   [
+    12,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/arena_medio_middle_c": {
+  "cells": [
+   [
+    4,
+    1,
+    8
+   ],
+   [
+    12,
+    1,
+    8
+   ],
+   [
+    3,
+    5,
+    7
+   ],
+   [
+    12,
+    5,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_esquina": {
+  "cells": [
+   [
+    9,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    9,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_esquina_b": {
+  "cells": [
+   [
+    9,
+    5,
+    12,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    8,
+    1,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_esquina_c": {
+  "cells": [
+   [
+    8,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    9,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_middle_armeria": {
+  "cells": [
+   [
+    4,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    13,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12,
+    "trapicheo:gunsmith|minecraft:weaponsmith",
+    1.0
+   ],
+   [
+    12,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_middle_pasaje": {
+  "cells": [
+   [
+    3,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    8
+   ],
+   [
+    12,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_middle_plain": {
+  "cells": [
+   [
+    4,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    13,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_middle_plain_b": {
+  "cells": [
+   [
+    4,
+    5,
+    12,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    3,
+    1,
+    7
+   ],
+   [
+    12,
+    1,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_middle_tienda_bar": {
+  "cells": [
+   [
+    3,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_middle_tienda_chuches": {
+  "cells": [
+   [
+    4,
+    5,
+    12,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_middle_tienda_colmado": {
+  "cells": [
+   [
+    4,
+    5,
+    12,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
+    1,
+    12,
+    "trapicheo:shopkeeper|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    1,
+    12,
+    "trapicheo:shopkeeper|minecraft:nitwit",
+    1.0
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_middle_tienda_curiosidades": {
+  "cells": [
+   [
+    3,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12,
+    "trapicheo:shopkeeper|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_bajo_middle_tienda_panaderia": {
+  "cells": [
+   [
+    4,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    13,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_medio_esquina": {
+  "cells": [
+   [
+    9,
+    1,
+    8
+   ],
+   [
+    9,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_medio_esquina_b": {
+  "cells": [
+   [
+    9,
+    1,
+    8
+   ],
+   [
+    9,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_medio_esquina_c": {
+  "cells": [
+   [
+    9,
+    1,
+    12
+   ],
+   [
+    9,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_medio_middle": {
+  "cells": [
+   [
+    3,
+    1,
+    7
+   ],
+   [
+    12,
+    1,
+    12
+   ],
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    12,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_medio_middle_b": {
+  "cells": [
+   [
+    4,
+    1,
+    8
+   ],
+   [
+    13,
+    1,
+    7
+   ],
+   [
+    3,
+    5,
+    7
+   ],
+   [
+    12,
+    5,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/blanco_medio_middle_c": {
+  "cells": [
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    8
+   ],
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    13,
+    5,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_esquina": {
+  "cells": [
+   [
+    9,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    9,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_esquina_b": {
+  "cells": [
+   [
+    9,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    9,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_esquina_c": {
+  "cells": [
+   [
+    9,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    9,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_middle_armeria": {
+  "cells": [
+   [
+    4,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
+    1,
+    12,
+    "trapicheo:gunsmith|minecraft:weaponsmith",
+    1.0
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_middle_pasaje": {
+  "cells": [
+   [
+    4,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    13,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_middle_plain": {
+  "cells": [
+   [
+    4,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    3,
+    1,
+    7
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_middle_plain_b": {
+  "cells": [
+   [
+    3,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    12
+   ],
+   [
+    4,
+    1,
+    8
+   ],
+   [
+    13,
+    1,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_middle_tienda_bar": {
+  "cells": [
+   [
+    4,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    13,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_middle_tienda_chuches": {
+  "cells": [
+   [
+    3,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    12
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_middle_tienda_colmado": {
+  "cells": [
+   [
+    3,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    12
+   ],
+   [
+    4,
+    1,
+    12,
+    "trapicheo:shopkeeper|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    1,
+    12,
+    "trapicheo:shopkeeper|minecraft:nitwit",
+    1.0
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_middle_tienda_curiosidades": {
+  "cells": [
+   [
+    4,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    13,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12,
+    "trapicheo:shopkeeper|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_bajo_middle_tienda_panaderia": {
+  "cells": [
+   [
+    4,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_medio_esquina": {
+  "cells": [
+   [
+    8,
+    1,
+    7
+   ],
+   [
+    9,
+    5,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_medio_esquina_b": {
+  "cells": [
+   [
+    9,
+    1,
+    8
+   ],
+   [
+    8,
+    5,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_medio_esquina_c": {
+  "cells": [
+   [
+    9,
+    1,
+    8
+   ],
+   [
+    9,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_medio_middle": {
+  "cells": [
+   [
+    3,
+    1,
+    7
+   ],
+   [
+    12,
+    1,
+    7
+   ],
+   [
+    4,
+    5,
+    12
+   ],
+   [
+    12,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_medio_middle_b": {
+  "cells": [
+   [
+    4,
+    1,
+    8
+   ],
+   [
+    12,
+    1,
+    8
+   ],
+   [
+    3,
+    5,
+    7
+   ],
+   [
+    12,
+    5,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/gris_medio_middle_c": {
+  "cells": [
+   [
+    3,
+    1,
+    7
+   ],
+   [
+    12,
+    1,
+    12
+   ],
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    12,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_esquina": {
+  "cells": [
+   [
+    9,
+    5,
+    12,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    8,
+    1,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_esquina_b": {
+  "cells": [
+   [
+    8,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    9,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_esquina_c": {
+  "cells": [
+   [
+    9,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    9,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_middle_armeria": {
+  "cells": [
+   [
+    4,
+    5,
+    12,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
+    1,
+    12,
+    "trapicheo:gunsmith|minecraft:weaponsmith",
+    1.0
+   ],
+   [
+    12,
+    1,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_middle_pasaje": {
+  "cells": [
+   [
+    4,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    3,
+    1,
+    7
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_middle_plain": {
+  "cells": [
+   [
+    4,
+    5,
+    12,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    3,
+    1,
+    7
+   ],
+   [
+    12,
+    1,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_middle_plain_b": {
+  "cells": [
+   [
+    3,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    8
+   ],
+   [
+    12,
+    1,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_middle_tienda_bar": {
+  "cells": [
+   [
+    4,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_middle_tienda_chuches": {
+  "cells": [
+   [
+    3,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_middle_tienda_colmado": {
+  "cells": [
+   [
+    3,
+    5,
+    7,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    7
+   ],
+   [
+    4,
+    1,
+    12,
+    "trapicheo:shopkeeper|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    1,
+    12,
+    "trapicheo:shopkeeper|minecraft:nitwit",
+    1.0
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_middle_tienda_curiosidades": {
+  "cells": [
+   [
+    4,
+    5,
+    8,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
+    1,
+    12,
+    "trapicheo:shopkeeper|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_bajo_middle_tienda_panaderia": {
+  "cells": [
+   [
+    4,
+    5,
+    12,
+    "trapicheo:supplier,trapicheo:supplier_mushroom,trapicheo:supplier_nebula,trapicheo:supplier_prisma,trapicheo:supplier_tech,trapicheo:supplier_flavor|minecraft:nitwit",
+    1.0
+   ],
+   [
+    12,
+    5,
+    8
+   ],
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_medio_esquina": {
+  "cells": [
+   [
+    9,
+    1,
+    8
+   ],
+   [
+    9,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_medio_esquina_b": {
+  "cells": [
+   [
+    9,
+    1,
+    12
+   ],
+   [
+    9,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_medio_esquina_c": {
+  "cells": [
+   [
+    8,
+    1,
+    7
+   ],
+   [
+    9,
+    5,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_medio_middle": {
+  "cells": [
+   [
+    4,
+    1,
+    8
+   ],
+   [
+    13,
+    1,
+    7
+   ],
+   [
+    3,
+    5,
+    7
+   ],
+   [
+    12,
+    5,
+    12
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_medio_middle_b": {
+  "cells": [
+   [
+    4,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    8
+   ],
+   [
+    4,
+    5,
+    8
+   ],
+   [
+    13,
+    5,
+    7
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/ladrillo_medio_middle_c": {
+  "cells": [
+   [
+    3,
+    1,
+    7
+   ],
+   [
+    12,
+    1,
+    7
+   ],
+   [
+    4,
+    5,
+    12
+   ],
+   [
+    12,
+    5,
+    8
+   ]
+  ],
+  "chance": 0.6
+ },
+ "city/pisos/patio_ne_bajo": {
+  "cells": [
+   [
+    7,
+    1,
+    12
+   ],
+   [
+    3,
+    1,
+    8
+   ]
+  ],
+  "chance": 1.0
+ },
+ "city/pisos/patio_nw_bajo": {
+  "cells": [
+   [
+    8,
+    1,
+    12
+   ],
+   [
+    12,
+    1,
+    8
+   ]
+  ],
+  "chance": 1.0
+ },
+ "city/pisos/patio_se_bajo": {
+  "cells": [
+   [
+    8,
+    1,
+    4
+   ],
+   [
+    3,
+    1,
+    8
+   ]
+  ],
+  "chance": 1.0
+ },
+ "city/pisos/patio_sw_bajo": {
+  "cells": [
+   [
+    8,
+    1,
+    4
+   ],
+   [
+    12,
+    1,
+    8
+   ]
+  ],
+  "chance": 1.0
+ }
+}

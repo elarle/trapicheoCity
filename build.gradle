@@ -35,6 +35,8 @@ loom {
 			configName = "TrapicheoCity Test"
 			runDir = "run-city"
 			vmArg "-Dtrapicheo.autotest=true"
+			vmArg "-Dtrapicheo.tour=${System.getProperty("tour") ?: "false"}"
+			vmArg "-Dtrapicheo.seed=${System.getProperty("seed") ?: "123456789"}"
 		}
 
 		cityValidate {
@@ -54,8 +56,49 @@ dependencies {
 	// Fabric API.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
+	// Tests unitarios (planificación pura de mesetas y plantillas NBT)
+	testImplementation platform("org.junit:junit-bom:5.14.2")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+
 	// TerraBlender (needed to add an Overworld biome).
 	implementation "com.github.glitchfiend:TerraBlender-fabric:${project.minecraft_version}-${project.terrablender_version}"
+}
+
+tasks.named("test") {
+	useJUnitPlatform()
+}
+
+// Pruebas reales de los edificios (caminos, luz, aparición de monstruos y botín): ./gradlew runGameTest
+// Servidor de GameTests, sin ventana y sin EULA. -Dlightdump=true vuelca la luz del motor en build/luz/.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "trapicheocity-gametest"
+		enableGameTests = true
+		enableClientGameTests = false
+	}
+}
+
+loom {
+	runs.matching { it.name == "gameTest" }.configureEach {
+		vmArg "-Dtrapicheo.lightdump=${System.getProperty("lightdump") == "true" ? file("build/luz").absolutePath : ""}"
+	}
+}
+
+// Mods opcionales para probar la convivencia (sin dependencia dura): Trapicheo y Strike Arsenal (este, de licencia All Rights
+// Reserved: no se incluye ni se sube). Se pasan como jars sueltos en las pruebas y en la ventana de pruebas:
+//   ./gradlew runGameTest -Pdevmods=/ruta/trapicheo.jar,/ruta/strikearsenal.jar     (también en runCity)
+// Sin -Pdevmods el mod va solo, como cuando el jugador no tiene los otros.
+def devMods = ((project.findProperty("devmods") ?: "") as String).split(",").findAll { it }.collect { file(it) }
+tasks.matching { it.name == "runGameTest" || it.name == "runCity" }.configureEach {
+    classpath(files(devMods))
+}
+
+// Mundo nuevo en cada ejecución: si no, se arrastran bloques, aldeanos y miles de chunks forzados de la anterior.
+tasks.matching { it.name == "runGameTest" }.configureEach {
+	def world = file("build/run/gameTest/world")
+	doFirst { world.deleteDir() }
 }
 
 processResources {

@@ -4,7 +4,14 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"CityTerrainMixin",
-		"CityDecorationMixin"
+		"CityDecorationMixin",
+		"CityBiomeSnapMixin",
+		"CitySkirtMixin",
+		"CityStructuresMixin",
+		"ClimateSamplerMixin",
+		"LakeFeatureMixin",
+		"RandomStateAccessor",
+		"RandomStateMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

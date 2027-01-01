@@ -6,6 +6,7 @@ import com.trapicheocity.worldgen.city.ChunkOrientation;
 import com.trapicheocity.worldgen.city.CityBiomeMask;
 import com.trapicheocity.worldgen.city.CityConfig;
 import com.trapicheocity.worldgen.city.CityGenerator;
+import com.trapicheocity.worldgen.city.base.RoadLightGenerator;
 import com.trapicheocity.worldgen.city.CityLayout;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -70,8 +71,8 @@ public final class CityRuntimeValidation {
         checkAssets(streetZ, ChunkOrientation.SOUTH, "streetZ");
         checkAssets(streetZNeg, ChunkOrientation.SOUTH, "streetZNeg");
 
-        check(assetCount(streetX, Blocks.REDSTONE_LAMP) == 8, "streetX has exactly one lamp per scatter request");
-        check(assetCount(streetZ, Blocks.REDSTONE_LAMP) == 8, "streetZ has exactly one lamp per scatter request");
+        check(assetCount(streetX, Blocks.REDSTONE_LAMP) == 0, "streetX has no floating lamp scatters");
+        check(assetCount(streetZ, Blocks.REDSTONE_LAMP) == 0, "streetZ has no floating lamp scatters");
         check(assetCount(intersection, Blocks.REDSTONE_LAMP) == 0, "intersection has no lamp scatters");
 
         checkSeam(level, streetX, ChunkOrientation.EAST, "streetX+x");
@@ -79,6 +80,7 @@ public final class CityRuntimeValidation {
 
         checkOutsideCity(outside);
         checkPlaceTemplate(server, level, mesa);
+        VillageRuntimeValidation.run(level);
 
         finish();
     }
@@ -196,7 +198,10 @@ public final class CityRuntimeValidation {
                 boolean expectedSidewalk = LAYOUT.esAcera(wx, wz);
                 BlockState below = chunk.getBlockState(new BlockPos(wx, h, wz));
                 BlockState surface = chunk.getBlockState(new BlockPos(wx, h + 1, wz));
+                boolean roadLight = LAYOUT.esCarreteraChunk(chunk.getPos().x(), chunk.getPos().z())
+                        && RoadLightGenerator.isLight(wx, wz);
                 if (below.getBlock() != Blocks.STONE) mismatches++;
+                if (roadLight && chunk.getBlockState(new BlockPos(wx, h + RoadLightGenerator.HEIGHT, wz)).getBlock() != Blocks.LIGHT) mismatches++;
                 if (expectedSidewalk) {
                     if (surface.getBlock() != Blocks.SMOOTH_STONE) mismatches++;
                 } else if (!surface.isAir()) {
@@ -221,8 +226,8 @@ public final class CityRuntimeValidation {
                 if (LAYOUT.stairInfo(wx, wz).present()) continue;
                 BlockState top = chunk.getBlockState(new BlockPos(wx, h + m - 1, wz));
                 BlockState below = chunk.getBlockState(new BlockPos(wx, h + m - 2, wz));
-                BlockState above = chunk.getBlockState(new BlockPos(wx, h + m, wz));
-                if (top.getBlock() != Blocks.STONE_BRICKS || below.getBlock() != Blocks.STONE || !above.isAir()) {
+                // La superficie la rehace la villa de taiga (suelo / piezas), así que solo se exige que no sea aire.
+                if (top.isAir() || below.getBlock() != Blocks.STONE) {
                     mismatches++;
                 }
             }
@@ -255,21 +260,6 @@ public final class CityRuntimeValidation {
     private static void checkAssets(LevelChunk chunk, ChunkOrientation orientation, String label) {
         int startX = chunk.getPos().getMinBlockX();
         int startZ = chunk.getPos().getMinBlockZ();
-        int lampY = CONFIG.lampHeight();
-
-        for (int u : new int[]{0, 7, 8, 15}) {
-            for (int v : new int[]{0, 15}) {
-                int wx = startX + orientation.toLocalX(u, v);
-                int wz = startZ + orientation.toLocalZ(u, v);
-                BlockState lamp = chunk.getBlockState(new BlockPos(wx, lampY, wz));
-                BlockState detector = chunk.getBlockState(new BlockPos(wx, lampY + 1, wz));
-                check(lamp.getBlock() == Blocks.REDSTONE_LAMP && !lamp.getValue(BlockStateProperties.LIT),
-                        label + " lamp at u=" + u + ",v=" + v + " (unlit redstone lamp)");
-                check(detector.getBlock() == Blocks.DAYLIGHT_DETECTOR
-                                && detector.getValue(BlockStateProperties.INVERTED),
-                        label + " inverted daylight detector above u=" + u + ",v=" + v);
-            }
-        }
 
         checkAsset(chunk, orientation, "bench", 4, 1, Blocks.OAK_SLAB, 0, label);
         checkAsset(chunk, orientation, "bench", 12, 14, Blocks.OAK_SLAB, 0, label);
@@ -332,7 +322,7 @@ public final class CityRuntimeValidation {
             if (a.getBlock() != b.getBlock()) mismatches++;
         }
         check(mismatches == 0, label + " chunk seam continuous (" + mismatches + " mismatches)");
-        check(assetCount(neighbor, Blocks.REDSTONE_LAMP) == 8, label + " neighbor decorated exactly once");
+        check(assetCount(neighbor, Blocks.REDSTONE_LAMP) == 0, label + " neighbor has no floating lamps");
     }
 
     private static void checkOutsideCity(LevelChunk chunk) {
@@ -356,20 +346,17 @@ public final class CityRuntimeValidation {
         int x = mesa.getPos().getMinBlockX() + 8;
         int z = mesa.getPos().getMinBlockZ() + 8;
         int y = 100;
-        String command = "place template trapicheocity:city/lamp " + x + " " + y + " " + z;
+        String command = "place template trapicheocity:city/streetlamp " + x + " " + y + " " + z;
         server.getCommands().performPrefixedCommand(
                 server.createCommandSourceStack().withLevel(level).withPosition(new Vec3(x, y, z)),
                 command);
-        BlockState lamp = level.getBlockState(new BlockPos(x, y, z));
-        BlockState detector = level.getBlockState(new BlockPos(x, y + 1, z));
-        check(lamp.getBlock() == Blocks.REDSTONE_LAMP, "/place template produced lamp at " + x + "," + y + "," + z);
-        check(detector.getBlock() == Blocks.DAYLIGHT_DETECTOR
-                        && detector.getValue(BlockStateProperties.INVERTED),
-                "/place template produced inverted daylight detector");
+        check(level.getBlockState(new BlockPos(x + 1, y + 5, z + 1)).getBlock() == Blocks.SHROOMLIGHT
+                        && level.getBlockState(new BlockPos(x + 1, y + 6, z + 1)).getBlock() == Blocks.STONE_BRICKS,
+                "/place template produced street lamp head and cap");
         log("command verified: " + command);
     }
 
-    private static void check(boolean condition, String description) {
+    static void check(boolean condition, String description) {
         if (condition) {
             TrapicheoCity.LOGGER.info("[city-validate] ok - " + description);
         } else {
@@ -377,12 +364,12 @@ public final class CityRuntimeValidation {
         }
     }
 
-    private static void fail(String description) {
+    static void fail(String description) {
         FAILURES.add(description);
         TrapicheoCity.LOGGER.error("[city-validate] FAIL - " + description);
     }
 
-    private static void log(String message) {
+    static void log(String message) {
         TrapicheoCity.LOGGER.info("[city-validate] " + message);
     }
 

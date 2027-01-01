@@ -8,6 +8,7 @@ import com.trapicheocity.worldgen.city.asset.HeightReference;
 import com.trapicheocity.worldgen.city.base.AirGenerator;
 import com.trapicheocity.worldgen.city.base.ChunkBaseGenerator;
 import com.trapicheocity.worldgen.city.base.GenerationLayer;
+import com.trapicheocity.worldgen.city.base.RoadLightGenerator;
 import com.trapicheocity.worldgen.city.base.SolidGenerator;
 import com.trapicheocity.worldgen.city.base.StreetGenerator;
 import com.trapicheocity.worldgen.city.base.StairGenerator;
@@ -21,6 +22,10 @@ public final class StreetChunk extends CityChunkType {
     }
 
     public static StreetChunk create(CityConfig config) {
+        return create(config, List.of(createLamps(), createBenches(), createBins(), createStatues()));
+    }
+
+    public static StreetChunk create(CityConfig config, List<AssetScatter> scatters) {
         int h = config.cityHeight();
         return new StreetChunk(new ChunkBaseGenerator(List.of(
                 new GenerationLayer(ctx -> ctx.chunk().getMinY(), ctx -> h + 1,
@@ -28,17 +33,18 @@ public final class StreetChunk extends CityChunkType {
                 GenerationLayer.fixed(h + 1, h + 2, new StreetGenerator()),
                 new GenerationLayer(ctx -> h + 2, ctx -> ctx.chunk().getMinY() + ctx.chunk().getHeight(),
                         new AirGenerator())
-        ), List.of(new StairGenerator())), List.of(createLamps(config), createBenches(), createBins(), createStatues()));
+        ), List.of(new StairGenerator(), new RoadLightGenerator())), scatters);
     }
 
-    private static FixedScatter createLamps(CityConfig config) {
-        FixedScatter.Builder lamps = FixedScatter.builder("street_lamps");
-        for (int u : new int[]{0, 7, 8, 15}) {
-            for (int v : new int[]{0, 15}) {
-                lamps.add("lamp", u, v, HeightReference.ABSOLUTE, config.lampHeight(), Facing.INWARDS);
-            }
-        }
-        return lamps.build();
+    /**
+     * Farolas de un poste en el bordillo (dejan libre el resto de la acera), una cada 16 por lado y alternadas entre las dos
+     * aceras. Van en la columna 0 y en la 8 para no tocar los bancos, la papelera ni la estatua.
+     */
+    private static FixedScatter createLamps() {
+        return FixedScatter.builder("street_lamps")
+                .add("streetlamp", 8, 2, HeightReference.GROUND, 0, Facing.INWARDS)
+                .add("streetlamp", 0, 13, HeightReference.GROUND, 0, Facing.INWARDS)
+                .build();
     }
 
     private static FixedScatter createBenches() {

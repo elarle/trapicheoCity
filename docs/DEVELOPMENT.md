@@ -48,3 +48,27 @@ Useful docs:
 3. Wire it into biomes via a biome modifier (data or Fabric API).
 4. Run `./gradlew runClient` and create a new test world / use `/locate` or `/place` for validation.
 5. Verify server-side behavior with `./gradlew runServer`.
+
+## Ciudades enteras y empalme con el terreno (`worldgen/city/site`)
+
+El bioma city ya no sale recortado de la climática (cortaba mesetas, patios y calles por la mitad y dejaba muros de tierra):
+
+* `CitySites` decide por celda (80 x 80, núcleo de 96 x 96 con las calles este y sur) si es ciudad (apta: región city y nivel muy holgado; el interior de una zona de celdas aptas se acepta sin mirar el relieve, el borde pide margen). Antes: al menos 6 de 9 muestras del
+  núcleo en la región city de TerraBlender, terreno parejo y a su nivel (profundidad climática), poca agua alrededor y ningún risco
+  a más de 24 bloques sobre la calle en el borde del margen (densidad real del terreno). Todo o nada. Es función pura de la semilla y
+  hay una por mundo (`RandomStateMixin`), compartida por los hilos de generación: no lee chunks.
+* `CityBiomeSnap` + `CityBiomeSnapMixin` (sobre `MultiNoiseBiomeSource`): solo el núcleo y 4 bloques son bioma city. En el resto del
+  margen, y donde la región city no es ciudad, sale el bioma que Minecraft pondría con ese clima: el bosque, la nieve o el desierto
+  llegan hasta la acera.
+* `SkirtGenerator` + `CitySkirtMixin`: en el margen (32 bloques, esquinas redondeadas) la altura va con una curva suave de la acera (y = 65)
+  al terreno natural, y la columna se mueve con su propia capa de superficie. En la 26.3 `buildTerrain` hace terreno, superficie y cuevas de una vez:
+  el margen se engancha al final de `buildSurface`, y las cuevas excavadas después no lo tocan.
+* `CityStructuresMixin`: las estructuras de superficie (aldeas, campamentos, templos...) que pisarían una ciudad no salen.
+* `StreetTrim`: raíces, ramas y hojas de los árboles del margen que asoman a la calle a la altura de paso se quitan; las copas pueden volar por encima.
+* Pruebas sin ventana ni EULA: `./gradlew runGameTest` crea un overworld natural (`NaturalWorld`) por semilla y `CityAudit` cuenta
+  farolas partidas, vegetación y estructuras en la ciudad, agua cortada, tierra cruda, roca pelada en el margen y mesetas cortadas; otra prueba
+  genera la misma ciudad con los chunks en orden contrario. Más semillas y plano cenital (PNG) de cada ciudad:
+  `JAVA_TOOL_OPTIONS="-Dfabric-api.gametest.filter=*:*natural_cities* -Dtrapicheo.seeds=1,2,3 -Dtrapicheo.cells=4 -Dtrapicheo.radius=6000 -Dtrapicheo.map=/tmp/planos" ./gradlew runGameTest`
+  (con `*dump_sites*` escribe `cells.csv`, para ajustar umbrales).
+* Con ventana: `./gradlew -Dtour=bordes -Dseed=5 runCity` recorre el borde de las cuatro ciudades más cercanas y guarda
+  capturas en `run-city/screenshots` (`-Dtour=true`: edificios y patio).

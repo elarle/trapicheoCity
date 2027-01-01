@@ -23,6 +23,6 @@ public abstract class CityDecorationMixin {
             ChunkAccess chunk,
             StructureManager structureManager,
             CallbackInfo ci) {
-        CITY_GENERATOR.decorate(level, chunk);
+        CITY_GENERATOR.decorate(level, chunk, (ChunkGenerator) (Object) this);
     }
 }

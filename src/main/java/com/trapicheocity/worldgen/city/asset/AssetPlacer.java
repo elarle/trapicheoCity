@@ -33,6 +33,30 @@ public final class AssetPlacer {
         return placed ? AssetPlacementResult.ok(planned.bounds()) : AssetPlacementResult.FAILED;
     }
 
+    /**
+     * Escribe una plantilla recortada a {@code clip} (normalmente el chunk en decoración). Sirve para piezas que
+     * ocupan varios chunks: cada chunk escribe solo su parte, así nada se corta mal ni se coloca dos veces.
+     * No actualiza formas de bloques vecinos (la plantilla ya guarda sus conexiones), por lo que no escribe fuera de {@code clip}.
+     *
+     * @param origin posición de mundo de la celda (0,0,0) de la plantilla, antes de girar (pivote en 0,0,0)
+     * @return false si falta la plantilla
+     */
+    public boolean placeClipped(DecorationContext ctx, AssetDefinition def, BlockPos origin, Rotation rotation,
+                                BoundingBox clip, long seed) {
+        var optional = ctx.level().getLevel().getStructureTemplateManager().get(def.templateId());
+        if (optional.isEmpty()) {
+            TrapLog.warn("Missing city template: " + def.templateId());
+            return false;
+        }
+        StructurePlaceSettings settings = new StructurePlaceSettings()
+                .setRotation(rotation)
+                .setRotationPivot(BlockPos.ZERO)
+                .setIgnoreEntities(true)
+                .setKnownShape(true)
+                .setBoundingBox(clip);
+        return optional.get().placeInWorld(ctx.level(), origin, origin, settings, RandomSource.create(seed), Block.UPDATE_CLIENTS);
+    }
+
     public PlannedPlacement plan(DecorationContext ctx, AssetPlacement placement, String scatterId) {
         AssetDefinition def = catalog.get(placement.assetId());
 
@@ -49,22 +73,12 @@ public final class AssetPlacer {
         int anchorY = resolveY(ctx, placement, worldAnchor);
         worldAnchor = new BlockPos(worldAnchor.getX(), anchorY, worldAnchor.getZ());
 
-        if ((placement.facing() == Facing.INWARDS || placement.facing() == Facing.OUTWARDS)
-                && !isEdgeBand(placement.v(), ctx.scatterContext().config().aceraWidth())) {
-            TrapLog.debug("Rejected " + placement.facing() + " placement away from sidewalk edge: v=" + placement.v());
-            return null;
-        }
-
         Direction canonicalFacing = Facing.resolveCanonical(placement.facing(), placement.v());
         Direction worldFacing = ctx.scatterContext().plan().orientation().rotate(canonicalFacing);
         Rotation rotation = rotationFromTo(def.authoredFacing(), worldFacing);
 
         int localX = ctx.scatterContext().plan().orientation().toLocalX(placement.u(), placement.v());
         int localZ = ctx.scatterContext().plan().orientation().toLocalZ(placement.u(), placement.v());
-        int chunkStartX = ctx.chunk().getPos().getMinBlockX();
-        int chunkStartZ = ctx.chunk().getPos().getMinBlockZ();
-        int chunkEndX = chunkStartX + 15;
-        int chunkEndZ = chunkStartZ + 15;
 
         BlockPos pivot = def.templateAnchor();
         BlockPos origin = worldAnchor.subtract(pivot);
@@ -74,12 +88,8 @@ public final class AssetPlacer {
                 .setIgnoreEntities(true);
 
         BoundingBox bounds = template.getBoundingBox(settings, origin);
-        if (bounds.minX() < chunkStartX || bounds.maxX() > chunkEndX
-                || bounds.minZ() < chunkStartZ || bounds.maxZ() > chunkEndZ
-                || bounds.minY() < ctx.chunk().getMinY() || bounds.maxY() >= ctx.chunk().getMinY() + ctx.chunk().getHeight()) {
-            TrapLog.debug("Rejected template outside owner chunk / height: " + def.templateId() + " bounds=" + bounds);
-            return null;
-        }
+        // Never leak city assets into the surrounding non-city biomes. Templates may still overlap
+        // and may extend across chunk borders as long as their whole footprint stays inside CITY.
         if (!allColumnsCity(ctx, bounds)) {
             TrapLog.debug("Rejected template outside CITY biome mask: " + def.templateId() + " bounds=" + bounds);
             return null;
@@ -119,10 +129,6 @@ public final class AssetPlacer {
             case CHUNK_BASE -> ctx.scatterContext().config().cityHeight() + placement.y();
             case GROUND -> ctx.scatterContext().layout().groundFreeY(anchor.getX(), anchor.getZ()) + placement.y();
         };
-    }
-
-    private static boolean isEdgeBand(int v, int sidewalkWidth) {
-        return v < sidewalkWidth || v >= 16 - sidewalkWidth;
     }
 
     private boolean allColumnsCity(DecorationContext ctx, BoundingBox bounds) {
