@@ -41,7 +41,7 @@ public final class SnapGuard {
     public static CitySites create(BiomeSource source, RandomState randomState) {
         Climate.Sampler sampler = randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED);
         CityConfig config = CityConfig.defaults();
-        return new CitySites(config, CityBiomeSnap.probe(rawResolver(source, sampler), sampler, randomState, config.cityHeight() + 8));
+        return new CitySites(config, CityBiomeSnap.probe(rawResolver(source, sampler), sampler, randomState, config.cityHeight() + 8), CitySites.DEFAULT_MIN_CELLS);
     }
 
     public static @Nullable Holder<Biome> find(BiomeSource source, ResourceKey<Biome> key) {

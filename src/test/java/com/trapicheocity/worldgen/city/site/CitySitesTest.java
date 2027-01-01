@@ -157,4 +157,24 @@ class CitySitesTest {
                 .filter(i -> alone.role((i % 447) * 16 - 3500, (i / 447) * 16 - 3500) == CitySites.Role.CORE).count();
         assertEquals(expected, cores);
     }
+
+    @Test
+    void groupsSmallerThanMinCellsAreNotCities() {
+        CitySites.Probe region = new CitySites.Probe() {
+            @Override
+            public boolean cityRegion(int x, int z) {
+                return x >= -20 && x < 96 * 3 + 20 && z >= -20 && z < 96 + 20;
+            }
+
+            @Override
+            public double depth(int x, int z) {
+                return -0.05;
+            }
+        };
+        // una franja de ~3 x 1 celdas: con minimo 1 hay ciudad, con minimo 12 no
+        assertTrue(new CitySites(CONFIG, region, 1).selected(1, 0));
+        CitySites strict = new CitySites(CONFIG, region, 12);
+        assertFalse(strict.selected(1, 0));
+        assertEquals(CitySites.Verdict.SMALL, strict.verdict(1, 0));
+    }
 }

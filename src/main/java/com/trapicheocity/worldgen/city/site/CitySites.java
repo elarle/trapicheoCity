@@ -51,13 +51,26 @@ public final class CitySites {
 
     public enum Role { NONE, MARGIN, CORE }
 
+    /**
+     * Celdas mínimas de una ciudad: las aptas que forman un grupo menor (ciudades sueltas de una o dos celdas, que quedaban pequeñas
+     * al lado de un bioma) no se construyen. Con 12 celdas, una ciudad mide al menos unos 250 x 250 bloques.
+     */
+    public static final int DEFAULT_MIN_CELLS = 12;
+
     private final int period;
     private final int core;
     private final int street;
     private final Probe probe;
+    private final int minCells;
+    private final Map<Long, Boolean> groundOk = new ConcurrentHashMap<>();
     private final Map<Long, Boolean> selected = new ConcurrentHashMap<>();
 
     public CitySites(CityConfig config, Probe probe) {
+        this(config, probe, 1);
+    }
+
+    public CitySites(CityConfig config, Probe probe, int minCells) {
+        this.minCells = Math.max(1, minCells);
         this.period = config.periodBlocks();
         this.core = config.periodBlocks() + 16;
         this.street = config.cityHeight() + 1;
@@ -131,10 +144,42 @@ public final class CitySites {
     }
 
     /** Por qué una celda no es ciudad (o {@link #OK}); para los mapas de calibración. */
-    public enum Verdict { OK, NO_REGION, FEW_SAMPLES, ROUGH, TOO_LOW, TOO_HIGH, RING_HIGH, WET, CLIFF }
+    public enum Verdict { OK, NO_REGION, FEW_SAMPLES, ROUGH, TOO_LOW, TOO_HIGH, RING_HIGH, WET, CLIFF, SMALL }
 
     private boolean evaluate(int ix, int iz) {
         return verdict(ix, iz) == Verdict.OK;
+    }
+
+    private boolean groundOk(int ix, int iz) {
+        long key = ((long) ix << 32) ^ (iz & 0xffffffffL);
+        Boolean known = groundOk.get(key);
+        if (known == null) {
+            known = groundVerdict(ix, iz) == Verdict.OK;
+            groundOk.put(key, known);
+        }
+        return known;
+    }
+
+    /** ¿Forma la celda, con sus vecinas aptas (4 direcciones), un grupo de al menos {@link #minCells} celdas? Función pura de la semilla. */
+    private boolean bigEnough(int ix, int iz) {
+        if (minCells <= 1) return true;
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        java.util.ArrayDeque<int[]> queue = new java.util.ArrayDeque<>();
+        queue.add(new int[]{ix, iz});
+        seen.add(((long) ix << 32) ^ (iz & 0xffffffffL));
+        while (!queue.isEmpty()) {
+            if (seen.size() >= minCells) return true;
+            int[] c = queue.poll();
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int nx = c[0] + d[0];
+                int nz = c[1] + d[1];
+                long key = ((long) nx << 32) ^ (nz & 0xffffffffL);
+                if (seen.contains(key) || !groundOk(nx, nz)) continue;
+                seen.add(key);
+                queue.add(new int[]{nx, nz});
+            }
+        }
+        return seen.size() >= minCells;
     }
 
     /** ¿Es la columna región city de la climática (sin recortar)? */
@@ -143,6 +188,12 @@ public final class CitySites {
     }
 
     public Verdict verdict(int ix, int iz) {
+        Verdict ground = groundVerdict(ix, iz);
+        if (ground == Verdict.OK && !bigEnough(ix, iz)) return Verdict.SMALL;
+        return ground;
+    }
+
+    private Verdict groundVerdict(int ix, int iz) {
         Verdict own = eligible(ix, iz);
         if (own != Verdict.OK) return own;
         // Una celda rodeada de celdas aptas es el interior de una ciudad grande: el núcleo se reconstruye entero (se aplana lo que

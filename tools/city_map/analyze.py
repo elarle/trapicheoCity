@@ -8,7 +8,7 @@ import glob, math, os, re, struct, sys, zlib
 from collections import Counter, deque
 
 STEP = 20  # bloques por muestra de la rejilla
-SYM = {"OK": "#", "NO_REGION": ".", "FEW_SAMPLES": "f", "ROUGH": "r", "TOO_LOW": "l", "TOO_HIGH": "h", "RING_HIGH": "g", "WET": "w", "CLIFF": "k"}
+SYM = {"OK": "#", "NO_REGION": ".", "FEW_SAMPLES": "f", "ROUGH": "r", "TOO_LOW": "l", "TOO_HIGH": "h", "RING_HIGH": "g", "WET": "w", "CLIFF": "k", "SMALL": "s"}
 
 
 def components(grid, same):
